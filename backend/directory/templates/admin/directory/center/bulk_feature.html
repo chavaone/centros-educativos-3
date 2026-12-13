@@ -1,0 +1,7 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button type="submit" name="preview">Previsualizar</button>
+{% if preview %}<p>{{ preview.count }} centros: {{ preview.feature }} = {{ preview.value }} ({{ preview.year|default:'permanente' }}).</p><p>Revise os valores antes de confirmar. Os valores existentes serán substituídos.</p><button type="submit" name="apply" value="1">Confirmar modificación</button>{% endif %}
+</form>
+{% endblock %}

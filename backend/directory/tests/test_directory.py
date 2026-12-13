@@ -42,3 +42,24 @@ class DirectoryTests(TestCase):
             c=Center.objects.get(code='27001234');self.assertEqual(c.education.get().level.code,'prim');self.assertFalse(c.features.exists())
             call_command('import_legacy',file=f.name,apply=True)
             self.assertEqual(Center.objects.filter(code='27001234').count(),1)
+
+    def test_legacy_scientific_codes(self):
+        rows = parse_legacy('var raw_centers_db=[{cod:27006e3},{cod:32006e3},{cod:15016e3}];')
+        self.assertEqual([row['cod'] for row in rows], ['27006000', '32006000', '15016000'])
+        self.assertEqual(parse_legacy('[{cod:"27006000"}]')[0]['cod'], '27006000')
+        for data in ('[{cod:27006000.5}]', '[{cod:NaN}]', '[{cod:Infinity}]',
+                     '[{cod:true}]', '[{cod:2700600}]', '[{}]'):
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, 'Invalid center code'):
+                parse_legacy(data)
+        with self.assertRaisesRegex(ValueError, 'Duplicate center code'):
+            parse_legacy('[{cod:27006e3},{cod:"27006000"}]')
+
+    def test_legacy_import_scientific_code(self):
+        data = 'var raw_centers_db=[{cod:27006e3,nome:"CEIP Proba",provincia:"Lugo",concello:"Lugo",coordenadas:{lat:43.01,lon:-7.55},ensinanzas:{prim:{}}}];'
+        with NamedTemporaryFile(mode='w', suffix='.js') as f:
+            f.write(data)
+            f.flush()
+            call_command('import_legacy', file=f.name)
+            self.assertFalse(Center.objects.filter(code='27006000').exists())
+            call_command('import_legacy', file=f.name, apply=True)
+            self.assertTrue(Center.objects.filter(code='27006000').exists())

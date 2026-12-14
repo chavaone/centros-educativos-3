@@ -1,4 +1,6 @@
 from django.test import TestCase
+from django.urls import reverse
+from django.contrib.auth import get_user_model
 from django.contrib.gis.geos import Point
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
@@ -63,3 +65,22 @@ class DirectoryTests(TestCase):
             self.assertFalse(Center.objects.filter(code='27006000').exists())
             call_command('import_legacy', file=f.name, apply=True)
             self.assertTrue(Center.objects.filter(code='27006000').exists())
+
+    def test_center_admin_forms(self):
+        user = get_user_model().objects.create_superuser(
+            username='admin-test', email='admin@example.com', password='test-password'
+        )
+        self.client.force_login(user)
+        CenterFeature.objects.create(center=self.center, feature=self.f, year=self.year, value=False)
+        for location in (self.center.location, None):
+            self.center.location = location
+            self.center.save(update_fields=['location'])
+            with self.subTest(location=location):
+                response = self.client.get(reverse('admin:directory_center_change', args=[self.center.pk]), secure=True)
+                self.assertEqual(response.status_code, 200)
+                widget = response.context['adminform'].form.fields['location'].widget
+                self.assertEqual(widget.attrs['default_lat'], 42.8)
+                self.assertEqual(widget.attrs['default_lon'], -7.9)
+                self.assertEqual(widget.attrs['default_zoom'], 7)
+        response = self.client.get(reverse('admin:directory_center_add'), secure=True)
+        self.assertEqual(response.status_code, 200)

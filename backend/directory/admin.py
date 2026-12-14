@@ -52,7 +52,7 @@ class CenterAdmin(GISModelAdmin):
     readonly_fields=['updated_at']
     inlines=[EducationInline,FeatureInline]
     change_list_template='admin/directory/center/change_list.html'
-    gis_widget_kwargs={'default_lat':42.8,'default_lon':-7.9,'default_zoom':7}
+    gis_widget_kwargs={'attrs': {'default_lat':42.8,'default_lon':-7.9,'default_zoom':7}}
     def get_urls(self):
         return [path('bulk-feature/',self.admin_site.admin_view(self.bulk_feature),name='directory_center_bulk_feature')]+super().get_urls()
     def bulk_feature(self,request):

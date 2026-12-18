@@ -11,7 +11,7 @@ from directory.models import (AcademicYear, Center, CenterChange, CenterEducatio
                               CenterFeature, DirectorySync, EducationLevel, Feature,
                               Municipality, Province, ImportRun, Ownership)
 from directory.sync import (parse_csv, make_plan, prepare, apply, public_rows, allowed_selection,
-                            public_export_link, download_province)
+                            public_export_link, download_province, teaching_exclusion)
 
 HEADER = 'Código;Nome;Enderezo;Concello;Provincia;Cód. postal;Teléfono;COORDENADA_X;COORDENADA_Y\n'
 
@@ -26,6 +26,25 @@ class ParserTests(SimpleTestCase):
         self.assertEqual(rows[1]['location'], [-7.55, 43.01])
         self.assertEqual(rows[0]['center_type'], 'CEIP')
         self.assertNotIn('address', rows[1])
+    def test_teaching_scope_types_and_codes(self):
+        data = ('Código;Nome;Concello;Provincia;Tipo;Titularidade\n'
+                '36019621;ES de Conservación;Pontevedra;Pontevedra;ES;Público\n'
+                '27011615;Cen. Pub. Mestre José Rábade Arias;Rábade;Lugo;Cen. Pub.;Público\n'
+                '36006511;Cen. Pub. Avelino Montero;Pontevedra;Pontevedra;CP;Público\n'
+                '27021037;ESMU Municipal;Friol;Lugo;ESMU;Público\n'
+                '36024951;Cen. Pub. Escola Galega do Deporte;Pontevedra;Pontevedra;Cen. Pub.;Público\n'
+                '15027812;ESCO Náutico;Ribeira;A Coruña;ESCO;Público\n'
+                '27016558;CMUS Profesional Xoán Montes;Lugo;Lugo;CMUS;Público\n'
+                '27029999;CMUS Municipal;Lugo;Lugo;CMUS;Público\n'
+                '27012024;EFOG de Sarria;Sarria;Lugo;EFOG;Público\n'
+                '27029997;EEI Municipal;Lugo;Lugo;EEI;Público\n'
+                '27029998;Centro descoñecido;Lugo;Lugo;XYZ;Público\n').encode()
+        rows = public_rows(parse_csv(data))
+        self.assertEqual([r['code'] for r in rows if teaching_exclusion(r) is None],
+                         ['36019621', '27011615', '36006511', '27016558'])
+        self.assertEqual(rows[1]['center_type'], 'CP')
+        self.assertIn('XYZ', rows[-1]['warnings'][0])
+
     def test_invalid_export(self):
         for raw in (b'<html>Access denied</html>', b'codigo;nome;provincia;concello\n',
                     (HEADER+'15000010;A;;Lugo;Lugo;;;;\n').encode(),
@@ -191,6 +210,28 @@ class ManagementTests(TestCase):
         self.assertFalse(created.active)
         self.assertEqual(batch.applied_selection, selection)
         self.assertEqual(ImportRun.objects.get(kind='xunta').summary['applied_fields'], 1)
+    def test_teaching_scope_excludes_new_and_existing(self):
+        excluded = Center.objects.create(code='27021037', name='ESMU anterior', municipality=self.center.municipality)
+        rows = public_csv_rows('27000010;CEIP Novo;;Lugo;Lugo;;;;',
+                               '27021037;ESMU Municipal de Friol;;Friol;Lugo;;;;',
+                               '27012024;EFOG de Sarria;;Sarria;Lugo;;;;',
+                               '27011615;Cen. Pub. Mestre José Rábade Arias;;Rábade;Lugo;;;;')
+        batch = prepare(rows, 'editor')
+        self.assertEqual([item['code'] for item in batch.plan['new']], ['27011615'])
+        self.assertEqual([item['code'] for item in batch.plan['modified']], ['27000010'])
+        self.assertEqual([item['code'] for item in batch.plan['excluded']], ['27012024', '27021037'])
+        self.assertFalse(batch.plan['missing'])
+        self.assertContains(self.client.get(reverse('management:sync_detail', args=[batch.pk]), secure=True), 'Centros excluídos')
+        old = DirectorySync.objects.create(created_by='editor', checksum='b'*64, rows=batch.rows, plan=dict(batch.plan, scope='public'))
+        with self.assertRaisesRegex(ValueError, 'versión anterior'):
+            apply(old.pk, 'editor')
+        apply(batch.pk, 'editor')
+        excluded.refresh_from_db()
+        self.assertEqual(excluded.name, 'ESMU anterior')
+        self.assertTrue(excluded.active)
+        self.assertFalse(Center.objects.filter(code='27012024').exists())
+        self.assertEqual(Center.objects.get(code='27011615').center_type.code, 'CP')
+
     def test_only_public_rows_and_old_batch_rejection(self):
         private = Ownership.objects.create(code='private', name='Privado')
         Center.objects.create(code='27000012', name='CPR Proba', municipality=self.center.municipality, ownership=private)

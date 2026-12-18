@@ -26,13 +26,54 @@ SOURCE_URL = 'https://abertos.xunta.gal/gl/catalogo/ensino-formacion/-/dataset/0
 BASE = 'https://abertos.xunta.gal/catalogo/ensino-formacion/-/dataset/0257/centros-educativos-galicia'
 FILES = {'15': '001', '27': '003', '32': '005', '36': '007'}
 PROVINCES = {'15': 'A Coruña', '27': 'Lugo', '32': 'Ourense', '36': 'Pontevedra'}
-TYPES = ('EPAPU', 'CIFP', 'CEIP', 'CMUS', 'CFEA', 'EASD', 'ESAD', 'CDAN', 'IES', 'CEE', 'CPI', 'EEI', 'CEP', 'CRA', 'EOI', 'CPR', 'CEMU')
+# Teaching destinations (Education), not merely public ownership. Mixed types
+# require an independently verified code. Artistic codes: DOG 211, 04/11/2026,
+# annexes V-VII. CP exceptions: documented CADP/education-specific placements.
+SYNC_SCOPE = 'teaching'
+TEACHING_TYPES = frozenset(('EPAPU', 'CIFP', 'CEIP', 'IES', 'CEE', 'CPI', 'EEI', 'CEP', 'CRA', 'EOI'))
+TEACHING_CODES = {
+    'CMUS': frozenset(('15026492', '15032303', '15027617', '15032418', '27016558', '32016443', '36019700', '36016085', '36024471')),
+    'CDAN': frozenset(('27020707',)),
+    'ESAD': frozenset(('36024586',)),
+    'EASD': frozenset(('15005506', '15015834', '27006589', '32016030')),
+    'ES': frozenset(('36019621',)),
+    'CP': frozenset(('27011615', '36006511')),
+}
+OUT_OF_SCOPE_TYPES = frozenset(('ESMU', 'ESDA', 'ESCO', 'INSTITUTO', 'IGAFA', 'CPR', 'CEMU'))
+REVIEW_TYPES = frozenset(('CFEA', 'EFOG'))
+TYPES = TEACHING_TYPES | TEACHING_CODES.keys() | OUT_OF_SCOPE_TYPES | REVIEW_TYPES
+OUT_OF_SCOPE_CODES = frozenset(('15032777', '15032789', '36024951'))
 OWNERSHIP = {'publico': 'public', 'publica': 'public', 'centropublico': 'public', 'centropublica': 'public', 'titularidadepublica': 'public', 'titularidadpublica': 'public', 'public': 'public', 'publicos': 'public', 'publicas': 'public', 'privado': 'private', 'privada': 'private', 'concertado': 'concerted', 'concertada': 'concerted', 'privadoconcertado': 'concerted', 'privadaconcertada': 'concerted', 'privadononconcertado': 'private', 'privadonoconcertado': 'private', 'privadanonconcertada': 'private', 'privadanoconcertada': 'private'}
 MAX_BYTES = 2_000_000
 
 
 def normal(value):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', value.casefold()).encode('ascii', 'ignore').decode())
+
+def normalized_type(value):
+    key = normal(value)
+    if key in ('cenpub', 'centropublico', 'cp'):
+        return 'CP'
+    return next((kind for kind in TYPES if normal(kind) == key), None)
+
+
+def name_type(name):
+    if re.match(r'^Cen\.\s*Pub\.(?:\s|$)', name, re.I):
+        return 'CP'
+    return normalized_type(name.split()[0]) if name.split() else None
+
+
+def teaching_exclusion(row):
+    kind = row.get('center_type')
+    if (kind in OUT_OF_SCOPE_TYPES or row['code'] in OUT_OF_SCOPE_CODES
+            or re.search(r'\bmunicipal\b', row['name'], re.I)):
+        return 'Fóra do ámbito dos corpos docentes de Educación.'
+    if kind in TEACHING_TYPES or row['code'] in TEACHING_CODES.get(kind, ()):
+        return None
+    if kind in REVIEW_TYPES or kind in TEACHING_CODES:
+        return 'Require verificar se admite destinos do persoal docente de Educación.'
+    return 'Tipo non recoñecido; require revisión antes de importar.'
+
 
 ALIASES = {
     'code': ('Código', 'Código centro', 'codCentro', 'cod'),
@@ -113,15 +154,12 @@ def parse_csv(raw, expected_province=None):
                 warnings.append(field + ': valor non válido')
                 continue
             data[field] = val
-        kind = row.get('center_type', '').upper()
-        if kind in TYPES:
+        raw_type = row.get('center_type', '')
+        kind = normalized_type(raw_type) if raw_type else name_type(row['name'])
+        if kind:
             data['center_type'] = kind
-        elif kind:
-            warnings.append('tipo de centro non recoñecido')
         else:
-            kind = row['name'].split()[0].upper()
-            if kind in TYPES:
-                data['center_type'] = kind
+            warnings.append(f'tipo de centro non recoñecido: {raw_type or row["name"].split()[0]}')
         if row.get('ownership'):
             ownership = OWNERSHIP.get(normal(row['ownership']))
             if ownership:
@@ -343,10 +381,14 @@ def make_plan(rows):
         new_count = sum(r['province'] == province for r in rows)
         if old_count >= 50 and new_count < old_count * 0.6:
             raise ValueError(f'Provincia {province}: exportación posiblemente incompleta ({new_count} fronte a {old_count}).')
-    plan = dict(scope='public', new=[], modified=[], protected=[], missing=[], warnings=[], unchanged=0, provinces=sorted(provinces))
+    plan = dict(scope=SYNC_SCOPE, new=[], modified=[], protected=[], missing=[], excluded=[], warnings=[], unchanged=0, provinces=sorted(provinces))
     for row in sorted(rows, key=lambda x: x['code']):
         code = row['code']
         c = existing.get(code)
+        reason = teaching_exclusion(row)
+        if reason:
+            plan['excluded'].append({'code': code, 'name': row['name'], 'type': row.get('center_type', ''), 'reason': reason, 'existing': c is not None, 'warnings': row.get('warnings', [])})
+            continue
         base = {k: v for k, v in row.items() if k not in ('code', 'province', 'warnings')}
         base['municipality'] = {'province': row['province'], 'name': row['municipality']}
         if row.get('warnings'):
@@ -400,7 +442,7 @@ def assign(center, values):
                 raise ValueError(f'{center.code}: concello ambiguo: {value["name"]}')
             value = candidates[0] if candidates else Municipality.objects.create(province=province, name=value['name'])
         elif field == 'center_type':
-            value, _ = CenterType.objects.get_or_create(code=value, defaults={'name': value})
+            value, _ = CenterType.objects.get_or_create(code=value, defaults={'name': {'ES': 'Escola superior', 'CP': 'Centro público'}.get(value, value)})
         elif field == 'ownership':
             code = value
             value, _ = Ownership.objects.get_or_create(code=code, defaults={'name': {'public': 'Público', 'private': 'Privado', 'concerted': 'Concertado'}[code]})
@@ -450,8 +492,8 @@ def apply(batch_id, username, selection=None):
     batch = DirectorySync.objects.select_for_update().get(pk=batch_id)
     if batch.applied_at:
         raise ValueError('Esta sincronización xa se aplicou.')
-    if batch.plan.get('scope') != 'public':
-        raise ValueError('A proposta pertence á versión anterior. Prepare unha nova sincronización só de centros públicos.')
+    if batch.plan.get('scope') != SYNC_SCOPE:
+        raise ValueError('A proposta pertence á versión anterior. Prepare unha nova sincronización de destinos docentes.')
     list(Center.objects.select_for_update().order_by('pk').values_list('pk', flat=True))
     plan = make_plan(batch.rows)
     if plan != batch.plan:

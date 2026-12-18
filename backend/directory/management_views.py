@@ -11,7 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from .models import AcademicYear, Center, CenterChange, DirectorySync, Feature
 from .management_forms import CenterForm, EducationForm, FeatureForm, FilterForm, LocationForm, FeatureDefinitionForm
-from .sync import apply, download_rows, prepare, summarize, allowed_selection, review_rows
+from .sync import apply, download_rows, prepare, summarize, allowed_selection, review_rows, SYNC_SCOPE
 
 
 def require(request, *permissions):
@@ -131,7 +131,7 @@ def sync_detail(request, pk):
     require(request, 'view_directorysync', 'view_center')
     batch = get_object_or_404(DirectorySync, pk=pk)
     apply_permissions = ['change_directorysync', 'change_center', 'add_center', 'add_municipality', 'add_province', 'add_centertype', 'add_ownership', 'add_datasource']
-    current_scope = batch.plan.get('scope') == 'public'
+    current_scope = batch.plan.get('scope') == SYNC_SCOPE
     can_apply = current_scope and not batch.applied_at and request.user.has_perms(['directory.' + p for p in apply_permissions])
     selection = batch.applied_selection or {'new': [], 'modified': []}
     if batch.applied_at and batch.applied_selection is None:

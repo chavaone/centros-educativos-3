@@ -1,4 +1,4 @@
-# Centros Galicia 3 — backend 0.2.0
+# Centros Galicia 3 — backend 0.2.1
 
 Backend y panel de gestión. Django 5.2 LTS, PostgreSQL 16/PostGIS, GeoDjango y Django REST Framework. Sin frontend público, vacantes, OSRM ni almacenamiento de domicilios. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
 
@@ -84,26 +84,28 @@ Las pruebas necesitan una base de datos temporal PostGIS y un usuario con permis
 Verificar el formato real de los CSV de Xunta y desarrollar un importador de oferta educativa, servicios y jornada cuando se disponga de fuentes verificadas; roles preconfigurados, integración frontend y documentación OpenAPI. Vacantes quedan fuera de 1.0. El primer backend está pensado para instalación de pruebas y revisión.
 
 
-## Gestión de centros (0.2.0)
+## Gestión de centros (0.2.1)
 
-Entrar en `/gestion/` con un usuario staff que tenga permiso de ver centros (el superusuario existente puede usar todas las funciones). Permite filtrar, crear centros, editar datos básicos, proteger campos de la sincronización, modificar coordenadas mediante el mapa OpenStreetMap/GeoDjango o coordenadas numéricas, seleccionar enseñanzas conservando sus detalles previos, y asignar características con controles según su tipo. Los valores desconocidos no se confunden con `false`. Las pestañas guardan de forma independiente. La gestión requiere los permisos de cada modelo; el admin técnico sigue en `/admin/`. Las definiciones de características y los cursos se gestionan desde el admin.
+Entrar en `/gestion/` con un usuario staff que tenga permiso de ver centros (el superusuario existente puede usar todas las funciones). Permite filtrar, crear centros, editar datos básicos, proteger campos de la sincronización, modificar coordenadas mediante el mapa OpenStreetMap/GeoDjango o coordenadas numéricas, seleccionar enseñanzas conservando sus detalles previos, y asignar características con controles según su tipo. Los valores desconocidos no se confunden con `false`. Las pestañas guardan de forma independiente. La gestión requiere los permisos de cada modelo; el admin técnico sigue en `/admin/`. Las definiciones de características se gestionan en el panel `/gestion/caracteristicas/` (alta, edición, borrado si no hay valores; opciones de selección una por línea). Los cursos se gestionan desde el admin. El campo titularidad no aparece en la ficha ni en los filtros del panel, porque el portal se dedica a centros públicos. Se conserva internamente y en la API por compatibilidad. Las altas manuales se marcan como públicas; los centros existentes no se borran ni reclasifican automáticamente.
 
 El historial registra las altas, cambios y borrados realizados por los guardados normales del ORM, desde el panel, admin y comandos (incluye usuario o proceso, valor anterior y nuevo). No es un registro de absolutamente todas las modificaciones SQL: `QuerySet.update()`, `bulk_create()`, cambios externos y operaciones anteriores a esta versión no están cubiertos. Los datos internos nunca se incluyen en la API pública. La edición simultánea desde el panel se comprueba mediante la última revisión del historial.
 
 ## Directorio oficial de Xunta
 
-Fuente: [Centros educativos de Galicia — Portal Abertos](https://abertos.xunta.gal/gl/catalogo/ensino-formacion/-/dataset/0257/centros-educativos-galicia), Xunta de Galicia, licencia CC BY-SA 4.0. El panel `/gestion/sincronizacion/` descarga las cuatro exportaciones CSV provinciales, almacena una propuesta y muestra los cambios; no modifica centros hasta la confirmación. La confirmación es atómica, no repite una propuesta aplicada y se rechaza si los datos de la propuesta han cambiado durante la revisión.
+Fuente: [Centros educativos de Galicia — Portal Abertos](https://abertos.xunta.gal/gl/catalogo/ensino-formacion/-/dataset/0257/centros-educativos-galicia), Xunta de Galicia, licencia CC BY-SA 4.0. El panel `/gestion/sincronizacion/` descarga las cuatro exportaciones CSV provinciales y limita la propuesta a centros de titularidad pública. Si la exportación general no identifica la titularidad, contrasta sus códigos con la exportación del buscador oficial filtrada por titularidad pública, comprobando la opción seleccionada, el enlace, el número de resultados y la coherencia de los códigos. Nunca infiere titularidad por la abreviatura del centro. Si no puede verificar el filtro, se detiene sin aplicar cambios. La confirmación es atómica, no repite una propuesta aplicada y se rechaza si los datos de la propuesta han cambiado durante la revisión.
 
 * Se actualizan únicamente los campos básicos presentes y válidos en el fichero. Los valores vacíos o inválidos no borran valores existentes. Los campos protegidos se respetan.
-* Se detecta la ausencia de centros activos, sin borrarlos ni desactivarlos automáticamente. Los centros nuevos se crean **inactivos** para revisar titularidad y publicación, ya que el conjunto oficial incluye distintas titularidades.
+* Se detecta la ausencia de centros activos, sin borrarlos ni desactivarlos automáticamente. Los centros públicos nuevos seleccionados se crean **inactivos** para revisar su ficha y publicación. Los centros privados y concertados no se importan. Las propuestas pendientes de 0.2.0 no se pueden aplicar: hay que preparar una nueva comparación con el filtro público.
+* En el panel se puede seleccionar cada modificación de campo y cada alta de centro; ambas secciones tienen botones de marcar/desmarcar todos. La aplicación es atómica y registra las selecciones realizadas; los cambios no seleccionados quedan sin aplicar y pueden aparecer en una nueva comparación. Los campos protegidos y los centros ausentes siguen siendo informativos.
 * Se validan códigos, provincias, columnas, duplicados y coordenadas plausibles. Si la exportación parece incompleta o el esquema es desconocido, se detiene sin aplicar cambios. Las columnas están basadas en la exportación histórica del proyecto v2: verificar la primera descarga real y revisar todas las diferencias antes de confirmar. No adivina sistemas de coordenadas proyectados.
 * Esta primera sincronización no modifica enseñanzas, servicios, jornadas ni características propias, porque aún no se ha verificado el contenido o fuente actual de esos datos. La fecha de comprobación global del centro solo se marca desde su ficha; no se presume una verificación integral al importar contacto.
 
 ```sh
 python manage.py sync_xunta --download                 # simulación, sin modificar la BD
 python manage.py sync_xunta --download --apply         # nueva comparación + aplicación
-python manage.py sync_xunta --file /tmp/lugo.csv        # probar un CSV descargado localmente
-python manage.py sync_xunta --batch 1 --apply           # aplicar una propuesta guardada del panel
+python manage.py sync_xunta --file /tmp/lugo.csv        # CSV con titularidad explícita
+python manage.py sync_xunta --file /tmp/lugo-publicos.csv --public-export  # solo si se exportó con el filtro público oficial
+python manage.py sync_xunta --batch 1 --apply           # aplicar TODOS los cambios de una propuesta (selección parcial solo desde el panel)
 ```
 
 La importación genérica de características acepta CSV UTF-8 largo con columnas `code,feature,value[,year,source]`. `value` es JSON (false, true, número o cadena JSON entre comillas correctamente escapadas en CSV); una celda vacía significa borrar el valor. Los códigos de centro, característica, curso y, si se indica, nombre de fuente deben existir. La operación es atómica y simula por defecto.

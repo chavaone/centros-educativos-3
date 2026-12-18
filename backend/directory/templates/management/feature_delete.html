@@ -1,0 +1,3 @@
+{% extends 'management/base.html' %}
+{% block title %}Eliminar característica{% endblock %}
+{% block content %}<a class="back" href="{% url 'management:feature_edit' feature.pk %}">← {{ feature.name }}</a><header class="heading"><h1>Eliminar característica</h1></header><section class="panel"><p><strong>{{ feature.name }}</strong> · {{ feature.code }}</p>{% if value_count %}<p>Non se pode eliminar porque ten {{ value_count }} valores asociados.</p>{% else %}<p>Esta acción elimina a definición. Non se poderá desfacer.</p><form method="post">{% csrf_token %}<button type="submit" class="danger">Confirmar eliminación</button></form>{% endif %}</section>{% endblock %}

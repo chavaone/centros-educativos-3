@@ -3,13 +3,15 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
-from .models import AcademicYear, Center, CenterChange, DirectorySync
-from .management_forms import CenterForm, EducationForm, FeatureForm, FilterForm, LocationForm
-from .sync import apply, download_rows, prepare, summarize
+from .models import AcademicYear, Center, CenterChange, DirectorySync, Feature
+from .management_forms import CenterForm, EducationForm, FeatureForm, FilterForm, LocationForm, FeatureDefinitionForm
+from .sync import apply, download_rows, prepare, summarize, allowed_selection, review_rows
 
 
 def require(request, *permissions):
@@ -128,12 +130,75 @@ def sync_home(request):
 def sync_detail(request, pk):
     require(request, 'view_directorysync', 'view_center')
     batch = get_object_or_404(DirectorySync, pk=pk)
+    apply_permissions = ['change_directorysync', 'change_center', 'add_center', 'add_municipality', 'add_province', 'add_centertype', 'add_ownership', 'add_datasource']
+    current_scope = batch.plan.get('scope') == 'public'
+    can_apply = current_scope and not batch.applied_at and request.user.has_perms(['directory.' + p for p in apply_permissions])
+    selection = batch.applied_selection or {'new': [], 'modified': []}
+    if batch.applied_at and batch.applied_selection is None:
+        selection = allowed_selection(batch.plan)  # legacy batch applied all changes
     if request.method == 'POST':
-        require(request, 'change_directorysync', 'change_center', 'add_center', 'add_municipality', 'add_province', 'add_centertype', 'add_ownership', 'add_datasource')
+        require(request, *apply_permissions)
+        selection = {'new': request.POST.getlist('new'), 'modified': request.POST.getlist('modified')}
         try:
-            apply(batch.pk, request.user.get_username())
-            messages.success(request, 'Cambios aplicados. Os centros novos quedaron inactivos para a súa revisión.')
+            applied_batch = apply(batch.pk, request.user.get_username(), selection)
+            applied = applied_batch.applied_selection
+            messages.success(request, f'Aplicáronse {len(applied["modified"])} cambios de campo e {len(applied["new"])} altas inactivas. Os cambios non seleccionados non se aplicaron.')
             return redirect('management:sync_detail', pk=pk)
         except (ValueError, ValidationError, IntegrityError) as exc:
             messages.error(request, 'Non se aplicaron cambios: ' + (str(exc) if not isinstance(exc, IntegrityError) else 'Conflito de datos.'))
-    return render(request, 'management/sync_detail.html', {'batch': batch, 'summary': summarize(batch.plan)})
+            if batch.applied_at:
+                selection = batch.applied_selection or allowed_selection(batch.plan)
+    new_rows, modified_rows = review_rows(batch.plan, selection)
+    return render(request, 'management/sync_detail.html', {'batch': batch, 'summary': summarize(batch.plan), 'new_rows': new_rows, 'modified_rows': modified_rows, 'can_apply': can_apply, 'current_scope': current_scope})
+
+
+@staff_member_required
+@never_cache
+@require_http_methods(['GET'])
+def features(request):
+    require(request, 'view_feature')
+    query = request.GET.get('q', '').strip()[:200]
+    queryset = Feature.objects.annotate(value_count=Count('values'))
+    if query:
+        queryset = queryset.filter(Q(code__icontains=query) | Q(name__icontains=query) | Q(group__icontains=query))
+    return render(request, 'management/features.html', {'features': queryset, 'query': query})
+
+@staff_member_required
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def feature_edit(request, pk=None):
+    require(request, 'view_feature')
+    permission = 'change_feature' if pk is not None else 'add_feature'
+    editable = request.user.has_perm('directory.' + permission)
+    if pk is None or request.method == 'POST':
+        require(request, permission)
+    with transaction.atomic():
+        queryset = Feature.objects.select_for_update() if request.method == 'POST' else Feature.objects.all()
+        feature = get_object_or_404(queryset, pk=pk) if pk is not None else Feature()
+        form = FeatureDefinitionForm(request.POST if request.method == 'POST' else None, instance=feature)
+        if request.method == 'POST' and form.is_valid():
+            try:
+                with transaction.atomic():
+                    form.save()
+                messages.success(request, 'Característica gardada.')
+                return redirect('management:features')
+            except IntegrityError:
+                form.add_error(None, 'Non foi posible gardar. Comprobe que o identificador é único.')
+        return render(request, 'management/feature_edit.html', {'form': form, 'feature': feature, 'editable': editable, 'value_count': feature.values.count() if feature.pk else 0})
+
+@staff_member_required
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def feature_delete(request, pk):
+    require(request, 'view_feature', 'delete_feature')
+    feature = get_object_or_404(Feature, pk=pk)
+    if request.method == 'POST':
+        try:
+            with transaction.atomic():
+                feature.delete()
+            messages.success(request, 'Característica eliminada.')
+            return redirect('management:features')
+        except ProtectedError:
+            messages.error(request, 'Non se pode eliminar unha característica con valores asociados.')
+            return redirect('management:feature_edit', pk=pk)
+    return render(request, 'management/feature_delete.html', {'feature': feature, 'value_count': feature.values.count()})

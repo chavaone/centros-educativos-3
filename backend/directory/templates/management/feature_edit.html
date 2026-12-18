@@ -1,0 +1,11 @@
+{% extends 'management/base.html' %}
+{% block title %}{% if feature.pk %}{{ feature.name }}{% else %}Nova característica{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'management:features' %}">← Características</a>
+<header class="heading"><div><h1>{% if feature.pk %}{{ feature.name }}{% else %}Nova característica{% endif %}</h1>{% if feature.pk %}<p>{{ feature.code }} · {{ value_count }} valores rexistrados</p>{% endif %}</div></header>
+<form method="post" class="panel editor-form">{% csrf_token %}{{ form.non_field_errors }}
+<fieldset {% if not editable %}disabled{% endif %}><h2>Definición</h2><div class="form-grid">{% for field in form %}{% if field.name == 'code' or field.name == 'name' or field.name == 'name_es' or field.name == 'group' or field.name == 'description' or field.name == 'kind' or field.name == 'choices' or field.name == 'order' %}<div class="field {% if field.name == 'description' or field.name == 'choices' %}full{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endif %}{% endfor %}</div>
+<h2 class="section-heading">Comportamento e visibilidade</h2><div class="checks feature-options">{% for field in form %}{% if field.name == 'per_year' or field.name == 'public' or field.name == 'filterable' or field.name == 'show_on_card' %}<div>{{ field }} {{ field.label_tag }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+{% if value_count %}<p class="muted">A característica xa ten valores: non se pode modificar o identificador, o tipo, a temporalidade nin eliminar opcións utilizadas.</p>{% endif %}</fieldset>
+<div class="actions">{% if feature.pk and perms.directory.delete_feature and not value_count %}<a class="button danger" href="{% url 'management:feature_delete' feature.pk %}">Eliminar</a>{% endif %}<a class="button secondary" href="{% url 'management:features' %}">{% if editable %}Cancelar{% else %}Volver{% endif %}</a>{% if editable %}<button type="submit" class="primary">Gardar cambios</button>{% endif %}</div></form>
+{% endblock %}

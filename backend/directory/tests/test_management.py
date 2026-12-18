@@ -9,8 +9,9 @@ from django.test import TestCase, SimpleTestCase
 from django.urls import reverse
 from directory.models import (AcademicYear, Center, CenterChange, CenterEducation,
                               CenterFeature, DirectorySync, EducationLevel, Feature,
-                              Municipality, Province, ImportRun)
-from directory.sync import parse_csv, make_plan, prepare, apply
+                              Municipality, Province, ImportRun, Ownership)
+from directory.sync import (parse_csv, make_plan, prepare, apply, public_rows, allowed_selection,
+                            public_export_link, download_province)
 
 HEADER = 'Código;Nome;Enderezo;Concello;Provincia;Cód. postal;Teléfono;COORDENADA_X;COORDENADA_Y\n'
 
@@ -40,6 +41,37 @@ class ParserTests(SimpleTestCase):
         row = parse_csv(data)[0]
         self.assertEqual(row['address'], 'Rúa, 2')
         self.assertEqual(row['location'], [-7.55, 43.01])
+
+def public_csv_rows(*rows):
+    return public_rows(csv_rows(*rows), verified_public_export=True)
+
+class PublicFilterTests(SimpleTestCase):
+    def test_explicit_ownership_and_unknown_rejection(self):
+        data = ('Código;Nome;Concello;Provincia;Titularidade\n'
+                '27000010;CEIP A;Lugo;Lugo;Público\n'
+                '27000011;CPR B;Lugo;Lugo;Privado\n'
+                '27000012;CPR C;Lugo;Lugo;Concertado\n').encode()
+        rows = parse_csv(data)
+        self.assertEqual([r['code'] for r in public_rows(rows)], ['27000010'])
+        with self.assertRaises(ValueError):
+            public_rows(csv_rows('27000010;CEIP A;;Lugo;Lugo;;;;'))
+        with self.assertRaises(ValueError):
+            public_rows(rows, verified_public_export=True)
+    def test_public_export_link_requires_verified_filter(self):
+        html = b'<select name="titularidade"><option value="1" selected>Publico</option></select><p>178 elementos atopados</p><a href="BuscaCentros.do?titularidade=1&amp;provincia=27&amp;d-148912-e=1">CSV</a>'
+        url, count = public_export_link(html, 'https://www.edu.xunta.gal/centroseducativos/BuscaCentros.do', '27', '1')
+        self.assertEqual(count, 178)
+        self.assertIn('titularidade=1', url)
+        with self.assertRaises(ValueError):
+            public_export_link(html.replace(b' selected', b''), 'https://www.edu.xunta.gal/centroseducativos/BuscaCentros.do', '27', '1')
+        with self.assertRaises(ValueError):
+            public_export_link(html.replace(b'titularidade=1', b'titularidade=2'), 'https://www.edu.xunta.gal/centroseducativos/BuscaCentros.do', '27', '1')
+    def test_filtered_download_cross_references_codes(self):
+        from unittest.mock import patch, MagicMock
+        raw = (HEADER + '27000010;CEIP A;;Lugo;Lugo;;;;\n27000011;CPR B;;Lugo;Lugo;;;;\n').encode()
+        response = MagicMock(); response.__enter__.return_value.read.return_value = raw
+        with patch('directory.sync.urlopen', return_value=response), patch('directory.sync.download_public_export', return_value=public_csv_rows('27000010;CEIP A;;Lugo;Lugo;;;;')):
+            self.assertEqual([r['code'] for r in download_province('27', '003')], ['27000010'])
 
 class ManagementTests(TestCase):
     def setUp(self):
@@ -101,7 +133,7 @@ class ManagementTests(TestCase):
     def test_sync_preview_and_apply(self):
         self.center.phone = 'old'; self.center.save()
         CenterFeature.objects.create(center=self.center, feature=self.feature, year=self.year, value=False)
-        rows = csv_rows('27000010;CEIP Novo;Rúa Nova;Lugo;Lugo;27001;982000000;43.02;-7.56', '27000011;IES Novo;;Lugo;Lugo;;;;')
+        rows = public_csv_rows('27000010;CEIP Novo;Rúa Nova;Lugo;Lugo;27001;982000000;43.02;-7.56', '27000011;IES Novo;;Lugo;Lugo;;;;')
         plan = make_plan(rows)
         self.assertEqual(len(plan['modified']), 1)
         self.assertEqual(plan['protected'][0]['field'], 'location')
@@ -109,7 +141,7 @@ class ManagementTests(TestCase):
         self.assertEqual(self.center.name, 'CEIP Proba')
         response = self.client.get(reverse('management:sync_detail', args=[batch.pk]), secure=True)
         self.assertContains(response, 'CEIP Novo')
-        response = self.client.post(reverse('management:sync_detail', args=[batch.pk]), {}, secure=True)
+        response = self.client.post(reverse('management:sync_detail', args=[batch.pk]), allowed_selection(batch.plan), secure=True)
         self.assertEqual(response.status_code, 302)
         self.center.refresh_from_db()
         self.assertEqual(self.center.name, 'CEIP Novo')
@@ -120,13 +152,13 @@ class ManagementTests(TestCase):
         self.assertEqual(ImportRun.objects.filter(kind='xunta').count(), 1)
         with self.assertRaises(ValueError): apply(batch.pk, 'editor')
     def test_sync_stale_plan_and_missing(self):
-        rows = csv_rows('27000011;IES Novo;;Lugo;Lugo;;;;')
+        rows = public_csv_rows('27000011;IES Novo;;Lugo;Lugo;;;;')
         batch = prepare(rows, 'editor')
         self.assertEqual(batch.plan['missing'][0]['code'], self.center.code)
         apply(batch.pk, 'editor')
         self.center.refresh_from_db()
         self.assertTrue(self.center.active)
-        batch = prepare(csv_rows('27000010;CEIP A;;Lugo;Lugo;;;;'), 'editor')
+        batch = prepare(public_csv_rows('27000010;CEIP A;;Lugo;Lugo;;;;'), 'editor')
         self.center.name = 'Manual'; self.center.save()
         with self.assertRaises(ValueError): apply(batch.pk, 'editor')
         self.center.refresh_from_db(); self.assertEqual(self.center.name, 'Manual')
@@ -137,3 +169,64 @@ class ManagementTests(TestCase):
             self.assertFalse(self.center.features.exists())
             call_command('import_features', f.name, year=2026, apply=True, stdout=StringIO())
             self.assertIs(self.center.features.get().value, False)
+
+    def test_selected_changes_only(self):
+        self.center.phone = 'old'; self.center.save()
+        rows = public_csv_rows('27000010;CEIP Novo;Rúa Nova;Lugo;Lugo;27001;982000000;43.02;-7.56', '27000011;IES Novo;;Lugo;Lugo;;;;', '27000012;CEIP Outro;;Lugo;Lugo;;;;')
+        batch = prepare(rows, 'editor')
+        url = reverse('management:sync_detail', args=[batch.pk])
+        self.assertContains(self.client.get(url, secure=True), 'Marcar todos')
+        self.assertContains(self.client.post(url, {}, secure=True), 'Seleccione polo menos un cambio')
+        invalid = {'modified': ['27000010:location'], 'new': []}
+        self.assertContains(self.client.post(url, invalid, secure=True), 'non pertencen')
+        selection = {'modified': ['27000010:phone'], 'new': ['27000011']}
+        self.assertEqual(self.client.post(url, selection, secure=True).status_code, 302)
+        self.center.refresh_from_db(); batch.refresh_from_db()
+        self.assertEqual(self.center.phone, '982000000')
+        self.assertEqual(self.center.name, 'CEIP Proba')
+        self.assertEqual(self.center.address, '')
+        self.assertFalse(Center.objects.filter(code='27000012').exists())
+        created = Center.objects.get(code='27000011')
+        self.assertEqual(created.ownership.code, 'public')
+        self.assertFalse(created.active)
+        self.assertEqual(batch.applied_selection, selection)
+        self.assertEqual(ImportRun.objects.get(kind='xunta').summary['applied_fields'], 1)
+    def test_only_public_rows_and_old_batch_rejection(self):
+        private = Ownership.objects.create(code='private', name='Privado')
+        Center.objects.create(code='27000012', name='CPR Proba', municipality=self.center.municipality, ownership=private)
+        rows = public_csv_rows('27000010;CEIP A;;Lugo;Lugo;;;;') + [dict(csv_rows('27000013;CPR B;;Lugo;Lugo;;;;')[0], ownership='private')]
+        batch = prepare(rows, 'editor')
+        self.assertEqual(len(batch.rows), 1)
+        self.assertFalse(batch.plan['missing'])
+        self.assertFalse(batch.plan['new'])
+        old = DirectorySync.objects.create(created_by='editor', checksum='a'*64, rows=batch.rows, plan={k:v for k,v in batch.plan.items() if k != 'scope'})
+        with self.assertRaisesRegex(ValueError, 'versión anterior'):
+            apply(old.pk, 'editor')
+    def test_feature_definition_management(self):
+        url = reverse('management:features')
+        self.assertContains(self.client.get(url, secure=True), 'E-Dixgal')
+        add = reverse('management:feature_create')
+        self.assertContains(self.client.get(add, secure=True), 'Nova característica')
+        data = {'code':'quenda','name':'Quenda','name_es':'Jornada','kind':'choice','choices':'Continua\nPartida','per_year':'on','public':'on','order':10}
+        self.assertEqual(self.client.post(add, data, secure=True).status_code, 302)
+        feature = Feature.objects.get(code='quenda')
+        self.assertEqual(feature.choices, ['Continua', 'Partida'])
+        edit = reverse('management:feature_edit', args=[feature.pk])
+        self.assertContains(self.client.get(edit, secure=True), 'Partida')
+        data['name'] = 'Xornada'
+        self.assertEqual(self.client.post(edit, data, secure=True).status_code, 302)
+        feature.refresh_from_db(); self.assertEqual(feature.name, 'Xornada')
+        CenterFeature.objects.create(center=self.center, feature=feature, year=self.year, value='Continua')
+        data['choices'] = 'Partida'
+        self.assertContains(self.client.post(edit, data, secure=True), 'Non elimine opcións xa utilizadas')
+        delete = reverse('management:feature_delete', args=[feature.pk])
+        self.assertEqual(self.client.post(delete, {}, secure=True).status_code, 302)
+        self.assertTrue(Feature.objects.filter(pk=feature.pk).exists())
+    def test_center_form_hides_ownership(self):
+        from directory.management_forms import CenterForm, FilterForm
+        self.assertNotIn('ownership', CenterForm(instance=self.center).fields)
+        self.assertNotIn('ownership', FilterForm().fields)
+        data = {'code':'27000015','name':'CEIP Novo','municipality':self.center.municipality_id}
+        response = self.client.post(reverse('management:create'), data, secure=True)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Center.objects.get(code='27000015').ownership.code, 'public')

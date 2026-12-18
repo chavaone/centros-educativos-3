@@ -1,0 +1,9 @@
+{% extends 'management/base.html' %}
+{% block title %}Características{% endblock %}
+{% block content %}
+<header class="heading"><div><h1>Características</h1><p>Definicións dos campos que se poden asignar aos centros.</p></div>{% if perms.directory.add_feature %}<a class="button primary" href="{% url 'management:feature_create' %}">+ Nova característica</a>{% endif %}</header>
+<section class="panel filters"><form method="get"><div class="field"><label for="feature-query">Buscar</label><input id="feature-query" name="q" type="search" value="{{ query }}" placeholder="Nome, identificador ou grupo" maxlength="200"></div><div class="actions filter-buttons"><a class="button secondary" href="{% url 'management:features' %}">Limpar</a><button type="submit" class="primary">Buscar</button></div></form></section>
+<section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Nome e identificador</th><th>Grupo</th><th>Tipo</th><th>Temporalidade</th><th>Visibilidade</th><th>Valores</th><th>Orde</th></tr></thead><tbody>
+{% for feature in features %}<tr><td><a class="center-link" href="{% url 'management:feature_edit' feature.pk %}">{{ feature.name }}</a><small>{{ feature.code }}</small></td><td>{{ feature.group|default:'—' }}</td><td>{{ feature.get_kind_display }}</td><td>{% if feature.per_year %}Por curso{% else %}Permanente{% endif %}</td><td>{% if feature.public %}<span class="pill green">Pública</span>{% else %}<span class="pill neutral">Interna</span>{% endif %}{% if feature.filterable %}<small>Filtro</small>{% endif %}{% if feature.show_on_card %}<small>Ficha</small>{% endif %}</td><td>{{ feature.value_count }}</td><td>{{ feature.order }}</td></tr>{% empty %}<tr><td colspan="7" class="empty">Non se atoparon características.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

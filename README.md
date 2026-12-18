@@ -1,6 +1,6 @@
-# Centros Galicia 3 — backend 0.1.0
+# Centros Galicia 3 — backend 0.2.0
 
-Primera iteración independiente. Django 5.2 LTS, PostgreSQL 16/PostGIS, GeoDjango y Django REST Framework. Sin frontend, vacantes, OSRM ni almacenamiento de domicilios. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
+Backend y panel de gestión. Django 5.2 LTS, PostgreSQL 16/PostGIS, GeoDjango y Django REST Framework. Sin frontend público, vacantes, OSRM ni almacenamiento de domicilios. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
 
 ## Instalación con GitHub Actions y Portainer
 
@@ -41,7 +41,7 @@ location / {
 }
 ```
 
-En el futuro separar /admin/, /api/ y /static/ hacia Django y / hacia Vue. Administración: /admin/. API: /api/v1/catalog/. No se habilita CORS: usar mismo origen mediante Nginx o configurar CORS explícitamente al integrar el frontend.
+En el futuro separar /gestion/, /admin/, /api/ y /static/ hacia Django y / hacia Vue. Gestión: /gestion/. Administración técnica: /admin/. API: /api/v1/catalog/. No se habilita CORS: usar mismo origen mediante Nginx o configurar CORS explícitamente al integrar el frontend.
 
 ## Importación de los centros originales
 
@@ -56,7 +56,7 @@ También se admite archivo local: copiarlo con `docker compose cp db.min.js back
 
 ## Características
 
-Crear Feature en Admin (tipo boolean, text, number, choice; para choice una lista JSON de cadenas). Las características temporales requieren curso; las permanentes no. Un valor ausente significa desconocido. `false` es un valor explícito, no ausencia. El catálogo incluye únicamente características públicas. No cambiar tipo o temporalidad de una característica con datos: crear otra o migrar conscientemente. Desde la lista de centros, «Asignación masiva de características» permite pegar códigos, validar, previsualizar y confirmar. Valor JSON `true`, `false`, `12`, `"texto"`; vacío elimina el valor para ese curso. Requiere permisos de cambio de centros y alta/cambio/borrado de valores. Django Admin registra operaciones administrativas, incluidas las masivas; no es todavía auditoría completa de valores anteriores.
+Crear Feature en Admin (tipo boolean, text, number, choice; para choice una lista JSON de cadenas). Las características temporales requieren curso; las permanentes no. Un valor ausente significa desconocido. `false` es un valor explícito, no ausencia. El catálogo incluye únicamente características públicas. No cambiar tipo o temporalidad de una característica con datos: crear otra o migrar conscientemente. Desde la lista de centros, «Asignación masiva de características» permite pegar códigos, validar, previsualizar y confirmar. Valor JSON `true`, `false`, `12`, `"texto"`; vacío elimina el valor para ese curso. Requiere permisos de cambio de centros y alta/cambio/borrado de valores. Django Admin registra operaciones administrativas. Los guardados y borrados normales de centros, enseñanzas y características también generan historial de valores anteriores y nuevos.
 
 ## API pública (solo lectura)
 
@@ -77,8 +77,46 @@ docker compose exec backend python manage.py makemigrations --check --dry-run
 docker compose exec backend python manage.py test directory
 ```
 
-Las pruebas necesitan una base de datos temporal PostGIS y un usuario con permisos de creación de base de datos y extensión. Usar un entorno de pruebas separado. Esta entrega no se ejecutó con Django/PostGIS: solo se comprobó sintaxis Python y el parser con una muestra local. La migración inicial se generó a partir de las declaraciones de modelos, no con Django instalado; verificar los comandos anteriores. Dependencias acotadas por versión mayor/menor, sin lockfile. No usar todavía como directorio oficial actualizado.
+Las pruebas necesitan una base de datos temporal PostGIS y un usuario con permisos de creación de base de datos y extensión. Usar un entorno de pruebas separado. GitHub Actions ejecuta estas comprobaciones antes de publicar la imagen. Dependencias acotadas por versión mayor/menor, sin lockfile. No usar todavía como directorio oficial actualizado.
 
 ## Pendiente
 
-Importación genérica CSV/XLSX/ODS, importador actual de Xunta, auditoría de valores previos, roles preconfigurados, integración frontend y documentación OpenAPI. Vacantes quedan fuera de 1.0. El primer backend está pensado para instalación de pruebas y revisión.
+Verificar el formato real de los CSV de Xunta y desarrollar un importador de oferta educativa, servicios y jornada cuando se disponga de fuentes verificadas; roles preconfigurados, integración frontend y documentación OpenAPI. Vacantes quedan fuera de 1.0. El primer backend está pensado para instalación de pruebas y revisión.
+
+
+## Gestión de centros (0.2.0)
+
+Entrar en `/gestion/` con un usuario staff que tenga permiso de ver centros (el superusuario existente puede usar todas las funciones). Permite filtrar, crear centros, editar datos básicos, proteger campos de la sincronización, modificar coordenadas mediante el mapa OpenStreetMap/GeoDjango o coordenadas numéricas, seleccionar enseñanzas conservando sus detalles previos, y asignar características con controles según su tipo. Los valores desconocidos no se confunden con `false`. Las pestañas guardan de forma independiente. La gestión requiere los permisos de cada modelo; el admin técnico sigue en `/admin/`. Las definiciones de características y los cursos se gestionan desde el admin.
+
+El historial registra las altas, cambios y borrados realizados por los guardados normales del ORM, desde el panel, admin y comandos (incluye usuario o proceso, valor anterior y nuevo). No es un registro de absolutamente todas las modificaciones SQL: `QuerySet.update()`, `bulk_create()`, cambios externos y operaciones anteriores a esta versión no están cubiertos. Los datos internos nunca se incluyen en la API pública. La edición simultánea desde el panel se comprueba mediante la última revisión del historial.
+
+## Directorio oficial de Xunta
+
+Fuente: [Centros educativos de Galicia — Portal Abertos](https://abertos.xunta.gal/gl/catalogo/ensino-formacion/-/dataset/0257/centros-educativos-galicia), Xunta de Galicia, licencia CC BY-SA 4.0. El panel `/gestion/sincronizacion/` descarga las cuatro exportaciones CSV provinciales, almacena una propuesta y muestra los cambios; no modifica centros hasta la confirmación. La confirmación es atómica, no repite una propuesta aplicada y se rechaza si los datos de la propuesta han cambiado durante la revisión.
+
+* Se actualizan únicamente los campos básicos presentes y válidos en el fichero. Los valores vacíos o inválidos no borran valores existentes. Los campos protegidos se respetan.
+* Se detecta la ausencia de centros activos, sin borrarlos ni desactivarlos automáticamente. Los centros nuevos se crean **inactivos** para revisar titularidad y publicación, ya que el conjunto oficial incluye distintas titularidades.
+* Se validan códigos, provincias, columnas, duplicados y coordenadas plausibles. Si la exportación parece incompleta o el esquema es desconocido, se detiene sin aplicar cambios. Las columnas están basadas en la exportación histórica del proyecto v2: verificar la primera descarga real y revisar todas las diferencias antes de confirmar. No adivina sistemas de coordenadas proyectados.
+* Esta primera sincronización no modifica enseñanzas, servicios, jornadas ni características propias, porque aún no se ha verificado el contenido o fuente actual de esos datos. La fecha de comprobación global del centro solo se marca desde su ficha; no se presume una verificación integral al importar contacto.
+
+```sh
+python manage.py sync_xunta --download                 # simulación, sin modificar la BD
+python manage.py sync_xunta --download --apply         # nueva comparación + aplicación
+python manage.py sync_xunta --file /tmp/lugo.csv        # probar un CSV descargado localmente
+python manage.py sync_xunta --batch 1 --apply           # aplicar una propuesta guardada del panel
+```
+
+La importación genérica de características acepta CSV UTF-8 largo con columnas `code,feature,value[,year,source]`. `value` es JSON (false, true, número o cadena JSON entre comillas correctamente escapadas en CSV); una celda vacía significa borrar el valor. Los códigos de centro, característica, curso y, si se indica, nombre de fuente deben existir. La operación es atómica y simula por defecto.
+
+```csv
+code,feature,value
+27012012,edixgal,false
+27012012,comedor,true
+```
+
+```sh
+python manage.py import_features caracteristicas.csv --year 2026
+python manage.py import_features caracteristicas.csv --year 2026 --apply
+```
+
+Para actualizar en Portainer, esperar al resultado de GitHub Actions y descargar la nueva imagen con el volumen PostgreSQL existente. El arranque ejecuta las migraciones y `collectstatic`; no es necesaria una nueva instalación, dominio ni variables de entorno. Hacer copia de seguridad antes de actualizar.

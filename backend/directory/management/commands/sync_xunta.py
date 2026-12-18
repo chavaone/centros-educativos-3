@@ -1,0 +1,34 @@
+from pathlib import Path
+from django.core.management.base import BaseCommand, CommandError
+from django.core.exceptions import ValidationError
+from directory.sync import download_rows, parse_csv, prepare, make_plan, apply, summarize
+
+class Command(BaseCommand):
+    help = 'Compare Xunta CSV exports; dry run by default. New centers are inactive.'
+    def add_arguments(self, parser):
+        group = parser.add_mutually_exclusive_group(required=True)
+        group.add_argument('--download', action='store_true')
+        group.add_argument('--file', action='append', help='Repeat for multiple provincial CSVs')
+        group.add_argument('--batch', type=int, help='Apply an already reviewed batch')
+        parser.add_argument('--apply', action='store_true')
+    def handle(self, *args, **opts):
+        try:
+            if opts['batch']:
+                if not opts['apply']:
+                    raise ValueError('--batch require --apply')
+                batch = apply(opts['batch'], 'shell')
+                self.stdout.write(str(summarize(batch.plan)))
+                return
+            rows = download_rows() if opts['download'] else [row for filename in opts['file'] for row in parse_csv(Path(filename).read_bytes())]
+            plan = make_plan(rows)
+            self.stdout.write(str(summarize(plan)))
+            for item in plan['modified']:
+                self.stdout.write(f"{item['code']}: {item['changes']}")
+            if opts['apply']:
+                batch = prepare(rows, 'shell')
+                apply(batch.pk, 'shell')
+                self.stdout.write(self.style.SUCCESS(f'Aplicada sincronización {batch.pk}'))
+            else:
+                self.stdout.write('Simulación: non se modificaron datos.')
+        except (ValueError, ValidationError, OSError, LookupError) as exc:
+            raise CommandError(str(exc)) from exc

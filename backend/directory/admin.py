@@ -110,3 +110,12 @@ class ImportRunAdmin(admin.ModelAdmin):
     def has_delete_permission(self,request,obj=None): return False
 admin.site.site_header='Centros educativos de Galicia'
 admin.site.site_title='Centros Galicia'
+
+@admin.register(CenterChange)
+class CenterChangeAdmin(admin.ModelAdmin):
+    list_display = ['center_code', 'created_at', 'actor', 'entity', 'operation']
+    search_fields = ['center_code', 'actor']
+    readonly_fields = [f.name for f in CenterChange._meta.fields]
+    def has_add_permission(self, request): return False
+    def has_change_permission(self, request, obj=None): return False
+    def has_delete_permission(self, request, obj=None): return False

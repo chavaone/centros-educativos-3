@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="gl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Xestión de centros{% endblock %} · Centros Galicia</title>
+<link rel="stylesheet" href="{% static 'management/management.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <a class="brand" href="{% url 'management:home' %}"><span class="brand-icon" aria-hidden="true">CG</span><span>Centros Galicia<small>Panel de xestión</small></span></a>
+  <nav aria-label="Menú principal">
+    <a class="{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'centers' or request.resolver_match.url_name == 'center' or request.resolver_match.url_name == 'create' %}selected{% endif %}" href="{% url 'management:centers' %}">Centros educativos</a>
+    {% if perms.directory.view_feature %}<a href="{% url 'admin:directory_feature_changelist' %}">Características</a>{% endif %}
+    {% if perms.directory.view_directorysync %}<a class="{% if 'sincronizacion' in request.path %}selected{% endif %}" href="{% url 'management:sync' %}">Sincronización Xunta</a>{% endif %}
+    <a href="{% url 'admin:index' %}">Administración técnica</a>
+  </nav>
+  <div class="account"><strong>{{ request.user.get_username }}</strong><form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="logout" type="submit">Pechar sesión</button></form></div>
+</aside>
+<main class="main">
+  {% for message in messages %}<div class="alert {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</div>
+</body></html>

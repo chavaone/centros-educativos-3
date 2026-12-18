@@ -87,6 +87,7 @@ class Center(models.Model):
     source = models.ForeignKey(DataSource,on_delete=models.SET_NULL,null=True,blank=True,verbose_name='fonte')
     verified_at = models.DateTimeField('última comprobación',null=True,blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+    locked_fields = models.JSONField('campos protexidos', default=list, blank=True)
     legacy_data = models.JSONField(default=dict,blank=True,editable=False)
     class Meta:
         ordering = ['name','code']
@@ -95,6 +96,9 @@ class Center(models.Model):
     def __str__(self): return f'{self.code} — {self.name}'
     def clean(self):
         super().clean()
+        allowed = {'name', 'municipality', 'center_type', 'ownership', 'locality', 'address', 'postal_code', 'phone', 'email', 'website', 'location'}
+        if not isinstance(self.locked_fields, list) or any(not isinstance(f, str) or f not in allowed for f in self.locked_fields) or len(set(self.locked_fields)) != len(self.locked_fields):
+            raise ValidationError({'locked_fields': 'Lista de campos protexidos non válida.'})
         if self.location and (not math.isfinite(self.location.x) or not math.isfinite(self.location.y) or not -180 <= self.location.x <= 180 or not -90 <= self.location.y <= 90):
             raise ValidationError({'location':'Coordenadas non válidas.'})
 
@@ -182,3 +186,28 @@ class ImportRun(models.Model):
         verbose_name = 'importación'
         verbose_name_plural = 'importacións'
     def __str__(self): return f'{self.kind} — {self.created_at:%Y-%m-%d %H:%M}'
+
+class CenterChange(models.Model):
+    center_code = models.CharField(max_length=8, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    actor = models.CharField(max_length=150)
+    entity = models.CharField(max_length=40)
+    operation = models.CharField(max_length=10)
+    changes = models.JSONField(default=dict)
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        verbose_name = 'cambio de centro'
+        verbose_name_plural = 'historial de centros'
+
+class DirectorySync(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.CharField(max_length=150)
+    applied_at = models.DateTimeField(null=True, blank=True)
+    applied_by = models.CharField(max_length=150, blank=True)
+    checksum = models.CharField(max_length=64)
+    rows = models.JSONField(default=list)
+    plan = models.JSONField(default=dict)
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        verbose_name = 'sincronización do directorio'
+        verbose_name_plural = 'sincronizacións do directorio'

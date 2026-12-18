@@ -6,6 +6,10 @@ urlpatterns = [
     path('centros/', views.centers, name='centers'),
     path('centros/novo/', views.create_center, name='create'),
     path('centros/<str:code>/', views.center, name='center'),
+    path('caracteristicas/', views.features, name='features'),
+    path('caracteristicas/nova/', views.feature_edit, name='feature_create'),
+    path('caracteristicas/<int:pk>/', views.feature_edit, name='feature_edit'),
+    path('caracteristicas/<int:pk>/eliminar/', views.feature_delete, name='feature_delete'),
     path('sincronizacion/', views.sync_home, name='sync'),
     path('sincronizacion/<int:pk>/', views.sync_detail, name='sync_detail'),
 ]

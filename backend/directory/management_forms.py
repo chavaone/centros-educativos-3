@@ -6,14 +6,13 @@ from django.db.models import Q
 from django.utils import timezone
 from .models import Center, Province, Municipality, CenterType, Ownership, EducationLevel, CenterEducation, Feature, CenterFeature
 
-LOCK_FIELDS = [('name', 'Nome oficial'), ('municipality', 'Concello'), ('center_type', 'Tipo de centro'), ('ownership', 'Titularidade'), ('locality', 'Localidade'), ('address', 'Enderezo'), ('postal_code', 'Código postal'), ('phone', 'Teléfono'), ('email', 'Correo electrónico'), ('website', 'Web'), ('location', 'Localización')]
+LOCK_FIELDS = [('name', 'Nome oficial'), ('municipality', 'Concello'), ('center_type', 'Tipo de centro'), ('locality', 'Localidade'), ('address', 'Enderezo'), ('postal_code', 'Código postal'), ('phone', 'Teléfono'), ('email', 'Correo electrónico'), ('website', 'Web'), ('location', 'Localización')]
 
 class FilterForm(forms.Form):
     q = forms.CharField(label='Buscar', required=False, max_length=200, widget=forms.TextInput(attrs={'placeholder': 'Nome, código ou concello'}))
     province = forms.ModelChoiceField(label='Provincia', queryset=Province.objects.all(), required=False, empty_label='Todas')
     municipality = forms.ModelChoiceField(label='Concello', queryset=Municipality.objects.all(), required=False, empty_label='Todos')
     center_type = forms.ModelChoiceField(label='Tipo', queryset=CenterType.objects.all(), required=False, empty_label='Todos')
-    ownership = forms.ModelChoiceField(label='Titularidade', queryset=Ownership.objects.all(), required=False, empty_label='Todas')
     active = forms.ChoiceField(label='Estado', choices=[('', 'Todos'), ('yes', 'Activos'), ('no', 'Inactivos')], required=False)
     def apply(self, queryset):
         if not self.is_valid():
@@ -23,7 +22,7 @@ class FilterForm(forms.Form):
             queryset = queryset.filter(Q(code__icontains=d['q']) | Q(name__icontains=d['q']) | Q(municipality__name__icontains=d['q']) | Q(short_name__icontains=d['q']))
         if d['province']:
             queryset = queryset.filter(municipality__province=d['province'])
-        for field in ('municipality', 'center_type', 'ownership'):
+        for field in ('municipality', 'center_type'):
             if d[field]:
                 queryset = queryset.filter(**{field: d[field]})
         if d['active']:
@@ -35,14 +34,20 @@ class CenterForm(forms.ModelForm):
     locked_fields = forms.MultipleChoiceField(label='Campos protexidos fronte á Xunta', required=False, choices=LOCK_FIELDS, widget=forms.CheckboxSelectMultiple)
     class Meta:
         model = Center
-        fields = ['code', 'name', 'short_name', 'center_type', 'ownership', 'municipality', 'locality', 'address', 'postal_code', 'phone', 'email', 'website', 'active', 'public_notes', 'private_notes', 'source', 'mark_verified', 'locked_fields']
+        fields = ['code', 'name', 'short_name', 'center_type', 'municipality', 'locality', 'address', 'postal_code', 'phone', 'email', 'website', 'active', 'public_notes', 'private_notes', 'source', 'mark_verified', 'locked_fields']
         widgets = {'public_notes': forms.Textarea(attrs={'rows': 3}), 'private_notes': forms.Textarea(attrs={'rows': 3})}
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.ownership_protected = 'ownership' in self.instance.locked_fields
+        self.initial['locked_fields'] = [f for f in self.instance.locked_fields if f != 'ownership']
         if self.instance.pk:
             self.fields['code'].disabled = True
     def save(self, commit=True):
         instance = super().save(commit=False)
+        if self.ownership_protected:
+            instance.locked_fields = sorted(set(instance.locked_fields) | {'ownership'})
+        if not instance.pk:
+            instance.ownership, _ = Ownership.objects.get_or_create(code='public', defaults={'name': 'Público'})
         if self.cleaned_data['mark_verified']:
             instance.verified_at = timezone.now()
         if commit:
@@ -153,3 +158,16 @@ class FeatureForm(forms.Form):
                     current.delete()
             elif current is None or current.value != value:
                 CenterFeature.objects.update_or_create(**lookup, defaults={'value': value, 'source': None})
+
+
+class FeatureDefinitionForm(forms.ModelForm):
+    choices = forms.CharField(label='Opcións dispoñibles', required=False, widget=forms.Textarea(attrs={'rows': 5}), help_text='Unha opción por liña. Só para o tipo selección.')
+    class Meta:
+        model = Feature
+        fields = ['code', 'name', 'name_es', 'group', 'description', 'kind', 'choices', 'per_year', 'public', 'filterable', 'show_on_card', 'order']
+        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial['choices'] = '\n'.join(self.instance.choices or [])
+    def clean_choices(self):
+        return [v.strip() for v in self.cleaned_data['choices'].splitlines() if v.strip()]

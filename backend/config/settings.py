@@ -28,3 +28,6 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO','https') if os.getenv('TRUST
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.getenv('DJANGO_SECURE_COOKIES','1') == '1'
 SECURE_SSL_REDIRECT = os.getenv('DJANGO_SSL_REDIRECT','0') == '1'
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+
+# First directory comparison can contain many individually selectable fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 25000

@@ -204,6 +204,7 @@ class DirectorySync(models.Model):
     created_by = models.CharField(max_length=150)
     applied_at = models.DateTimeField(null=True, blank=True)
     applied_by = models.CharField(max_length=150, blank=True)
+    applied_selection = models.JSONField(null=True, blank=True, default=None)
     checksum = models.CharField(max_length=64)
     rows = models.JSONField(default=list)
     plan = models.JSONField(default=dict)

@@ -70,3 +70,19 @@ Comprobar el fichero y guardar copia fuera del servidor. Volver a una imagen ant
 ## Limitaciones
 
 El YAML y los scripts fueron revisados estáticamente; no se ejecutó Docker, Django ni GitHub Actions en el entorno de creación. El primer workflow permitirá verificar el backend real y no publicará nada si una prueba falla. No se ha creado ni publicado el repositorio ni se ha accedido al servidor. El despliegue presupone Docker Standalone amd64 y un Nginx instalado en el host. La licencia completa debe obtenerse antes de publicar si no figura en el ZIP.
+
+
+<a id="frontend-06"></a>
+## Frontend 0.6 — stack estático independiente
+
+**No reinstalar ni sustituir el stack del backend.** El frontend se publica con el workflow `Frontend - test and publish`, con pruebas unitarias, de navegador y de la imagen antes de publicar `ghcr.io/chavaone/centros-educativos-3-frontend:latest`. Si el paquete es privado, configurar permisos de acceso GHCR en Portainer (o hacerlo público en Package settings). El backend 0.5 sigue en su stack, con el mismo volumen PostgreSQL y el puerto existente (8086 por defecto).
+
+1. Esperar que el workflow del frontend termine correctamente. En Portainer crear **otro stack** (por ejemplo `centros-frontend`), método Repository, URL `https://github.com/chavaone/centros-educativos-3.git`, rama `refs/heads/main`, Compose path **`deploy/frontend.compose.yml`**.
+2. Importar o copiar las variables de `deploy/frontend.env.example`. El frontend utiliza `FRONTEND_PORT=8087` por defecto. `OSRM_URL` apunta inicialmente al servicio de la versión 2; cambiar por la URL HTTPS pública de tu propio OSRM si procede. `OSRM_BATCH_SIZE` debe ser inferior al máximo de coordenadas configurado en OSRM (por defecto 75 destinos y una fuente). Las variables generan un archivo de configuración al iniciar Nginx: no son secretos ni requieren recompilación. Ver el README del frontend para teselas y buscador opcional.
+3. Desplegar. Comprobar `curl -f http://127.0.0.1:8087/healthz` en el servidor. No cambiar `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` ni otras variables si se conserva el dominio existente.
+4. En el vhost Nginx **existente** de `beta.centroseducativos.gal`, sustituir el antiguo `location /` por los bloques de [nginx.frontend.conf.example](nginx.frontend.conf.example). Conservar configuración HTTPS, certificados y otras directivas necesarias. Adaptar los puertos a los reales. Ejecutar `nginx -t` y, si es correcto, `systemctl reload nginx`.
+5. Abrir la portada y comprobar `/api/v1/catalog/`, `/gestion/`, `/admin/`, el cambio de curso, filtros, mapa, exportación y consulta OSRM. El frontend utiliza URL relativas para la API; si cambia el dominio, ajustar el vhost y las variables de Django como antes. OSRM sigue fuera de Django y necesita CORS para el dominio público del frontend.
+
+Para actualizar el frontend usar Pull and redeploy / Re-pull image en su stack cuando la acción esté verde, o GitOps con re-pull. Cambiar el tag del frontend no altera la base de datos. Si hay un problema, volver al bloque anterior `location /` del backend (o fijar una imagen frontend comprobada por SHA). No borrar el stack del backend. El frontend estático no contiene datos de centros ni una copia de la base de datos.
+
+**Privacidad y validación:** no se configura seguimiento de usuarios. Las coordenadas de origen que el usuario elige son enviadas directamente al servicio OSRM al calcular; no pasan por Django. Los registros del servidor de rutas son responsabilidad de ese servicio. La búsqueda de lugares externos se mantiene desactivada por defecto y el mapa requiere teselas externas. Verificar el funcionamiento con datos reales antes de producción.

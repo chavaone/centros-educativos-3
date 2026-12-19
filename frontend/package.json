@@ -1,0 +1,30 @@
+{
+  "name": "centros-educativos-3-frontend",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@lucide/vue": "1.94.0",
+    "bootstrap": "5.3.9",
+    "jspdf": "4.2.1",
+    "leaflet": "1.9.4",
+    "sortablejs": "1.15.7",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@vitejs/plugin-vue": "6.1.2",
+    "vite": "8.4.4"
+  }
+}

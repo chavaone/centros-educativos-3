@@ -1,6 +1,10 @@
-# Centros Galicia 3 — backend 0.5.0
+# Centros Educativos de Galicia 3 — versión 0.6.0
 
-Backend y panel de gestión. Django 5.2 LTS, PostgreSQL 16/PostGIS, GeoDjango y Django REST Framework. Sin frontend público, vacantes, OSRM ni almacenamiento de domicilios. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
+Backend 0.5 y frontend público 0.6. Django 5.2 LTS, PostgreSQL 16/PostGIS y DRF; Vue 3, Vite, Bootstrap 5 y Leaflet. Sin vacantes ni almacenamiento de datos de visitantes en Django. OSRM es un servicio independiente. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
+
+## Frontend 0.6
+
+El nuevo frontend está en [frontend/](frontend/README.md). Conserva la consulta, filtros, orden manual, papelera recuperable y exportación de la versión 2, con catálogo y atribuciones docentes de la API v1, mapa y viajes por OSRM. La interfaz se sirve como aplicación estática; no necesita publicar otro dominio ni crear una base de datos. [Instalación en un stack Portainer separado](deploy/README.md#frontend-06), conservando el backend y su volumen.
 
 ## Instalación con GitHub Actions y Portainer
 
@@ -41,7 +45,7 @@ location / {
 }
 ```
 
-En el futuro separar /gestion/, /admin/, /api/ y /static/ hacia Django y / hacia Vue. Gestión: /gestion/. Administración técnica: /admin/. API: /api/v1/catalog/. No se habilita CORS: usar mismo origen mediante Nginx o configurar CORS explícitamente al integrar el frontend.
+Para 0.6 separar /gestion/, /admin/, /api/ y /static/ hacia Django y / hacia el frontend Vue (véase deploy/nginx.frontend.conf.example). Gestión: /gestion/. Administración técnica: /admin/. API: /api/v1/catalog/. No se habilita CORS: usar mismo origen mediante Nginx o configurar CORS explícitamente al integrar el frontend.
 
 ## Importación de los centros originales
 

@@ -1,0 +1,15 @@
+# Dentro del vhost HTTPS existente de beta.centroseducativos.gal.
+# Sustituir su anterior bloque location /; no crear un segundo server.
+# El backend existente sigue en 8086, frontend nuevo en 8087.
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-For $remote_addr;
+
+location ~ ^/(api|admin|gestion|static)(/|$) {
+    proxy_pass http://127.0.0.1:8086;
+}
+location / {
+    proxy_pass http://127.0.0.1:8087;
+}
+# OSRM_URL se consulta directamente desde el navegador, en un servicio separado.
+# No reenviar OSRM a Django. No añadir CORS a Django (misma procedencia).

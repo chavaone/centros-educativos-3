@@ -60,6 +60,8 @@ Crear Feature en Admin (tipo boolean, text, number, choice; para choice una list
 
 ## API pública (solo lectura)
 
+**Contrato objetivo v1 (backend 0.5 / frontend 0.6):** [especificación](docs/api-v1/README.md), [OpenAPI 3.1](docs/api-v1/openapi.json) y [catálogo de ejemplo](docs/api-v1/examples/catalog-2026.json). El contrato es anterior a la implementación; los endpoints de 0.4 documentados a continuación todavía no cumplen todas sus extensiones.
+
 - GET /api/v1/catalog/?year=2026 — centros activos, metadatos de características, versión SHA-256 y ETag. Sin year utiliza curso marcado actual; si no existe devuelve únicamente valores permanentes.
 - GET /api/v1/centers/?province=27&type=IES&education=eso&q=Lugo — filtros combinables; `education` conserva el filtro histórico de v0.2.
 - GET /api/v1/centers/?year=2026&offered_education=fp&fp_family=IFC — oferta anual. Otros filtros: `education_option`, `fp_program`, `fp_grade`. `fp_family` también reconoce familias conocidas sin ciclos identificados; si se combina con grado o programa, exige un programa concreto que cumpla todos los criterios. Los filtros anuales usan el curso seleccionado o el marcado actual.

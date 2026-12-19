@@ -1,0 +1,623 @@
+{
+  "schema_version": "1.0",
+  "academic_year": "2026/2027",
+  "year": 2026,
+  "features": [
+    {
+      "code": "edixgal",
+      "name": "E-Dixgal",
+      "name_es": "",
+      "description": "",
+      "group": "Programas",
+      "group_code": "programas",
+      "kind": "boolean",
+      "choices": [],
+      "per_year": true,
+      "filterable": true,
+      "show_on_card": true,
+      "order": 100
+    },
+    {
+      "code": "xornada",
+      "name": "Xornada lectiva",
+      "name_es": "",
+      "description": "",
+      "group": "Organización",
+      "group_code": "organizacion",
+      "kind": "choice",
+      "choices": [
+        "Continua",
+        "Partida",
+        "Mixta"
+      ],
+      "per_year": true,
+      "filterable": true,
+      "show_on_card": true,
+      "order": 100
+    }
+  ],
+  "metadata": {
+    "provinces": [
+      {
+        "code": "27",
+        "name": "Lugo"
+      }
+    ],
+    "municipalities": [
+      {
+        "code": "27028",
+        "name": "Lugo",
+        "province": "27"
+      }
+    ],
+    "center_types": [
+      {
+        "code": "IES",
+        "name": "IES"
+      },
+      {
+        "code": "CEIP",
+        "name": "CEIP"
+      },
+      {
+        "code": "EOI",
+        "name": "EOI"
+      }
+    ],
+    "ownerships": [
+      {
+        "code": "public",
+        "name": "Público"
+      }
+    ],
+    "education_levels": [
+      {
+        "code": "eso",
+        "name": "Educación secundaria obrigatoria",
+        "name_es": "Educación secundaria obligatoria"
+      },
+      {
+        "code": "fp",
+        "name": "Formación profesional",
+        "name_es": "Formación profesional"
+      },
+      {
+        "code": "prim",
+        "name": "Educación primaria",
+        "name_es": "Educación primaria"
+      },
+      {
+        "code": "idiomas",
+        "name": "Idiomas",
+        "name_es": "Idiomas"
+      }
+    ],
+    "education_options": [
+      {
+        "code": "idiomas-en",
+        "name": "Inglés",
+        "level": "idiomas"
+      }
+    ],
+    "fp_families": [
+      {
+        "code": "IFC",
+        "name": "Informática e comunicacións"
+      }
+    ],
+    "fp_grades": [
+      {
+        "code": "higher",
+        "name": "Grao superior"
+      }
+    ],
+    "fp_programs": [
+      {
+        "code": "D3IFC000200",
+        "name": "Desenvolvemento de aplicacións multiplataforma",
+        "family": {
+          "code": "IFC",
+          "name": "Informática e comunicacións"
+        },
+        "grade": "higher",
+        "grade_label": "Grao superior"
+      }
+    ],
+    "teaching_bodies": [
+      {
+        "code": "590",
+        "name": "Profesorado de ensino secundario"
+      },
+      {
+        "code": "592",
+        "name": "Profesorado de escolas oficiais de idiomas"
+      },
+      {
+        "code": "597",
+        "name": "Mestres"
+      }
+    ],
+    "teaching_specialties": [
+      {
+        "code": "590006",
+        "name": "Matemáticas",
+        "body": "590"
+      },
+      {
+        "code": "590227",
+        "name": "Sistemas e aplicacións informáticas",
+        "body": "590"
+      },
+      {
+        "code": "592011",
+        "name": "Inglés",
+        "body": "592"
+      },
+      {
+        "code": "597036",
+        "name": "Pedagoxía terapéutica",
+        "body": "597"
+      }
+    ],
+    "academic_years": [
+      {
+        "start_year": 2026,
+        "label": "2026/2027",
+        "is_current": true
+      }
+    ],
+    "feature_groups": [
+      {
+        "code": "programas",
+        "name": "Programas",
+        "name_es": "Programas",
+        "order": 30
+      },
+      {
+        "code": "organizacion",
+        "name": "Organización",
+        "name_es": "Organización",
+        "order": 10
+      }
+    ],
+    "features": [
+      {
+        "code": "edixgal",
+        "name": "E-Dixgal",
+        "name_es": "",
+        "description": "",
+        "group": "Programas",
+        "group_code": "programas",
+        "kind": "boolean",
+        "choices": [],
+        "per_year": true,
+        "filterable": true,
+        "show_on_card": true,
+        "order": 100
+      },
+      {
+        "code": "xornada",
+        "name": "Xornada lectiva",
+        "name_es": "",
+        "description": "",
+        "group": "Organización",
+        "group_code": "organizacion",
+        "kind": "choice",
+        "choices": [
+          "Continua",
+          "Partida",
+          "Mixta"
+        ],
+        "per_year": true,
+        "filterable": true,
+        "show_on_card": true,
+        "order": 100
+      }
+    ]
+  },
+  "attributions": {
+    "academic_year": "2026/2027",
+    "scope": "potential_only",
+    "complete": false,
+    "attributions": [
+      {
+        "specialty": {
+          "code": "590006",
+          "name": "Matemáticas",
+          "body": "590"
+        },
+        "level": "eso",
+        "option": null,
+        "subject": "Matemáticas",
+        "module": null,
+        "source": {
+          "name": "Fonte ficticia para probas (non oficial)",
+          "url": ""
+        },
+        "first_year": 2026,
+        "last_year": 2026,
+        "match_kind": "ordinary",
+        "conditions": ""
+      },
+      {
+        "specialty": {
+          "code": "590227",
+          "name": "Sistemas e aplicacións informáticas",
+          "body": "590"
+        },
+        "level": null,
+        "option": null,
+        "subject": "",
+        "module": {
+          "code": "0483",
+          "name": "Sistemas informáticos",
+          "program": "D3IFC000200"
+        },
+        "source": {
+          "name": "Fonte ficticia para probas (non oficial)",
+          "url": ""
+        },
+        "first_year": 2026,
+        "last_year": 2026,
+        "match_kind": "ordinary",
+        "conditions": ""
+      },
+      {
+        "specialty": {
+          "code": "592011",
+          "name": "Inglés",
+          "body": "592"
+        },
+        "level": null,
+        "option": "idiomas-en",
+        "subject": "",
+        "module": null,
+        "source": {
+          "name": "Fonte ficticia para probas (non oficial)",
+          "url": ""
+        },
+        "first_year": 2026,
+        "last_year": 2026,
+        "match_kind": "ordinary",
+        "conditions": ""
+      },
+      {
+        "specialty": {
+          "code": "597036",
+          "name": "Pedagoxía terapéutica",
+          "body": "597"
+        },
+        "level": "eso",
+        "option": null,
+        "subject": "Atención á diversidade",
+        "module": null,
+        "source": {
+          "name": "Fonte ficticia para probas (non oficial)",
+          "url": ""
+        },
+        "first_year": 2026,
+        "last_year": 2026,
+        "match_kind": "conditional",
+        "conditions": "Depende das necesidades e do posto específico."
+      }
+    ]
+  },
+  "centers": [
+    {
+      "code": "27999991",
+      "name": "IES Exemplo — ESO e FP",
+      "short_name": "",
+      "province": {
+        "code": "27",
+        "name": "Lugo"
+      },
+      "municipality": {
+        "code": "27028",
+        "name": "Lugo"
+      },
+      "center_type": {
+        "code": "IES",
+        "name": "IES"
+      },
+      "ownership": {
+        "code": "public",
+        "name": "Público"
+      },
+      "locality": "",
+      "address": "",
+      "postal_code": "",
+      "phone": "",
+      "email": "",
+      "website": "",
+      "public_notes": "",
+      "location": {
+        "lat": 43.0,
+        "lon": -7.5
+      },
+      "education": [],
+      "education_offer": {
+        "academic_year": "2026/2027",
+        "status": "partial",
+        "source": {
+          "name": "Fonte ficticia para probas (non oficial)",
+          "url": ""
+        },
+        "updated_at": "2026-12-19T10:00:00Z",
+        "levels": [
+          {
+            "code": "eso",
+            "name": "Educación secundaria obrigatoria",
+            "source": {
+              "name": "Fonte ficticia para probas (non oficial)",
+              "url": ""
+            },
+            "options": []
+          },
+          {
+            "code": "fp",
+            "name": "Formación profesional",
+            "source": {
+              "name": "Fonte ficticia para probas (non oficial)",
+              "url": ""
+            },
+            "options": []
+          }
+        ],
+        "fp_families": [
+          {
+            "code": "IFC",
+            "name": "Informática e comunicacións",
+            "cycles_unknown": false
+          }
+        ],
+        "fp_programs": [
+          {
+            "code": "D3IFC000200",
+            "name": "Desenvolvemento de aplicacións multiplataforma",
+            "family": {
+              "code": "IFC",
+              "name": "Informática e comunicacións"
+            },
+            "grade": "higher",
+            "grade_label": "Grao superior",
+            "source": {
+              "name": "Fonte ficticia para probas (non oficial)",
+              "url": ""
+            },
+            "variants": [
+              {
+                "modality": "onsite",
+                "dual": null,
+                "shift": null,
+                "source": {
+                  "name": "Fonte ficticia para probas (non oficial)",
+                  "url": ""
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "features": {
+        "edixgal": false,
+        "xornada": "Continua"
+      },
+      "feature_evidence": {
+        "edixgal": {
+          "source": {
+            "name": "Fonte ficticia para probas (non oficial)",
+            "url": ""
+          },
+          "updated_at": "2026-12-19T10:00:00Z",
+          "year": 2026
+        },
+        "xornada": {
+          "source": {
+            "name": "Fonte ficticia para probas (non oficial)",
+            "url": ""
+          },
+          "updated_at": "2026-12-19T10:00:00Z",
+          "year": 2026
+        }
+      },
+      "source": {
+        "name": "Fonte ficticia para probas (non oficial)",
+        "url": ""
+      },
+      "verified_at": null,
+      "updated_at": "2026-12-19T10:00:00Z"
+    },
+    {
+      "code": "27999992",
+      "name": "CEIP Exemplo — oferta por comprobar",
+      "short_name": "",
+      "province": {
+        "code": "27",
+        "name": "Lugo"
+      },
+      "municipality": {
+        "code": "27028",
+        "name": "Lugo"
+      },
+      "center_type": {
+        "code": "CEIP",
+        "name": "CEIP"
+      },
+      "ownership": {
+        "code": "public",
+        "name": "Público"
+      },
+      "locality": "",
+      "address": "",
+      "postal_code": "",
+      "phone": "",
+      "email": "",
+      "website": "",
+      "public_notes": "",
+      "location": null,
+      "education": [],
+      "education_offer": null,
+      "features": {},
+      "feature_evidence": {},
+      "source": {
+        "name": "Fonte ficticia para probas (non oficial)",
+        "url": ""
+      },
+      "verified_at": null,
+      "updated_at": "2026-12-19T10:00:00Z"
+    },
+    {
+      "code": "27999993",
+      "name": "EOI Exemplo — idiomas",
+      "short_name": "",
+      "province": {
+        "code": "27",
+        "name": "Lugo"
+      },
+      "municipality": {
+        "code": "27028",
+        "name": "Lugo"
+      },
+      "center_type": {
+        "code": "EOI",
+        "name": "EOI"
+      },
+      "ownership": {
+        "code": "public",
+        "name": "Público"
+      },
+      "locality": "",
+      "address": "",
+      "postal_code": "",
+      "phone": "",
+      "email": "",
+      "website": "",
+      "public_notes": "",
+      "location": {
+        "lat": 43.0,
+        "lon": -7.5
+      },
+      "education": [],
+      "education_offer": {
+        "academic_year": "2026/2027",
+        "status": "complete",
+        "source": {
+          "name": "Fonte ficticia para probas (non oficial)",
+          "url": ""
+        },
+        "updated_at": "2026-12-19T10:00:00Z",
+        "levels": [
+          {
+            "code": "idiomas",
+            "name": "Idiomas",
+            "source": {
+              "name": "Fonte ficticia para probas (non oficial)",
+              "url": ""
+            },
+            "options": [
+              {
+                "code": "idiomas-en",
+                "name": "Inglés",
+                "source": {
+                  "name": "Fonte ficticia para probas (non oficial)",
+                  "url": ""
+                }
+              }
+            ]
+          }
+        ],
+        "fp_families": [],
+        "fp_programs": []
+      },
+      "features": {},
+      "feature_evidence": {},
+      "source": {
+        "name": "Fonte ficticia para probas (non oficial)",
+        "url": ""
+      },
+      "verified_at": null,
+      "updated_at": "2026-12-19T10:00:00Z"
+    },
+    {
+      "code": "27999994",
+      "name": "IES Exemplo — familia FP sen ciclos",
+      "short_name": "",
+      "province": {
+        "code": "27",
+        "name": "Lugo"
+      },
+      "municipality": {
+        "code": "27028",
+        "name": "Lugo"
+      },
+      "center_type": {
+        "code": "IES",
+        "name": "IES"
+      },
+      "ownership": {
+        "code": "public",
+        "name": "Público"
+      },
+      "locality": "",
+      "address": "",
+      "postal_code": "",
+      "phone": "",
+      "email": "",
+      "website": "",
+      "public_notes": "",
+      "location": {
+        "lat": 43.0,
+        "lon": -7.5
+      },
+      "education": [],
+      "education_offer": {
+        "academic_year": "2026/2027",
+        "status": "partial",
+        "source": {
+          "name": "Fonte ficticia para probas (non oficial)",
+          "url": ""
+        },
+        "updated_at": "2026-12-19T10:00:00Z",
+        "levels": [
+          {
+            "code": "fp",
+            "name": "Formación profesional",
+            "source": {
+              "name": "Fonte ficticia para probas (non oficial)",
+              "url": ""
+            },
+            "options": []
+          }
+        ],
+        "fp_families": [
+          {
+            "code": "IFC",
+            "name": "Informática e comunicacións",
+            "cycles_unknown": true
+          }
+        ],
+        "fp_programs": []
+      },
+      "features": {
+        "edixgal": true
+      },
+      "feature_evidence": {
+        "edixgal": {
+          "source": {
+            "name": "Fonte ficticia para probas (non oficial)",
+            "url": ""
+          },
+          "updated_at": "2026-12-19T10:00:00Z",
+          "year": 2026
+        }
+      },
+      "source": {
+        "name": "Fonte ficticia para probas (non oficial)",
+        "url": ""
+      },
+      "verified_at": null,
+      "updated_at": "2026-12-19T10:00:00Z"
+    }
+  ],
+  "version": "9bd35e111aa276aef6c2a32717e2ee881c164048508a0d3e722b1c33a202e6cd"
+}

@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "invalid_filter",
+    "message": "Filtro non válido.",
+    "fields": {
+      "fp_grade": [
+        "Grao de FP non válido."
+      ]
+    }
+  }
+}

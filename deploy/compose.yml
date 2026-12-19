@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 20
   backend:
-    image: ${BACKEND_IMAGE:-ghcr.io/chavaone/centros-galicia-3-backend:latest}
+    image: ${BACKEND_IMAGE:-ghcr.io/chavaone/centros-educativos-3-backend:latest}
     restart: unless-stopped
     environment:
       POSTGRES_HOST: db
@@ -41,5 +41,22 @@ services:
       timeout: 8s
       retries: 5
       start_period: 60s
+  frontend:
+    image: ${FRONTEND_IMAGE:-ghcr.io/chavaone/centros-educativos-3-frontend:latest}
+    restart: unless-stopped
+    environment:
+      OSRM_URL: ${OSRM_URL:-https://osrm.aquelando.info}
+      OSRM_BATCH_SIZE: ${OSRM_BATCH_SIZE:-75}
+      GEOCODER_URL: ${GEOCODER_URL:-}
+      MAP_TILE_URL: ${MAP_TILE_URL:-}
+      MAP_TILE_ATTRIBUTION: ${MAP_TILE_ATTRIBUTION:-© OpenStreetMap contributors}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8087}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 volumes:
   pgdata:

@@ -4,11 +4,11 @@ Backend 0.5 y frontend público 0.6. Django 5.2 LTS, PostgreSQL 16/PostGIS y DRF
 
 ## Frontend 0.6
 
-El nuevo frontend está en [frontend/](frontend/README.md). Conserva la consulta, filtros, orden manual, papelera recuperable y exportación de la versión 2, con catálogo y atribuciones docentes de la API v1, mapa y viajes por OSRM. La interfaz se sirve como aplicación estática; no necesita publicar otro dominio ni crear una base de datos. [Instalación en un stack Portainer separado](deploy/README.md#frontend-06), conservando el backend y su volumen.
+El nuevo frontend está en [frontend/](frontend/README.md). Conserva la consulta, filtros, orden manual, papelera recuperable y exportación de la versión 2, con catálogo y atribuciones docentes de la API v1, mapa y viajes por OSRM. La interfaz se sirve como aplicación estática; no necesita publicar otro dominio ni crear una base de datos. [Instalación en el stack único de Portainer](deploy/README.md#frontend-06), conservando el backend y su volumen.
 
 ## Instalación con GitHub Actions y Portainer
 
-Consulta [deploy/README.md](deploy/README.md) para publicar la imagen en GHCR y desplegar el stack sin compilar en el servidor.
+Consulta [deploy/README.md](deploy/README.md) para publicar las imágenes en GHCR y desplegar el stack sin compilar en el servidor.
 
 ## Instalación en Debian / Docker Compose (desarrollo local)
 
@@ -32,7 +32,7 @@ docker compose exec backend python manage.py createsuperuser
 docker compose exec backend python manage.py seed_directory --year 2026 --current
 ```
 
-Puerto local 8086 (cambiar BACKEND_PORT si está ocupado). En pruebas desde otro equipo usar un túnel SSH o el proxy inverso. Para Portainer se recomienda el stack independiente de deploy/compose.yml, que utiliza imágenes publicadas en GHCR. La base de datos no publica puertos. No eliminar el volumen pgdata si se quieren conservar los datos.
+Puerto local 8086 (cambiar BACKEND_PORT si está ocupado). En pruebas desde otro equipo usar un túnel SSH o el proxy inverso. Para Portainer se recomienda el stack único de producción de deploy/compose.yml, que utiliza imágenes publicadas en GHCR. La base de datos no publica puertos. No eliminar el volumen pgdata si se quieren conservar los datos.
 
 Ejemplo Nginx dentro de un vhost HTTPS ya configurado:
 

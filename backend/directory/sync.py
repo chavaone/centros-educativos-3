@@ -396,11 +396,9 @@ def make_plan(rows):
         if c is None:
             plan['new'].append({'code': code, 'name': row['name'], 'values': base})
             continue
-        # Legacy imports may not have an ownership value. The public scope is
-        # already verified; don't create hundreds of meaningless null->public
-        # proposals. An explicitly non-public local value remains a conflict.
-        if c.ownership is None or c.ownership.code == 'public':
-            base.pop('ownership', None)
+        # An official public row also verifies legacy centers with unknown
+        # ownership. Persist this as a selectable change: the public API must
+        # keep excluding unconfirmed centers until the change is applied.
         changes = {}
         for field, val in base.items():
             previous = current_value(c, field)
@@ -455,6 +453,18 @@ def allowed_selection(plan):
     return {
         'new': [item['code'] for item in plan['new']],
         'modified': [f'{item["code"]}:{field}' for item in plan['modified'] for field in sorted(item['changes'])],
+    }
+
+
+def ownership_confirmation_selection(plan):
+    """Select only previously unknown ownership confirmed by the public export."""
+    return {
+        'new': [],
+        'modified': [
+            f'{item["code"]}:ownership'
+            for item in plan['modified']
+            if item['changes'].get('ownership') == {'before': None, 'after': 'public'}
+        ],
     }
 
 

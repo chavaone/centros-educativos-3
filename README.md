@@ -155,6 +155,8 @@ La propuesta se limita además a destinos de los cuerpos docentes de Educación.
 ```sh
 python manage.py sync_xunta --download                 # simulación, sin modificar la BD
 python manage.py sync_xunta --download --apply         # nueva comparación + aplicación
+python manage.py sync_xunta --download --ownership-only # revisar titularidades pendientes verificadas
+python manage.py sync_xunta --download --ownership-only --apply # confirmar solo titularidad desconocida, sin otras modificaciones
 python manage.py sync_xunta --file /tmp/lugo.csv        # CSV con titularidad explícita
 python manage.py sync_xunta --file /tmp/lugo-publicos.csv --public-export  # solo si se exportó con el filtro público oficial
 python manage.py sync_xunta --batch 1 --apply           # aplicar TODOS los cambios de una propuesta (selección parcial solo desde el panel)

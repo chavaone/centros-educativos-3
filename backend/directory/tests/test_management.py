@@ -9,7 +9,7 @@ from django.test import TestCase, SimpleTestCase
 from django.urls import reverse
 from directory.models import (AcademicYear, Center, CenterChange, CenterEducation,
                               CenterFeature, DirectorySync, EducationLevel, Feature,
-                              Municipality, Province, ImportRun, Ownership)
+                              Municipality, Province, ImportRun, Ownership, CenterType)
 from directory.sync import (parse_csv, make_plan, prepare, apply, public_rows, allowed_selection,
                             public_export_link, download_province, teaching_exclusion)
 
@@ -165,12 +165,62 @@ class ManagementTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.center.refresh_from_db()
         self.assertEqual(self.center.name, 'CEIP Novo')
+        self.assertEqual(self.center.ownership.code, 'public')
         self.assertAlmostEqual(self.center.location.x, -7.55)
         self.assertEqual(self.center.private_notes, 'internal')
         self.assertIs(self.center.features.get().value, False)
         self.assertFalse(Center.objects.get(code='27000011').active)
         self.assertEqual(ImportRun.objects.filter(kind='xunta').count(), 1)
         with self.assertRaises(ValueError): apply(batch.pk, 'editor')
+    def test_sync_confirms_legacy_ownership_and_public_catalog(self):
+        kind, _ = CenterType.objects.get_or_create(code='CEIP', defaults={'name':'CEIP'})
+        self.center.center_type = kind
+        self.center.save()
+        # A legacy center with a valid type but unknown ownership was not public.
+        def catalog_codes():
+            return {row['code'] for row in self.client.get('/api/v1/catalog/', secure=True).json()['centers']}
+        self.assertNotIn(self.center.code, catalog_codes())
+        rows = public_csv_rows('27000010;CEIP Proba;;Lugo;Lugo;;;;')
+        batch = prepare(rows, 'editor')
+        self.assertEqual(batch.plan['modified'][0]['changes'], {'ownership': {'before': None, 'after': 'public'}})
+        self.assertContains(self.client.get(reverse('management:sync_detail', args=[batch.pk]), secure=True), 'data-confirm-ownership')
+        apply(batch.pk, 'editor', {'new': [], 'modified': [self.center.code + ':ownership']})
+        self.center.refresh_from_db()
+        self.assertEqual(self.center.ownership.code, 'public')
+        self.assertIn(self.center.code, catalog_codes())
+        self.assertEqual(make_plan(rows)['modified'], [])
+    def test_ownership_only_command_leaves_other_data_unchanged(self):
+        private = Ownership.objects.create(code='private', name='Privado')
+        fields = {'municipality': self.center.municipality}
+        conflict = Center.objects.create(code='27000012', name='CEIP Conflito', ownership=private, **fields)
+        missing = Center.objects.create(code='27000013', name='CEIP Ausente', **fields)
+        locked = Center.objects.create(code='27000014', name='CEIP Protexido', locked_fields=['ownership'], **fields)
+        excluded = Center.objects.create(code='27021037', name='ESMU Municipal', **fields)
+        rows = public_csv_rows('27000010;CEIP Novo;Rúa Nova;Lugo;Lugo;;;;',
+                               '27000011;CEIP Novo;;Lugo;Lugo;;;;',
+                               '27000012;CEIP Conflito;;Lugo;Lugo;;;;',
+                               '27000014;CEIP Protexido;;Lugo;Lugo;;;;',
+                               '27021037;ESMU Municipal;;Lugo;Lugo;;;;')
+        from unittest.mock import patch
+        with patch('directory.management.commands.sync_xunta.download_rows', return_value=rows):
+            output = StringIO()
+            call_command('sync_xunta', download=True, ownership_only=True, stdout=output)
+            self.assertIn('Titularidades pendentes confirmadas pola Xunta: 1', output.getvalue())
+            self.center.refresh_from_db()
+            self.assertIsNone(self.center.ownership)
+            call_command('sync_xunta', download=True, ownership_only=True, apply=True, stdout=StringIO())
+            call_command('sync_xunta', download=True, ownership_only=True, apply=True, stdout=StringIO())
+        self.center.refresh_from_db()
+        self.assertEqual(self.center.ownership.code, 'public')
+        self.assertEqual(self.center.name, 'CEIP Proba')
+        self.assertEqual(self.center.address, '')
+        self.assertFalse(Center.objects.filter(code='27000011').exists())
+        conflict.refresh_from_db()
+        self.assertEqual(conflict.ownership.code, 'private')
+        for c in (missing, locked, excluded):
+            c.refresh_from_db()
+            self.assertIsNone(c.ownership)
+        self.assertEqual(DirectorySync.objects.filter(applied_at__isnull=False).count(), 1)
     def test_sync_stale_plan_and_missing(self):
         rows = public_csv_rows('27000011;IES Novo;;Lugo;Lugo;;;;')
         batch = prepare(rows, 'editor')

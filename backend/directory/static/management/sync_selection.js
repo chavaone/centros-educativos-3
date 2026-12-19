@@ -28,5 +28,17 @@
     }
     section.addEventListener('change', update);
   }
+  const ownershipButton = form.querySelector('[data-select-ownership]');
+  if (ownershipButton) {
+    ownershipButton.disabled = !form.querySelector('[data-confirm-ownership]');
+    ownershipButton.addEventListener('click', () => {
+      for (const section of sections) {
+        for (const box of section.querySelectorAll('input[type="checkbox"]')) {
+          box.checked = box.hasAttribute('data-confirm-ownership');
+        }
+      }
+      update();
+    });
+  }
   update();
 })();

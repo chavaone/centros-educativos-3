@@ -1,0 +1,1762 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PortalCentros | Public directory API",
+    "version": "1.0.0",
+    "description": "Target contract for backend 0.5 and frontend 0.6. Public, read-only register of Galician Xunta teaching destinations. No end-user data, routing, rating, or vacancies. Drafted before implementation; running 0.4 is not fully compliant."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same origin (reverse proxy of the installation)"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/v1/catalog/": {
+      "get": {
+        "operationId": "getCatalog",
+        "summary": "Download complete directory snapshot",
+        "description": "Preferred initial request. Includes metadata and complete available attribution set for the selected year.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Start year of academic year, e.g. 2026 for 2026/2027. Omitted = server configured current year.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Send saved ETag unchanged; may return 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Quoted opaque version token.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "304": {
+            "description": "Not modified; no body.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/centers/": {
+      "get": {
+        "operationId": "listCenters",
+        "summary": "List public educational centers",
+        "description": "AND. No pagination or coordinates from users. Filter semantics in README.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Start year of academic year, e.g. 2026 for 2026/2027. Omitted = server configured current year.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Case and accent insensitive search by name, code, short name, municipality or locality.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "province",
+            "in": "query",
+            "required": false,
+            "description": "Province code.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "15",
+                "27",
+                "32",
+                "36"
+              ]
+            }
+          },
+          {
+            "name": "municipality",
+            "in": "query",
+            "required": false,
+            "description": "INE code when known.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{5}$"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Center type code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownership",
+            "in": "query",
+            "required": false,
+            "description": "Legacy compatibility only; public is the only supported value.",
+            "schema": {
+              "type": "string",
+              "const": "public"
+            },
+            "deprecated": true
+          },
+          {
+            "name": "education",
+            "in": "query",
+            "required": false,
+            "description": "Legacy level code; not for new clients.",
+            "schema": {
+              "type": "string"
+            },
+            "deprecated": true
+          },
+          {
+            "name": "offered_education",
+            "in": "query",
+            "required": false,
+            "description": "Annual education level code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "education_option",
+            "in": "query",
+            "required": false,
+            "description": "Offer option code; parent level must match offered_education when both provided.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fp_family",
+            "in": "query",
+            "required": false,
+            "description": "Professional family code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fp_program",
+            "in": "query",
+            "required": false,
+            "description": "Exact programme code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fp_grade",
+            "in": "query",
+            "required": false,
+            "description": "Grade.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "basic",
+                "medium",
+                "higher",
+                "special_medium",
+                "special_higher",
+                "training_basic"
+              ]
+            }
+          },
+          {
+            "name": "offer_status",
+            "in": "query",
+            "required": false,
+            "description": "Annual offer status; missing means education_offer=null.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "partial",
+                "complete"
+              ]
+            }
+          },
+          {
+            "name": "body",
+            "in": "query",
+            "required": false,
+            "description": "Teaching body code.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{3}$"
+            }
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "required": false,
+            "description": "Six-digit specialty code; only compatibility alias 5980xxx accepted in queries.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{6}$|^5980\\d{3}$"
+            }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "required": false,
+            "description": "Repeated code:JSON value; exact value, AND. Missing feature never matches false.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Center"
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/centers/{code}/": {
+      "get": {
+        "operationId": "getCenter",
+        "summary": "Retrieve center by official code",
+        "description": "404 for unpublished or unknown centers.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "Official center code.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(15|27|32|36)\\d{6}$"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Start year of academic year, e.g. 2026 for 2026/2027. Omitted = server configured current year.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Center"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/metadata/": {
+      "get": {
+        "operationId": "getMetadata",
+        "summary": "Retrieve public reference data",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metadata"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/attributions/": {
+      "get": {
+        "operationId": "getAttributions",
+        "summary": "Retrieve documented teaching relationships",
+        "description": "Never positions or individual qualifications. Complete is false until exhaustive scope is verified.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Start year of academic year, e.g. 2026 for 2026/2027. Omitted = server configured current year.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            }
+          },
+          {
+            "name": "body",
+            "in": "query",
+            "required": false,
+            "description": "Teaching body code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "required": false,
+            "description": "Teaching specialty code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fp_program",
+            "in": "query",
+            "required": false,
+            "description": "Exact FP programme code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttributionSet"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/health/": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Process health",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "summary": "Retrieve this OpenAPI contract",
+        "description": "",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Named": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "Province": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "15",
+              "27",
+              "32",
+              "36"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "Municipality": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{5}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "PublicOwnership": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "const": "public"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "description": "Public source; URL may be empty when no public link is available."
+      },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "description": "WGS84 / EPSG:4326. Map accepts lat/lon named keys; OSRM uses lon,lat."
+      },
+      "Year": {
+        "type": "object",
+        "properties": {
+          "start_year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "label": {
+            "type": "string",
+            "pattern": "^\\d{4}/\\d{4}$"
+          },
+          "is_current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "start_year",
+          "label",
+          "is_current"
+        ]
+      },
+      "FeatureGroup": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_es": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "name_es",
+          "order"
+        ]
+      },
+      "Feature": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_es": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "group_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "boolean",
+              "text",
+              "number",
+              "choice"
+            ]
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "per_year": {
+            "type": "boolean"
+          },
+          "filterable": {
+            "type": "boolean"
+          },
+          "show_on_card": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "name_es",
+          "description",
+          "group",
+          "group_code",
+          "kind",
+          "choices",
+          "per_year",
+          "filterable",
+          "show_on_card",
+          "order"
+        ],
+        "description": "choice values are exact strings from choices; other kinds use an empty choices array. group is the display label, group_code stable."
+      },
+      "FeatureValue": {
+        "oneOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Missing key = unknown. False or 0 are real values; null is not a value."
+      },
+      "FeatureEvidence": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "updated_at",
+          "year"
+        ]
+      },
+      "EducationLevel": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_es": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "name_es"
+        ]
+      },
+      "EducationOption": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "level"
+        ]
+      },
+      "FPProgram": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "family": {
+            "$ref": "#/components/schemas/Named"
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "medium",
+              "higher",
+              "special_medium",
+              "special_higher",
+              "training_basic"
+            ]
+          },
+          "grade_label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "family",
+          "grade",
+          "grade_label"
+        ]
+      },
+      "FPVariant": {
+        "type": "object",
+        "properties": {
+          "modality": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "onsite",
+                  "blended",
+                  "distance"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dual": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "general",
+                  "intensive"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "morning",
+                  "afternoon",
+                  "evening",
+                  "mixed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "modality",
+          "dual",
+          "shift",
+          "source"
+        ],
+        "description": "Only known attributes; null = unknown, general/intensive describe documented dual regime. Not class schedules or posts."
+      },
+      "OfferedOption": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "source"
+        ]
+      },
+      "OfferedLevel": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferedOption"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "source",
+          "options"
+        ]
+      },
+      "OfferedFamily": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "cycles_unknown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "cycles_unknown"
+        ]
+      },
+      "OfferedProgram": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FPProgram"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Source"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FPVariant"
+                }
+              }
+            },
+            "required": [
+              "source",
+              "variants"
+            ]
+          }
+        ]
+      },
+      "EducationOffer": {
+        "type": "object",
+        "properties": {
+          "academic_year": {
+            "type": "string",
+            "pattern": "^\\d{4}/\\d{4}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "partial",
+              "complete"
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferedLevel"
+            }
+          },
+          "fp_families": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferedFamily"
+            }
+          },
+          "fp_programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferedProgram"
+            }
+          }
+        },
+        "required": [
+          "academic_year",
+          "status",
+          "source",
+          "updated_at",
+          "levels",
+          "fp_families",
+          "fp_programs"
+        ],
+        "description": "Annual positive offer data. Authorized-only education is not included here. null at center level means no annual record."
+      },
+      "LegacyEducation": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "details": {}
+        },
+        "required": [
+          "code",
+          "name",
+          "details"
+        ],
+        "description": "Deprecated legacy unseasoned data. Ignore for annual filtering. Details are public, unschematized, and not a contract for new clients."
+      },
+      "Center": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^(15|27|32|36)\\d{6}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "short_name": {
+            "type": "string"
+          },
+          "province": {
+            "$ref": "#/components/schemas/Province"
+          },
+          "municipality": {
+            "$ref": "#/components/schemas/Municipality"
+          },
+          "center_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Named"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ownership": {
+            "$ref": "#/components/schemas/PublicOwnership"
+          },
+          "locality": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "public_notes": {
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Location"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyEducation"
+            }
+          },
+          "education_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EducationOffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "features": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FeatureValue"
+            }
+          },
+          "feature_evidence": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FeatureEvidence"
+            }
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "short_name",
+          "province",
+          "municipality",
+          "center_type",
+          "ownership",
+          "locality",
+          "address",
+          "postal_code",
+          "phone",
+          "email",
+          "website",
+          "public_notes",
+          "location",
+          "education",
+          "education_offer",
+          "features",
+          "feature_evidence",
+          "source",
+          "verified_at",
+          "updated_at"
+        ],
+        "description": "Published active public educational center within Xunta teaching-destination scope. Contact fields are institutional only."
+      },
+      "TeachingSpecialty": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "pattern": "^\\d{3}$"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "body"
+        ]
+      },
+      "Module": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "program": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "program"
+        ]
+      },
+      "Attribution": {
+        "type": "object",
+        "properties": {
+          "specialty": {
+            "$ref": "#/components/schemas/TeachingSpecialty"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "option": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "module": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Module"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "first_year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "last_year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match_kind": {
+            "type": "string",
+            "enum": [
+              "ordinary",
+              "conditional"
+            ]
+          },
+          "conditions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "specialty",
+          "level",
+          "option",
+          "subject",
+          "module",
+          "source",
+          "first_year",
+          "last_year",
+          "match_kind",
+          "conditions"
+        ],
+        "description": "Exact one target, documented curriculum relation, never proof of a position.",
+        "oneOf": [
+          {
+            "properties": {
+              "level": {
+                "type": "string",
+                "minLength": 1
+              },
+              "option": {
+                "type": "null"
+              },
+              "module": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "level": {
+                "type": "null"
+              },
+              "option": {
+                "type": "string",
+                "minLength": 1
+              },
+              "module": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "level": {
+                "type": "null"
+              },
+              "option": {
+                "type": "null"
+              },
+              "module": {
+                "$ref": "#/components/schemas/Module"
+              }
+            }
+          }
+        ]
+      },
+      "AttributionSet": {
+        "type": "object",
+        "properties": {
+          "academic_year": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}/\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "const": "potential_only"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "attributions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attribution"
+            }
+          }
+        },
+        "required": [
+          "academic_year",
+          "scope",
+          "complete",
+          "attributions"
+        ]
+      },
+      "Metadata": {
+        "type": "object",
+        "properties": {
+          "provinces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Province"
+            }
+          },
+          "municipalities": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Municipality"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "province": {
+                      "type": "string",
+                      "enum": [
+                        "15",
+                        "27",
+                        "32",
+                        "36"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "province"
+                  ]
+                }
+              ]
+            }
+          },
+          "center_types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            }
+          },
+          "ownerships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicOwnership"
+            }
+          },
+          "education_levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EducationLevel"
+            }
+          },
+          "education_options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EducationOption"
+            }
+          },
+          "fp_families": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            }
+          },
+          "fp_grades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            }
+          },
+          "fp_programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FPProgram"
+            }
+          },
+          "teaching_bodies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            }
+          },
+          "teaching_specialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeachingSpecialty"
+            }
+          },
+          "academic_years": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Year"
+            }
+          },
+          "feature_groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeatureGroup"
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            }
+          }
+        },
+        "required": [
+          "provinces",
+          "municipalities",
+          "center_types",
+          "ownerships",
+          "education_levels",
+          "education_options",
+          "fp_families",
+          "fp_grades",
+          "fp_programs",
+          "teaching_bodies",
+          "teaching_specialties",
+          "academic_years",
+          "feature_groups",
+          "features"
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0"
+          },
+          "academic_year": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}/\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "attributions": {
+            "$ref": "#/components/schemas/AttributionSet"
+          },
+          "centers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Center"
+            }
+          }
+        },
+        "required": [
+          "schema_version",
+          "academic_year",
+          "year",
+          "version",
+          "features",
+          "metadata",
+          "attributions",
+          "centers"
+        ],
+        "description": "One self-contained, coherent snapshot. features duplicates metadata.features for compatibility."
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "fields"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed or unsupported query/filter",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown year or unpublished/missing resource",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "Only read operations are allowed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Temporary service failure",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

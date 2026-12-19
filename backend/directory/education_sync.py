@@ -10,7 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 from .audit import audit_as
 from .models import (AcademicYear, Center, EducationLevel, EducationOption, FPProgram, DataSource,
-                     AnnualEducationOffer, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram,
+                     AnnualEducationOffer, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPVariant,
                      EducationSync, ImportRun)
 from .sync import parse_csv, public_rows, teaching_exclusion, normalized_type
 
@@ -27,7 +27,7 @@ PUBLIC_FP_TYPES = {'IES','CIFP','CEE'}
 OTHER_FP_TYPES = {'CPR','EFAG','CFEA','ESCO','IGAFA','INSTITUTO'}
 
 
-def parse_fp_text(text, year, section):
+def parse_fp_text(text, year, section, include_variants=False):
     """Poppler layout extraction of the official *by programme* PDF. A page may continue a programme."""
     labels = {'ordinary':'Oferta ordinaria', 'special':'Oferta de cursos de especialización', 'basic':'Oferta de programas formativos básicos'}
     if f'{labels[section]}. Curso {year}-{year+1}' not in text[:600] or 'Clasificada por familia profesional' not in text[:600]:
@@ -35,7 +35,7 @@ def parse_fp_text(text, year, section):
     pages = [(int(a),int(b)) for a,b in re.findall(r'Páxina\s+(\d+)\s+de\s+(\d+)',text)]
     if not pages or pages != [(i,pages[0][1]) for i in range(1,pages[0][1]+1)]:
         raise ValueError('O documento de FP parece incompleto ou cambiou de formato.')
-    current, in_offer = None, False
+    current, in_offer, modality = None, False, None
     pairs = set()
     for line in text.splitlines():
         line = line.strip()
@@ -44,15 +44,22 @@ def parse_fp_text(text, year, section):
         elif line == 'Oferta':
             current, in_offer = None, True
         elif match := PROGRAM_RE.match(line):
-            if in_offer: current = match[1]
+            if in_offer:
+                current = match[1]
+                modality='onsite' if line.startswith('Presencial ') else 'distance' if line.startswith('Distancia ') else None
         if match := CENTER_RE.search(line):
             code, kind = match.groups()
             if not current or not in_offer or kind not in PUBLIC_FP_TYPES | OTHER_FP_TYPES:
                 raise ValueError(f'Fila de oferta non recoñecida ({code}). Revise o PDF antes de importar.')
-            pairs.add((code,current,kind))
+            if include_variants:
+                shift_match=re.search(r'\b(Mañá|Tarde|Nocturna|Nocturno|Mixta)\s+\d+\s',line)
+                shift={'Mañá':'morning','Tarde':'afternoon','Nocturna':'evening','Nocturno':'evening','Mixta':'mixed'}.get(shift_match[1]) if shift_match else None
+                pairs.add((code,current,kind,modality,shift))
+            else:
+                pairs.add((code,current,kind))
     if not pairs:
         raise ValueError('O documento non contén oferta recoñecible.')
-    return sorted(pairs)
+    return sorted(pairs,key=lambda row:tuple(x or "" for x in row))
 
 
 class OfficialPDFRedirect(HTTPRedirectHandler):
@@ -76,7 +83,7 @@ def fetch_pdf(source, year):
         raise ValueError('Non se puido extraer o texto do PDF oficial.') from exc
     if len(text)>2_000_000:
         raise ValueError('Texto PDF demasiado grande.')
-    pairs = parse_fp_text(text,year,section)
+    pairs = parse_fp_text(text,year,section,include_variants=True)
     return (section,label,url,hashlib.sha256(raw).hexdigest(),pairs)
 
 
@@ -85,15 +92,20 @@ def fetch_fp(year):
     if not sources: raise ValueError('Non hai fontes de FP verificadas para este curso.')
     with ThreadPoolExecutor(max_workers=3) as executor:
         documents = list(executor.map(lambda source: fetch_pdf(source,year),sources))
-    rows, seen, excluded = [], set(), set()
+    rows, by_pair, excluded = [], {}, set()
     for section,label,url,digest,pairs in documents:
-        for center,program,kind in pairs:
+        for pair in pairs:
+            center,program,kind=pair[:3]
+            modality,shift=pair[3:] if len(pair)>3 else (None,None)
             if kind not in PUBLIC_FP_TYPES:
                 excluded.add((center,kind)); continue
-            if (center,program) in seen: continue  # prefer dedicated courses/PFB document over ordinary overlap
-            seen.add((center,program))
-            rows.append({'center':center,'kind':'program','code':program,'center_type':kind,'section':section,
-                         'source':{'name':f'Xunta FP {year}/{year+1} — {label}', 'url':url}})
+            source={'name':f'Xunta FP {year}/{year+1} — {label}', 'url':url}
+            row=by_pair.get((center,program))
+            if row is None:
+                row={'center':center,'kind':'program','code':program,'center_type':kind,'section':section,'source':source,'variants':[]}
+                by_pair[(center,program)]=row;rows.append(row)
+            if (modality or shift) and not any(v['modality']==modality and v['shift']==shift for v in row['variants']):
+                row['variants'].append({'modality':modality,'dual':None,'shift':shift,'source':source})
     return rows, [{'code':code,'reason':f'Tipo {kind}: fóra do ámbito seleccionado de destinos docentes.'} for code,kind in sorted(excluded)], {d[0]:d[3] for d in documents}
 
 
@@ -118,9 +130,9 @@ def offer_baseline(center, year):
     offer = center.annual_offers.filter(year=year).first()
     return {'center_pk':center.pk, 'active':center.active, 'type':center.center_type.code if center.center_type else None,
             'ownership':center.ownership.code if center.ownership else None,
-            'offer': None if not offer else {'pk':offer.pk,'status':offer.status,'updated_at':offer.updated_at.isoformat(),
+            'offer': None if not offer else {'pk':offer.pk,'status':offer.status,'sync_locked':offer.sync_locked,'updated_at':offer.updated_at.isoformat(),
                 'levels':sorted(offer.levels.values_list('level__code',flat=True)), 'options':sorted(offer.options.values_list('option__code',flat=True)),
-                'programs':sorted(offer.fp_programs.values_list('program__code',flat=True)), 'families':sorted(offer.fp_families_only.values_list('family__code',flat=True))}}
+                'programs':sorted(offer.fp_programs.values_list('program__code',flat=True)), 'families':sorted(offer.fp_families_only.values_list('family__code',flat=True)), 'variants':sorted([list(v) for v in AnnualFPVariant.objects.filter(program__offer=offer).values_list('program__program__code','modality','dual','shift')],key=str)}}
 
 
 def allowed_center(center, row):
@@ -150,8 +162,15 @@ def prepare(year, rows, excluded, checksums, actor):
         if c.code not in baseline: baseline[c.code] = offer_baseline(c,year)
         before = baseline[c.code]['offer'] or {}
         field = {'level':'levels','option':'options','program':'programs'}[row['kind']]
-        if row['code'] in before.get(field,[]): unchanged+=1; continue
-        changes.append(dict(row, token=key, name=c.name, label=obj.name, complete=before.get('status')=='complete'))
+        if before.get('sync_locked'):
+            skipped.append({'code':c.code,'reason':'Oferta protexida contra sincronizacións.'});continue
+        variants=[v for v in row.get('variants',[]) if [row['code'],v['modality'],v['dual'],v['shift']] not in before.get('variants',[])]
+        if row['code'] in before.get(field,[]) and not variants: unchanged+=1; continue
+        label=obj.name
+        if variants:
+            labels={'morning':'Mañá','afternoon':'Tarde','evening':'Nocturna','mixed':'Mixta','onsite':'Presencial','distance':'A distancia'}
+            label += ' · ' + '; '.join(', '.join(labels[x] for x in (v['modality'],v['shift']) if x in labels) for v in variants)
+        changes.append(dict(row, variants=variants, token=key, name=c.name, label=label, complete=before.get('status')=='complete'))
     # Advisory only: previously imported FP records absent from all three new documents.
     absent=[]
     if set(checksums)=={'ordinary','basic','special'}:
@@ -162,7 +181,7 @@ def prepare(year, rows, excluded, checksums, actor):
                 absent.append({'center':entry.offer.center.code,'name':entry.offer.center.name,'program':entry.program.code,'label':entry.program.name})
     # Compact snapshots to centers with selectable changes only.
     relevant = {r['center'] for r in changes}
-    plan={'schema':1,'changes':changes,'baseline':{k:v for k,v in baseline.items() if k in relevant},'skipped':skipped,'unchanged':unchanged,'checksums':checksums,'absent':absent}
+    plan={'schema':2,'changes':changes,'baseline':{k:v for k,v in baseline.items() if k in relevant},'skipped':skipped,'unchanged':unchanged,'checksums':checksums,'absent':absent}
     digest = hashlib.sha256(json.dumps(plan,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     return EducationSync.objects.create(year=year,created_by=actor,checksum=digest,plan=plan)
 
@@ -170,7 +189,7 @@ def prepare(year, rows, excluded, checksums, actor):
 @transaction.atomic
 def apply(batch_id, actor, selection):
     batch = EducationSync.objects.select_for_update().select_related('year').get(pk=batch_id)
-    if batch.applied_at or batch.plan.get('schema')!=1: raise ValueError('A proposta xa foi aplicada ou non é compatible.')
+    if batch.applied_at or batch.plan.get('schema')!=2: raise ValueError('A proposta xa foi aplicada ou non é compatible.')
     if not selection or len(set(selection))!=len(selection): raise ValueError('Seleccione cambios válidos, sen duplicados.')
     rows = {r['token']:r for r in batch.plan['changes']}
     if not set(selection)<=rows.keys(): raise ValueError('Selección non válida.')
@@ -204,7 +223,11 @@ def apply(batch_id, actor, selection):
                     option=EducationOption.objects.select_related('level').get(code=code); level=option.level
                 else: level=EducationLevel.objects.get(code=code)
                 AnnualEducationLevel.objects.get_or_create(offer=offer,level=level,defaults={'source':src})
-                if kind=='program': AnnualFPProgram.objects.get_or_create(offer=offer,program=program,defaults={'source':src})
+                if kind=='program':
+                    annual_program,_=AnnualFPProgram.objects.get_or_create(offer=offer,program=program,defaults={'source':src})
+                    for variant in row.get('variants',[]):
+                        vsrc,_=DataSource.objects.get_or_create(name=variant['source']['name'],defaults={'url':variant['source']['url']})
+                        AnnualFPVariant.objects.get_or_create(program=annual_program,modality=variant['modality'],dual=variant['dual'],shift=variant['shift'],defaults={'source':vsrc})
                 elif kind=='option': AnnualEducationOption.objects.get_or_create(offer=offer,option=option,defaults={'source':src})
     batch.applied_selection=sorted(selection); batch.applied_at=timezone.now(); batch.applied_by=actor
     batch.save(update_fields=['applied_selection','applied_at','applied_by'])

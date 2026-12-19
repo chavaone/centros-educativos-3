@@ -1,0 +1,601 @@
+program;module;name;specialty;source
+D1ADG001100;3001;Tratamiento informático de datos;590221;2024-10683
+D1ADG001100;3001;Tratamiento informático de datos;590222;2024-10683
+D1ADG001100;3002;Aplicaciones básicas de ofimática;590221;2024-10683
+D1ADG001100;3002;Aplicaciones básicas de ofimática;590222;2024-10683
+D1ADG001100;3003;Técnicas administrativas básicas;590221;2024-10683
+D1ADG001100;3003;Técnicas administrativas básicas;590222;2024-10683
+D1ADG001100;3004;Archivo y comunicación;590221;2024-10683
+D1ADG001100;3004;Archivo y comunicación;590222;2024-10683
+D1ADG001100;3005;Atención al cliente;590221;2024-10683
+D1ADG001100;3005;Atención al cliente;590222;2024-10683
+D1ADG001100;3006;Preparación de pedidos y venta de productos;590221;2024-10683
+D1ADG001100;3006;Preparación de pedidos y venta de productos;590222;2024-10683
+D1ADG001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1ADG001100;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1ADG001100;3160;Proyecto intermodular de aprendizaje colaborativo;590222;2024-10683
+D1AFD001100;3003;Técnicas administrativas básicas;590222;2024-10683
+D1AFD001100;3004;Archivo y comunicación;590222;2024-10683
+D1AFD001100;3005;Atención al cliente;590222;2024-10683
+D1AFD001100;3148;Acceso de usuarios y organización de la instalación físico-deportiva;590017;2024-10683
+D1AFD001100;3149;Asistencia en la organización de espacios, actividades y reparto de material en la instalación físico-deportiva;590017;2024-10683
+D1AFD001100;3150;Reparación de averías y reposición de enseres;590017;2024-10683
+D1AFD001100;3151;Operaciones básicas de prevención en las instalaciones deportivas;590017;2024-10683
+D1AFD001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1AFD001100;3160;Proyecto intermodular de aprendizaje colaborativo;590017;2024-10683
+D1AFD001100;3160;Proyecto intermodular de aprendizaje colaborativo;590222;2024-10683
+D1AGA001100;3050;Actividades de riego, abonado y tratamientos en cultivos;590216;2024-10683
+D1AGA001100;3051;Operaciones auxiliares de preparación del terreno, plantación y siembra de cultivos;590216;2024-10683
+D1AGA001100;3053;Operaciones básicas de producción y mantenimiento de plantas en viveros y centros de jardinería;590216;2024-10683
+D1AGA001100;3054;Operaciones auxiliares en la elaboración de composiciones con flores y plantas;590216;2024-10683
+D1AGA001100;3055;Operaciones básicas en instalación de jardines, parques y zonas verdes;590216;2024-10683
+D1AGA001100;3056;Operaciones básicas para el mantenimiento de jardines, parques y zonas verdes;590216;2024-10683
+D1AGA001100;3057;Materiales de floristería;590216;2024-10683
+D1AGA001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1AGA001100;3160;Proyecto intermodular de aprendizaje colaborativo;590216;2024-10683
+D1AGA001200;3051;Operaciones auxiliares de preparación del terreno, plantación y siembra de cultivos;590216;2024-10683
+D1AGA001200;3052;Operaciones auxiliares de obtención y recolección de cultivos;590216;2024-10683
+D1AGA001200;3111;Envasado y distribución de materias primas agroalimentarias;590214;2024-10683
+D1AGA001200;3111;Envasado y distribución de materias primas agroalimentarias;590216;2024-10683
+D1AGA001200;3113;Operaciones auxiliares de cría y alimentación del ganado;590216;2024-10683
+D1AGA001200;3114;Operaciones básicas de manejo de la producción ganadera;590216;2024-10683
+D1AGA001200;3115;Operaciones auxiliares de mantenimiento e higiene en instalaciones ganaderas;590216;2024-10683
+D1AGA001200;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1AGA001200;3160;Proyecto intermodular de aprendizaje colaborativo;590216;2024-10683
+D1ARG001100;3005;Atención al cliente;590221;2024-10683
+D1ARG001100;3005;Atención al cliente;598008;2024-10683
+D1ARG001100;3123;Informática básica aplicada en industrias gráficas;598008;2024-10683
+D1ARG001100;3124;Trabajos de reprografía;598008;2024-10683
+D1ARG001100;3125;Acabados en reprografía y finalización de productos gráficos;598008;2024-10683
+D1ARG001100;3126;Operaciones de almacén en industrias gráficas;598008;2024-10683
+D1ARG001100;3127;Operaciones de producción gráfica;598008;2024-10683
+D1ARG001100;3128;Manipulados en industrias gráficas;598008;2024-10683
+D1ARG001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1ARG001100;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1ARG001100;3160;Proyecto intermodular de aprendizaje colaborativo;598008;2024-10683
+D1COM001100;3001;Tratamiento informático de datos;590221;2024-10683
+D1COM001100;3001;Tratamiento informático de datos;590222;2024-10683
+D1COM001100;3002;Aplicaciones básicas de ofimática;590221;2024-10683
+D1COM001100;3002;Aplicaciones básicas de ofimática;590222;2024-10683
+D1COM001100;3005;Atención al cliente;590221;2024-10683
+D1COM001100;3005;Atención al cliente;590222;2024-10683
+D1COM001100;3006;Preparación de pedidos y venta de productos;590221;2024-10683
+D1COM001100;3006;Preparación de pedidos y venta de productos;590222;2024-10683
+D1COM001100;3069;Técnicas básicas de merchandising;590221;2024-10683
+D1COM001100;3069;Técnicas básicas de merchandising;590222;2024-10683
+D1COM001100;3070;Operaciones auxiliares de almacenaje;590221;2024-10683
+D1COM001100;3070;Operaciones auxiliares de almacenaje;590222;2024-10683
+D1COM001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1COM001100;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1COM001100;3160;Proyecto intermodular de aprendizaje colaborativo;590222;2024-10683
+D1ELE001100;3013;Instalaciones eléctricas y domóticas;590206;2024-10683
+D1ELE001100;3013;Instalaciones eléctricas y domóticas;590231;2024-10683
+D1ELE001100;3014;Instalaciones de telecomunicaciones;590206;2024-10683
+D1ELE001100;3014;Instalaciones de telecomunicaciones;590231;2024-10683
+D1ELE001100;3015;Equipos eléctricos y electrónicos;590206;2024-10683
+D1ELE001100;3015;Equipos eléctricos y electrónicos;590231;2024-10683
+D1ELE001100;3016;Instalación y mantenimiento de redes para transmisión de datos;590206;2024-10683
+D1ELE001100;3016;Instalación y mantenimiento de redes para transmisión de datos;590231;2024-10683
+D1ELE001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1ELE001100;3160;Proyecto intermodular de aprendizaje colaborativo;590206;2024-10683
+D1ELE001100;3160;Proyecto intermodular de aprendizaje colaborativo;590231;2024-10683
+D1ELE001200;3013;Instalaciones eléctricas y domóticas;590206;2024-10683
+D1ELE001200;3013;Instalaciones eléctricas y domóticas;590231;2024-10683
+D1ELE001200;3013;Instalaciones eléctricas y domóticas;598005;2024-10683
+D1ELE001200;3013;Instalaciones eléctricas y domóticas;598010;2024-10683
+D1ELE001200;3014;Instalaciones de telecomunicaciones;590206;2024-10683
+D1ELE001200;3014;Instalaciones de telecomunicaciones;590231;2024-10683
+D1ELE001200;3014;Instalaciones de telecomunicaciones;598005;2024-10683
+D1ELE001200;3014;Instalaciones de telecomunicaciones;598010;2024-10683
+D1ELE001200;3020;Operaciones básicas de fabricación;590206;2024-10683
+D1ELE001200;3020;Operaciones básicas de fabricación;590231;2024-10683
+D1ELE001200;3020;Operaciones básicas de fabricación;598005;2024-10683
+D1ELE001200;3020;Operaciones básicas de fabricación;598010;2024-10683
+D1ELE001200;3021;Soldadura y carpintería metálica;590206;2024-10683
+D1ELE001200;3021;Soldadura y carpintería metálica;590231;2024-10683
+D1ELE001200;3021;Soldadura y carpintería metálica;598005;2024-10683
+D1ELE001200;3021;Soldadura y carpintería metálica;598010;2024-10683
+D1ELE001200;3022;Carpintería de aluminio y PVC;590206;2024-10683
+D1ELE001200;3022;Carpintería de aluminio y PVC;590231;2024-10683
+D1ELE001200;3022;Carpintería de aluminio y PVC;598005;2024-10683
+D1ELE001200;3022;Carpintería de aluminio y PVC;598010;2024-10683
+D1ELE001200;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1ELE001200;3160;Proyecto intermodular de aprendizaje colaborativo;590206;2024-10683
+D1ELE001200;3160;Proyecto intermodular de aprendizaje colaborativo;590231;2024-10683
+D1ELE001200;3160;Proyecto intermodular de aprendizaje colaborativo;598005;2024-10683
+D1ELE001200;3160;Proyecto intermodular de aprendizaje colaborativo;598010;2024-10683
+D1EOC001100;3082;Albañilería básica;590212;2024-10683
+D1EOC001100;3083;Guarnecidos y enlucidos;590212;2024-10683
+D1EOC001100;3084;Falsos techos;590212;2024-10683
+D1EOC001100;3085;Pintura y empapelado;590212;2024-10683
+D1EOC001100;3086;Reformas y mantenimiento básico de edificios;590212;2024-10683
+D1EOC001100;3087;Trabajos de pavimentación exterior y de urbanización;590212;2024-10683
+D1EOC001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1EOC001100;3160;Proyecto intermodular de aprendizaje colaborativo;590212;2024-10683
+D1FME001100;3020;Operaciones básicas de fabricación;590205;2024-10683
+D1FME001100;3020;Operaciones básicas de fabricación;598005;2024-10683
+D1FME001100;3020;Operaciones básicas de fabricación;598010;2024-10683
+D1FME001100;3021;Soldadura y carpintería metálica;590205;2024-10683
+D1FME001100;3021;Soldadura y carpintería metálica;598005;2024-10683
+D1FME001100;3021;Soldadura y carpintería metálica;598010;2024-10683
+D1FME001100;3022;Carpintería de aluminio y PVC;590205;2024-10683
+D1FME001100;3022;Carpintería de aluminio y PVC;598005;2024-10683
+D1FME001100;3022;Carpintería de aluminio y PVC;598010;2024-10683
+D1FME001100;3023;Redes de evacuación;590205;2024-10683
+D1FME001100;3023;Redes de evacuación;598005;2024-10683
+D1FME001100;3023;Redes de evacuación;598010;2024-10683
+D1FME001100;3024;Fontanería y calefacción básica;590205;2024-10683
+D1FME001100;3024;Fontanería y calefacción básica;598005;2024-10683
+D1FME001100;3024;Fontanería y calefacción básica;598010;2024-10683
+D1FME001100;3025;Montaje de equipos de climatización;590205;2024-10683
+D1FME001100;3025;Montaje de equipos de climatización;598005;2024-10683
+D1FME001100;3025;Montaje de equipos de climatización;598010;2024-10683
+D1FME001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1FME001100;3160;Proyecto intermodular de aprendizaje colaborativo;590205;2024-10683
+D1FME001100;3160;Proyecto intermodular de aprendizaje colaborativo;598005;2024-10683
+D1FME001100;3160;Proyecto intermodular de aprendizaje colaborativo;598010;2024-10683
+D1HOT001100;3005;Atención al cliente;590221;2024-10683
+D1HOT001100;3005;Atención al cliente;598001;2024-10683
+D1HOT001100;3005;Atención al cliente;598009;2024-10683
+D1HOT001100;3034;Técnicas elementales de preelaboración;598001;2024-10683
+D1HOT001100;3034;Técnicas elementales de preelaboración;598009;2024-10683
+D1HOT001100;3035;Procesos básicos de producción culinaria;598001;2024-10683
+D1HOT001100;3035;Procesos básicos de producción culinaria;598009;2024-10683
+D1HOT001100;3036;Aprovisionamiento y conservación de materias primas e higiene en la manipulación;598001;2024-10683
+D1HOT001100;3036;Aprovisionamiento y conservación de materias primas e higiene en la manipulación;598009;2024-10683
+D1HOT001100;3037;Técnicas elementales de servicio;598001;2024-10683
+D1HOT001100;3037;Técnicas elementales de servicio;598009;2024-10683
+D1HOT001100;3038;Procesos básicos de preparación de alimentos y bebidas;598001;2024-10683
+D1HOT001100;3038;Procesos básicos de preparación de alimentos y bebidas;598009;2024-10683
+D1HOT001100;3039;Preparación y montaje de materiales para colectividades y catering;598001;2024-10683
+D1HOT001100;3039;Preparación y montaje de materiales para colectividades y catering;598009;2024-10683
+D1HOT001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1HOT001100;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1HOT001100;3160;Proyecto intermodular de aprendizaje colaborativo;598001;2024-10683
+D1HOT001100;3160;Proyecto intermodular de aprendizaje colaborativo;598009;2024-10683
+D1HOT001200;3005;Atención al cliente;590221;2024-10683
+D1HOT001200;3005;Atención al cliente;598001;2024-10683
+D1HOT001200;3005;Atención al cliente;598006;2024-10683
+D1HOT001200;3005;Atención al cliente;598009;2024-10683
+D1HOT001200;3039;Preparación y montaje de materiales para colectividades y catering;598001;2024-10683
+D1HOT001200;3039;Preparación y montaje de materiales para colectividades y catering;598006;2024-10683
+D1HOT001200;3039;Preparación y montaje de materiales para colectividades y catering;598009;2024-10683
+D1HOT001200;3077;Materiales y productos textiles;598001;2024-10683
+D1HOT001200;3077;Materiales y productos textiles;598006;2024-10683
+D1HOT001200;3077;Materiales y productos textiles;598009;2024-10683
+D1HOT001200;3093;Lavado y secado de ropa;598001;2024-10683
+D1HOT001200;3093;Lavado y secado de ropa;598006;2024-10683
+D1HOT001200;3093;Lavado y secado de ropa;598009;2024-10683
+D1HOT001200;3094;Planchado y embolsado de ropa;598001;2024-10683
+D1HOT001200;3094;Planchado y embolsado de ropa;598006;2024-10683
+D1HOT001200;3094;Planchado y embolsado de ropa;598009;2024-10683
+D1HOT001200;3130;Puesta a punto de habitaciones y zonas comunes en alojamiento;598001;2024-10683
+D1HOT001200;3130;Puesta a punto de habitaciones y zonas comunes en alojamiento;598006;2024-10683
+D1HOT001200;3130;Puesta a punto de habitaciones y zonas comunes en alojamiento;598009;2024-10683
+D1HOT001200;3131;Lavandería y mantenimiento de lencería en el alojamiento;598001;2024-10683
+D1HOT001200;3131;Lavandería y mantenimiento de lencería en el alojamiento;598006;2024-10683
+D1HOT001200;3131;Lavandería y mantenimiento de lencería en el alojamiento;598009;2024-10683
+D1HOT001200;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1HOT001200;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1HOT001200;3160;Proyecto intermodular de aprendizaje colaborativo;598001;2024-10683
+D1HOT001200;3160;Proyecto intermodular de aprendizaje colaborativo;598006;2024-10683
+D1HOT001200;3160;Proyecto intermodular de aprendizaje colaborativo;598009;2024-10683
+D1HOT001300;3005;Atención al cliente;590214;2024-10683
+D1HOT001300;3005;Atención al cliente;590215;2024-10683
+D1HOT001300;3005;Atención al cliente;590221;2024-10683
+D1HOT001300;3005;Atención al cliente;598001;2024-10683
+D1HOT001300;3007;Procesos de panadería;590214;2024-10683
+D1HOT001300;3007;Procesos de panadería;590215;2024-10683
+D1HOT001300;3007;Procesos de panadería;598001;2024-10683
+D1HOT001300;3017;Procesos de pastelería;590214;2024-10683
+D1HOT001300;3017;Procesos de pastelería;590215;2024-10683
+D1HOT001300;3017;Procesos de pastelería;598001;2024-10683
+D1HOT001300;3026;Dispensación en panadería y pastelería;590214;2024-10683
+D1HOT001300;3026;Dispensación en panadería y pastelería;590215;2024-10683
+D1HOT001300;3026;Dispensación en panadería y pastelería;598001;2024-10683
+D1HOT001300;3133;Operaciones auxiliares en la industria alimentaria;590214;2024-10683
+D1HOT001300;3133;Operaciones auxiliares en la industria alimentaria;590215;2024-10683
+D1HOT001300;3133;Operaciones auxiliares en la industria alimentaria;598001;2024-10683
+D1HOT001300;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1HOT001300;3160;Proyecto intermodular de aprendizaje colaborativo;590214;2024-10683
+D1HOT001300;3160;Proyecto intermodular de aprendizaje colaborativo;590215;2024-10683
+D1HOT001300;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1HOT001300;3160;Proyecto intermodular de aprendizaje colaborativo;598001;2024-10683
+D1IFC001100;3015;Equipos eléctricos y electrónicos;590227;2024-10683
+D1IFC001100;3015;Equipos eléctricos y electrónicos;590231;2024-10683
+D1IFC001100;3016;Instalación y mantenimiento de redes para transmisión de datos;590227;2024-10683
+D1IFC001100;3016;Instalación y mantenimiento de redes para transmisión de datos;590231;2024-10683
+D1IFC001100;3029;Montaje y mantenimiento de sistemas y componentes informáticos;590227;2024-10683
+D1IFC001100;3029;Montaje y mantenimiento de sistemas y componentes informáticos;590231;2024-10683
+D1IFC001100;3030;Operaciones auxiliares para la configuración y la explotación;590227;2024-10683
+D1IFC001100;3030;Operaciones auxiliares para la configuración y la explotación;590231;2024-10683
+D1IFC001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1IFC001100;3160;Proyecto intermodular de aprendizaje colaborativo;590227;2024-10683
+D1IFC001100;3160;Proyecto intermodular de aprendizaje colaborativo;590231;2024-10683
+D1IFC001200;3016;Instalación y mantenimiento de redes para transmisión de datos;590222;2024-10683
+D1IFC001200;3016;Instalación y mantenimiento de redes para transmisión de datos;590227;2024-10683
+D1IFC001200;3029;Montaje y mantenimiento de sistemas y componentes informáticos;590222;2024-10683
+D1IFC001200;3029;Montaje y mantenimiento de sistemas y componentes informáticos;590227;2024-10683
+D1IFC001200;3030;Operaciones auxiliares para la configuración y la explotación;590222;2024-10683
+D1IFC001200;3030;Operaciones auxiliares para la configuración y la explotación;590227;2024-10683
+D1IFC001200;3031;Ofimática y archivo de documentos;590222;2024-10683
+D1IFC001200;3031;Ofimática y archivo de documentos;590227;2024-10683
+D1IFC001200;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1IFC001200;3160;Proyecto intermodular de aprendizaje colaborativo;590222;2024-10683
+D1IFC001200;3160;Proyecto intermodular de aprendizaje colaborativo;590227;2024-10683
+D1IMP001100;3005;Atención al cliente;590221;2024-10683
+D1IMP001100;3005;Atención al cliente;598002;2024-10683
+D1IMP001100;3005;Atención al cliente;598007;2024-10683
+D1IMP001100;3060;Preparación del entorno profesional;598002;2024-10683
+D1IMP001100;3060;Preparación del entorno profesional;598007;2024-10683
+D1IMP001100;3061;Cuidados estéticos básicos de uñas;598002;2024-10683
+D1IMP001100;3061;Cuidados estéticos básicos de uñas;598007;2024-10683
+D1IMP001100;3062;Depilación mecánica y decoloración del vello superfluo;598002;2024-10683
+D1IMP001100;3062;Depilación mecánica y decoloración del vello superfluo;598007;2024-10683
+D1IMP001100;3063;Maquillaje;598002;2024-10683
+D1IMP001100;3063;Maquillaje;598007;2024-10683
+D1IMP001100;3064;Lavado y cambios de forma del cabello;598002;2024-10683
+D1IMP001100;3064;Lavado y cambios de forma del cabello;598007;2024-10683
+D1IMP001100;3065;Cambio de color del cabello;598002;2024-10683
+D1IMP001100;3065;Cambio de color del cabello;598007;2024-10683
+D1IMP001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1IMP001100;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1IMP001100;3160;Proyecto intermodular de aprendizaje colaborativo;598002;2024-10683
+D1IMP001100;3160;Proyecto intermodular de aprendizaje colaborativo;598007;2024-10683
+D1INA001100;3070;Operaciones auxiliares de almacenaje;590208;2024-10683
+D1INA001100;3070;Operaciones auxiliares de almacenaje;590214;2024-10683
+D1INA001100;3070;Operaciones auxiliares de almacenaje;590215;2024-10683
+D1INA001100;3133;Operaciones auxiliares en la industria alimentaria;590208;2024-10683
+D1INA001100;3133;Operaciones auxiliares en la industria alimentaria;590214;2024-10683
+D1INA001100;3133;Operaciones auxiliares en la industria alimentaria;590215;2024-10683
+D1INA001100;3134;Elaboración de productos alimentarios;590208;2024-10683
+D1INA001100;3134;Elaboración de productos alimentarios;590214;2024-10683
+D1INA001100;3134;Elaboración de productos alimentarios;590215;2024-10683
+D1INA001100;3135;Limpieza y mantenimiento de instalaciones y equipos;590208;2024-10683
+D1INA001100;3135;Limpieza y mantenimiento de instalaciones y equipos;590214;2024-10683
+D1INA001100;3135;Limpieza y mantenimiento de instalaciones y equipos;590215;2024-10683
+D1INA001100;3136;Operaciones básicas de laboratorio;590208;2024-10683
+D1INA001100;3136;Operaciones básicas de laboratorio;590214;2024-10683
+D1INA001100;3136;Operaciones básicas de laboratorio;590215;2024-10683
+D1INA001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1INA001100;3160;Proyecto intermodular de aprendizaje colaborativo;590208;2024-10683
+D1INA001100;3160;Proyecto intermodular de aprendizaje colaborativo;590214;2024-10683
+D1INA001100;3160;Proyecto intermodular de aprendizaje colaborativo;590215;2024-10683
+D1MAM001100;3005;Atención al cliente;590221;2024-10683
+D1MAM001100;3005;Atención al cliente;598003;2024-10683
+D1MAM001100;3074;Operaciones básicas de mecanizado de madera y derivados;598003;2024-10683
+D1MAM001100;3075;Instalación de elementos de carpintería y mueble;598003;2024-10683
+D1MAM001100;3076;Acabados básicos de la madera;598003;2024-10683
+D1MAM001100;3077;Materiales y productos textiles;598003;2024-10683
+D1MAM001100;3078;Tapizado de muebles;598003;2024-10683
+D1MAM001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1MAM001100;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1MAM001100;3160;Proyecto intermodular de aprendizaje colaborativo;598003;2024-10683
+D1MAP001100;3138;Actividades en cubiertas de barcos de pesca;590210;2024-10683
+D1MAP001100;3139;Pesca con palangre, arrastre y cerco;590210;2024-10683
+D1MAP001100;3140;Mantenimiento de equipos auxiliares en barcos de pesca;590210;2024-10683
+D1MAP001100;3141;Pesca con artes de enmalle y marisqueo;590210;2024-10683
+D1MAP001100;3142;Mantenimiento de motores en barcos de pesca;590210;2024-10683
+D1MAP001100;3143;Seguridad y primeros auxilios en barcos de pesca;590210;2024-10683
+D1MAP001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1MAP001100;3160;Proyecto intermodular de aprendizaje colaborativo;590210;2024-10683
+D1SSC001100;3098;Mantenimiento de prendas de vestir y ropa de hogar;590225;2024-10683
+D1SSC001100;3098;Mantenimiento de prendas de vestir y ropa de hogar;598001;2024-10683
+D1SSC001100;3098;Mantenimiento de prendas de vestir y ropa de hogar;598006;2024-10683
+D1SSC001100;3098;Mantenimiento de prendas de vestir y ropa de hogar;598009;2024-10683
+D1SSC001100;3102;Cocina doméstica;590225;2024-10683
+D1SSC001100;3102;Cocina doméstica;598001;2024-10683
+D1SSC001100;3102;Cocina doméstica;598006;2024-10683
+D1SSC001100;3102;Cocina doméstica;598009;2024-10683
+D1SSC001100;3104;Limpieza de domicilios particulares, edificios, oficinas y locales;590225;2024-10683
+D1SSC001100;3104;Limpieza de domicilios particulares, edificios, oficinas y locales;598001;2024-10683
+D1SSC001100;3104;Limpieza de domicilios particulares, edificios, oficinas y locales;598006;2024-10683
+D1SSC001100;3104;Limpieza de domicilios particulares, edificios, oficinas y locales;598009;2024-10683
+D1SSC001100;3116;Limpieza con máquinas;590225;2024-10683
+D1SSC001100;3116;Limpieza con máquinas;598001;2024-10683
+D1SSC001100;3116;Limpieza con máquinas;598006;2024-10683
+D1SSC001100;3116;Limpieza con máquinas;598009;2024-10683
+D1SSC001100;3145;Actividades de apoyo a personas no dependientes en la unidad convivencial;590225;2024-10683
+D1SSC001100;3145;Actividades de apoyo a personas no dependientes en la unidad convivencial;598001;2024-10683
+D1SSC001100;3145;Actividades de apoyo a personas no dependientes en la unidad convivencial;598006;2024-10683
+D1SSC001100;3145;Actividades de apoyo a personas no dependientes en la unidad convivencial;598009;2024-10683
+D1SSC001100;3146;Seguridad en el ámbito doméstico;590225;2024-10683
+D1SSC001100;3146;Seguridad en el ámbito doméstico;598001;2024-10683
+D1SSC001100;3146;Seguridad en el ámbito doméstico;598006;2024-10683
+D1SSC001100;3146;Seguridad en el ámbito doméstico;598009;2024-10683
+D1SSC001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1SSC001100;3160;Proyecto intermodular de aprendizaje colaborativo;590225;2024-10683
+D1SSC001100;3160;Proyecto intermodular de aprendizaje colaborativo;598001;2024-10683
+D1SSC001100;3160;Proyecto intermodular de aprendizaje colaborativo;598006;2024-10683
+D1SSC001100;3160;Proyecto intermodular de aprendizaje colaborativo;598009;2024-10683
+D1TCP001100;3005;Atención al cliente;590221;2024-10683
+D1TCP001100;3005;Atención al cliente;598006;2024-10683
+D1TCP001100;3077;Materiales y productos textiles;598006;2024-10683
+D1TCP001100;3091;Reparación de artículos de marroquinería y elaboración de pequeños artículos de guarnicionería;598006;2024-10683
+D1TCP001100;3092;Reparación de calzado y actividades complementarias;598006;2024-10683
+D1TCP001100;3095;Arreglos y adaptaciones en prendas de vestir y ropa de hogar;598006;2024-10683
+D1TCP001100;3101;Confección de artículos textiles para decoración;598006;2024-10683
+D1TCP001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1TCP001100;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1TCP001100;3160;Proyecto intermodular de aprendizaje colaborativo;598006;2024-10683
+D1TCP001200;3005;Atención al cliente;590221;2024-10683
+D1TCP001200;3005;Atención al cliente;598006;2024-10683
+D1TCP001200;3077;Materiales y productos textiles;598006;2024-10683
+D1TCP001200;3078;Tapizado de muebles;598006;2024-10683
+D1TCP001200;3099;Tapizado de murales y entelado de superficies;598006;2024-10683
+D1TCP001200;3100;Confección y montaje de cortinas y estores;598006;2024-10683
+D1TCP001200;3101;Confección de artículos textiles para decoración;598006;2024-10683
+D1TCP001200;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1TCP001200;3160;Proyecto intermodular de aprendizaje colaborativo;590221;2024-10683
+D1TCP001200;3160;Proyecto intermodular de aprendizaje colaborativo;598006;2024-10683
+D1TMV001100;3043;Mecanizado y soldadura;598004;2024-10683
+D1TMV001100;3044;Amovibles;598004;2024-10683
+D1TMV001100;3045;Preparación de superficies;598004;2024-10683
+D1TMV001100;3046;Electricidad del vehículo;598004;2024-10683
+D1TMV001100;3047;Mecánica del vehículo;598004;2024-10683
+D1TMV001100;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1TMV001100;3160;Proyecto intermodular de aprendizaje colaborativo;598004;2024-10683
+D1TMV001200;3028;Reparación estructural básica de embarcaciones deportivas;590210;2024-10683
+D1TMV001200;3028;Reparación estructural básica de embarcaciones deportivas;598004;2024-10683
+D1TMV001200;3040;Protección y embellecimiento de superficies de embarcaciones;590210;2024-10683
+D1TMV001200;3040;Protección y embellecimiento de superficies de embarcaciones;598004;2024-10683
+D1TMV001200;3043;Mecanizado y soldadura;590210;2024-10683
+D1TMV001200;3043;Mecanizado y soldadura;598004;2024-10683
+D1TMV001200;3048;Mantenimiento básico de la planta propulsora y equipos asociados;590210;2024-10683
+D1TMV001200;3048;Mantenimiento básico de la planta propulsora y equipos asociados;598004;2024-10683
+D1TMV001200;3066;Mantenimiento básico de sistemas eléctricos e informáticos;590210;2024-10683
+D1TMV001200;3066;Mantenimiento básico de sistemas eléctricos e informáticos;598004;2024-10683
+D1TMV001200;3068;Mantenimiento básico de aparejos de embarcaciones deportivas;590210;2024-10683
+D1TMV001200;3068;Mantenimiento básico de aparejos de embarcaciones deportivas;598004;2024-10683
+D1TMV001200;3159;Itinerario personal para la empleabilidad;590105;2024-10683
+D1TMV001200;3160;Proyecto intermodular de aprendizaje colaborativo;590210;2024-10683
+D1TMV001200;3160;Proyecto intermodular de aprendizaje colaborativo;598004;2024-10683
+E2ELE005000;5053;Implementación de redes 5G;590206;2024-10682
+E2ELE005000;5053;Implementación de redes 5G;590227;2024-10682
+E2ELE005000;5053;Implementación de redes 5G;590231;2024-10682
+E2ELE005000;5054;Mantenimiento de infraestructuras y redes 5G;590206;2024-10682
+E2ELE005000;5054;Mantenimiento de infraestructuras y redes 5G;590227;2024-10682
+E2ELE005000;5054;Mantenimiento de infraestructuras y redes 5G;590231;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590205;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590206;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590212;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590213;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590215;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590216;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590227;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;590231;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;598004;2024-10682
+E2ELE005100;5081;Instalación de dispositivos y sistemas conectados, IoT;598005;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590205;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590206;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590212;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590213;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590215;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590216;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590227;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;590231;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;598004;2024-10682
+E2ELE005100;5082;Mantenimiento de dispositivos y sistemas conectados, IoT;598005;2024-10682
+E2HOT005000;5016;Masas madre de cultivo y prefermentos;590214;2024-10682
+E2HOT005000;5016;Masas madre de cultivo y prefermentos;598001;2024-10682
+E2HOT005000;5017;Tecnología del frío aplicada a la panadería artesanal;590214;2024-10682
+E2HOT005000;5017;Tecnología del frío aplicada a la panadería artesanal;598001;2024-10682
+E2HOT005000;5018;Panes artesanos de cereales tradicionales, especiales y pseudocereales;590214;2024-10682
+E2HOT005000;5018;Panes artesanos de cereales tradicionales, especiales y pseudocereales;598001;2024-10682
+E2HOT005000;5019;Bollería artesanal y hojaldres;590214;2024-10682
+E2HOT005000;5019;Bollería artesanal y hojaldres;598001;2024-10682
+E2HOT005000;5020;Cata y maridaje de productos de panificación;590214;2024-10682
+E2HOT005000;5020;Cata y maridaje de productos de panificación;598001;2024-10682
+E2TMV005000;5060;Seguridad en vehículos híbridos y eléctricos;590111;2024-10682
+E2TMV005000;5061;Sistemas de propulsión en vehículos híbridos y eléctricos;598004;2024-10682
+E2TMV005000;5062;Sistemas eléctricos de alto voltaje, baterías y recarga;590111;2024-10682
+E2TMV005000;5063;Transmisión de fuerzas y gestión térmica;598004;2024-10682
+E3ELE005000;5043;Sistemas de telecomunicaciones ferroviarias;590206;2024-10682
+E3ELE005000;5043;Sistemas de telecomunicaciones ferroviarias;590231;2024-10682
+E3ELE005000;5044;Infraestructuras de sistemas de señalización y seguridad ferroviaria;590206;2024-10682
+E3ELE005000;5044;Infraestructuras de sistemas de señalización y seguridad ferroviaria;590231;2024-10682
+E3ELE005000;5045;Sistemas de control y gestión del tráfico ferroviario;590124;2024-10682
+E3ELE005000;5045;Sistemas de control y gestión del tráfico ferroviario;590125;2024-10682
+E3ELE005000;5046;Normativa de señalización y seguridad ferroviaria;590124;2024-10682
+E3ELE005000;5046;Normativa de señalización y seguridad ferroviaria;590125;2024-10682
+E3ELE005100;5027;Ciberseguridad en proyectos industriales;590112;2024-10682
+E3ELE005100;5027;Ciberseguridad en proyectos industriales;590124;2024-10682
+E3ELE005100;5027;Ciberseguridad en proyectos industriales;590125;2024-10682
+E3ELE005100;5028;Sistemas de control industrial seguros;590112;2024-10682
+E3ELE005100;5028;Sistemas de control industrial seguros;590124;2024-10682
+E3ELE005100;5028;Sistemas de control industrial seguros;590125;2024-10682
+E3ELE005100;5029;Redes de comunicaciones industriales seguras;590206;2024-10682
+E3ELE005100;5029;Redes de comunicaciones industriales seguras;590231;2024-10682
+E3ELE005100;5030;Análisis forense en ciberseguridad industrial;590206;2024-10682
+E3ELE005100;5030;Análisis forense en ciberseguridad industrial;590231;2024-10682
+E3ELE005100;5031;Seguridad integral;590112;2024-10682
+E3ELE005100;5031;Seguridad integral;590124;2024-10682
+E3ELE005100;5031;Seguridad integral;590125;2024-10682
+E3ELE005200;5087;Robótica colaborativa;590206;2024-10682
+E3ELE005200;5087;Robótica colaborativa;590213;2024-10682
+E3ELE005200;5087;Robótica colaborativa;590231;2024-10682
+E3ELE005200;5087;Robótica colaborativa;598005;2024-10682
+E3ELE005200;5088;Configuración y programación;590112;2024-10682
+E3ELE005200;5088;Configuración y programación;590124;2024-10682
+E3ELE005200;5088;Configuración y programación;590125;2024-10682
+E3ELE005200;5089;Robots Móviles Autónomos;590206;2024-10682
+E3ELE005200;5089;Robots Móviles Autónomos;590213;2024-10682
+E3ELE005200;5089;Robots Móviles Autónomos;590231;2024-10682
+E3ELE005200;5089;Robots Móviles Autónomos;598005;2024-10682
+E3ELE005200;5090;Seguridad y mantenimiento;590112;2024-10682
+E3ELE005200;5090;Seguridad y mantenimiento;590124;2024-10682
+E3ELE005200;5090;Seguridad y mantenimiento;590125;2024-10682
+E3ENA005000;5105;Procesos de una auditoría energética;590104;2024-10682
+E3ENA005000;5105;Procesos de una auditoría energética;590113;2024-10682
+E3ENA005000;5105;Procesos de una auditoría energética;590125;2024-10682
+E3ENA005000;5106;Toma de datos y mediciones de consumos energéticos;590104;2024-10682
+E3ENA005000;5106;Toma de datos y mediciones de consumos energéticos;590113;2024-10682
+E3ENA005000;5106;Toma de datos y mediciones de consumos energéticos;590125;2024-10682
+E3ENA005000;5107;Análisis de la situación energética de edificios e instalaciones;590104;2024-10682
+E3ENA005000;5107;Análisis de la situación energética de edificios e instalaciones;590113;2024-10682
+E3ENA005000;5107;Análisis de la situación energética de edificios e instalaciones;590125;2024-10682
+E3ENA005000;5108;Evaluación de la mejora energética de edificios e instalaciones;590104;2024-10682
+E3ENA005000;5108;Evaluación de la mejora energética de edificios e instalaciones;590113;2024-10682
+E3ENA005000;5108;Evaluación de la mejora energética de edificios e instalaciones;590125;2024-10682
+E3FME005000;5065;Tecnologías de fabricación aditiva;590112;2024-10682
+E3FME005000;5065;Tecnologías de fabricación aditiva;590124;2024-10682
+E3FME005000;5066;Diseño de estructuras aligeradas y optimización topológica en fabricación;590112;2024-10682
+E3FME005000;5066;Diseño de estructuras aligeradas y optimización topológica en fabricación;590124;2024-10682
+E3FME005000;5067;Modelado, laminado e impresión 3D;590231;2024-10682
+E3FME005000;5067;Modelado, laminado e impresión 3D;598005;2024-10682
+E3FME005000;5068;Escaneado y reparación de mallas 3D;590112;2024-10682
+E3FME005000;5068;Escaneado y reparación de mallas 3D;590124;2024-10682
+E3FME005000;5069;Post procesado;590231;2024-10682
+E3FME005000;5069;Post procesado;598005;2024-10682
+E3FME005000;5070;Manejo, reparación y costos de la fabricación aditiva;590231;2024-10682
+E3FME005000;5070;Manejo, reparación y costos de la fabricación aditiva;598005;2024-10682
+E3FME005100;5083;Fabricación de elementos aeroespaciales de materiales compuestos por moldeo manual;590215;2024-10682
+E3FME005100;5083;Fabricación de elementos aeroespaciales de materiales compuestos por moldeo manual;598005;2024-10682
+E3FME005100;5084;Fabricación automática en materiales compuestos;590215;2024-10682
+E3FME005100;5084;Fabricación automática en materiales compuestos;598005;2024-10682
+E3FME005100;5085;Polimerización y mecanizado de piezas aeroespaciales de material compuesto;590215;2024-10682
+E3FME005100;5085;Polimerización y mecanizado de piezas aeroespaciales de material compuesto;598005;2024-10682
+E3FME005100;5086;Verificación de elementos de materiales compuestos;590112;2024-10682
+E3IFC005000;5021;Incidentes de ciberseguridad;590107;2024-10682
+E3IFC005000;5021;Incidentes de ciberseguridad;590124;2024-10682
+E3IFC005000;5021;Incidentes de ciberseguridad;590125;2024-10682
+E3IFC005000;5022;Bastionado de redes y sistemas;590227;2024-10682
+E3IFC005000;5022;Bastionado de redes y sistemas;590231;2024-10682
+E3IFC005000;5023;Puesta en producción segura;590227;2024-10682
+E3IFC005000;5024;Análisis forense informático;590227;2024-10682
+E3IFC005000;5025;Hacking ético;590107;2024-10682
+E3IFC005000;5025;Hacking ético;590124;2024-10682
+E3IFC005000;5025;Hacking ético;590125;2024-10682
+E3IFC005000;5026;Normativa de ciberseguridad;590107;2024-10682
+E3IFC005000;5026;Normativa de ciberseguridad;590124;2024-10682
+E3IFC005000;5026;Normativa de ciberseguridad;590125;2024-10682
+E3IFC005100;5048;Programación y motores de videojuegos;590227;2024-10682
+E3IFC005100;5049;Diseño gráfico 2D y 3D;590227;2024-10682
+E3IFC005100;5050;Programación en red e inteligencia artificial;590107;2024-10682
+E3IFC005100;5051;Realidad virtual y realidad aumentada;590227;2024-10682
+E3IFC005100;5052;Diseño, gestión, publicación y producción;590107;2024-10682
+E3IFC005200;5071;Modelos de Inteligencia Artificial;590107;2024-10682
+E3IFC005200;5071;Modelos de Inteligencia Artificial;590124;2024-10682
+E3IFC005200;5071;Modelos de Inteligencia Artificial;590125;2024-10682
+E3IFC005200;5072;Sistemas de aprendizaje automático;590107;2024-10682
+E3IFC005200;5072;Sistemas de aprendizaje automático;590124;2024-10682
+E3IFC005200;5072;Sistemas de aprendizaje automático;590125;2024-10682
+E3IFC005200;5073;Programación de inteligencia Artificial;590107;2024-10682
+E3IFC005200;5073;Programación de inteligencia Artificial;590124;2024-10682
+E3IFC005200;5073;Programación de inteligencia Artificial;590125;2024-10682
+E3IFC005200;5074;Sistemas de Big Data;590206;2024-10682
+E3IFC005200;5074;Sistemas de Big Data;590227;2024-10682
+E3IFC005200;5074;Sistemas de Big Data;590231;2024-10682
+E3IFC005200;5075;Big Data aplicado;590206;2024-10682
+E3IFC005200;5075;Big Data aplicado;590227;2024-10682
+E3IFC005200;5075;Big Data aplicado;590231;2024-10682
+E3IMA005000;5012;Metrología e instrumentación inteligente;590206;2024-10682
+E3IMA005000;5012;Metrología e instrumentación inteligente;590213;2024-10682
+E3IMA005000;5012;Metrología e instrumentación inteligente;590215;2024-10682
+E3IMA005000;5012;Metrología e instrumentación inteligente;590231;2024-10682
+E3IMA005000;5012;Metrología e instrumentación inteligente;598005;2024-10682
+E3IMA005000;5032;Estrategias del mantenimiento industrial;590112;2024-10682
+E3IMA005000;5032;Estrategias del mantenimiento industrial;590113;2024-10682
+E3IMA005000;5032;Estrategias del mantenimiento industrial;590124;2024-10682
+E3IMA005000;5032;Estrategias del mantenimiento industrial;590125;2024-10682
+E3IMA005000;5033;Seguridad en el mantenimiento industrial;590205;2024-10682
+E3IMA005000;5033;Seguridad en el mantenimiento industrial;590206;2024-10682
+E3IMA005000;5033;Seguridad en el mantenimiento industrial;590213;2024-10682
+E3IMA005000;5033;Seguridad en el mantenimiento industrial;590215;2024-10682
+E3IMA005000;5033;Seguridad en el mantenimiento industrial;590231;2024-10682
+E3IMA005000;5033;Seguridad en el mantenimiento industrial;598005;2024-10682
+E3IMA005000;5033;Seguridad en el mantenimiento industrial;598010;2024-10682
+E3IMA005000;5034;Monitorización de maquinaria, sistemas y equipos;590112;2024-10682
+E3IMA005000;5034;Monitorización de maquinaria, sistemas y equipos;590113;2024-10682
+E3IMA005000;5034;Monitorización de maquinaria, sistemas y equipos;590124;2024-10682
+E3IMA005000;5034;Monitorización de maquinaria, sistemas y equipos;590125;2024-10682
+E3IMA005000;5035;Sistemas avanzados de ayuda al mantenimiento;590206;2024-10682
+E3IMA005000;5035;Sistemas avanzados de ayuda al mantenimiento;590213;2024-10682
+E3IMA005000;5035;Sistemas avanzados de ayuda al mantenimiento;590215;2024-10682
+E3IMA005000;5035;Sistemas avanzados de ayuda al mantenimiento;590231;2024-10682
+E3IMA005000;5035;Sistemas avanzados de ayuda al mantenimiento;598005;2024-10682
+E3IMA005100;5011;Procesos productivos inteligentes;590112;2024-10682
+E3IMA005100;5011;Procesos productivos inteligentes;590113;2024-10682
+E3IMA005100;5011;Procesos productivos inteligentes;590125;2024-10682
+E3IMA005100;5012;Metrología e instrumentación inteligente;590206;2024-10682
+E3IMA005100;5012;Metrología e instrumentación inteligente;590213;2024-10682
+E3IMA005100;5012;Metrología e instrumentación inteligente;590215;2024-10682
+E3IMA005100;5012;Metrología e instrumentación inteligente;590231;2024-10682
+E3IMA005100;5012;Metrología e instrumentación inteligente;598005;2024-10682
+E3IMA005100;5013;Entornos conectados a red e Internet de las cosas;590107;2024-10682
+E3IMA005100;5013;Entornos conectados a red e Internet de las cosas;590124;2024-10682
+E3IMA005100;5013;Entornos conectados a red e Internet de las cosas;590125;2024-10682
+E3IMA005100;5014;Virtualización de máquinas y procesos productivos;590206;2024-10682
+E3IMA005100;5014;Virtualización de máquinas y procesos productivos;590213;2024-10682
+E3IMA005100;5014;Virtualización de máquinas y procesos productivos;590215;2024-10682
+E3IMA005100;5014;Virtualización de máquinas y procesos productivos;598005;2024-10682
+E3IMA005200;5055;Metodología BIM;590104;2024-10682
+E3IMA005200;5055;Metodología BIM;590113;2024-10682
+E3IMA005200;5056;Modelos de arquitectura y estructuras;590104;2024-10682
+E3IMA005200;5056;Modelos de arquitectura y estructuras;590112;2024-10682
+E3IMA005200;5056;Modelos de arquitectura y estructuras;590113;2024-10682
+E3IMA005200;5057;Modelos de instalaciones mecánicas y sostenibilidad;590104;2024-10682
+E3IMA005200;5057;Modelos de instalaciones mecánicas y sostenibilidad;590112;2024-10682
+E3IMA005200;5057;Modelos de instalaciones mecánicas y sostenibilidad;590113;2024-10682
+E3IMA005200;5058;Modelos de instalaciones eléctricas y comunicaciones;590104;2024-10682
+E3IMA005200;5058;Modelos de instalaciones eléctricas y comunicaciones;590113;2024-10682
+E3IMA005200;5058;Modelos de instalaciones eléctricas y comunicaciones;590125;2024-10682
+E3IMA005200;5059;Control, gestión y presupuestos;590104;2024-10682
+E3IMA005200;5059;Control, gestión y presupuestos;590113;2024-10682
+E3IMA005200;5059;Control, gestión y presupuestos;590125;2024-10682
+E3IMS005000;5007;Audiodescripción de obras audiovisuales, eventos y espectáculos en vivo;590119;2024-10682
+E3IMS005000;5007;Audiodescripción de obras audiovisuales, eventos y espectáculos en vivo;590229;2024-10682
+E3IMS005000;5008;Subtitulación de obras audiovisuales, eventos y espectáculos en vivo;590229;2024-10682
+E3IMS005000;5009;Locución, autoría y audionavegación;590229;2024-10682
+E3QUI005000;5001;Cultivos celulares;590117;2024-10682
+E3QUI005000;5001;Cultivos celulares;590118;2024-10682
+E3QUI005000;5002;Técnicas complementarias en cultivos celulares;590117;2024-10682
+E3QUI005000;5002;Técnicas complementarias en cultivos celulares;590118;2024-10682
+E3QUI005000;5003;Normas de calidad y regulación aplicables a cultivos celulares;590117;2024-10682
+E3QUI005000;5003;Normas de calidad y regulación aplicables a cultivos celulares;590118;2024-10682
+E3QUI005000;5004;Laboratorio de cultivos celulares;590208;2024-10682
+E3QUI005000;5004;Laboratorio de cultivos celulares;590219;2024-10682
+E3QUI005000;5005;Aplicaciones de cultivos celulares;590117;2024-10682
+E3QUI005000;5005;Aplicaciones de cultivos celulares;590118;2024-10682
+E3TMV005100;5076;Seguridad en vehículos con sistemas de alto voltaje;590111;2024-10682
+E3TMV005100;5077;Tracción eléctrica e híbrida en vehículos;598004;2024-10682
+E3TMV005100;5078;Sistemas de alto voltaje, almacenamiento y recarga eléctrica;590111;2024-10682
+E3TMV005100;5079;Sistemas de transmisión, freno regenerativo y control térmico;598004;2024-10682
+E3TMV005200;5091;Sistemas aéreos no tripulados;590111;2024-10682
+E3TMV005200;5091;Sistemas aéreos no tripulados;590112;2024-10682
+E3TMV005200;5091;Sistemas aéreos no tripulados;590113;2024-10682
+E3TMV005200;5091;Sistemas aéreos no tripulados;590124;2024-10682
+E3TMV005200;5091;Sistemas aéreos no tripulados;590125;2024-10682
+E3TMV005200;5092;Partes y componentes;590205;2024-10682
+E3TMV005200;5092;Partes y componentes;590206;2024-10682
+E3TMV005200;5092;Partes y componentes;590213;2024-10682
+E3TMV005200;5092;Partes y componentes;590231;2024-10682
+E3TMV005200;5092;Partes y componentes;598004;2024-10682
+E3TMV005200;5092;Partes y componentes;598005;2024-10682
+E3TMV005200;5093;Electrónica y sistemas;590111;2024-10682
+E3TMV005200;5093;Electrónica y sistemas;590112;2024-10682
+E3TMV005200;5093;Electrónica y sistemas;590113;2024-10682
+E3TMV005200;5093;Electrónica y sistemas;590124;2024-10682
+E3TMV005200;5093;Electrónica y sistemas;590125;2024-10682
+E3TMV005200;5094;Configuración y control;590205;2024-10682
+E3TMV005200;5094;Configuración y control;590206;2024-10682
+E3TMV005200;5094;Configuración y control;590213;2024-10682
+E3TMV005200;5094;Configuración y control;590231;2024-10682
+E3TMV005200;5094;Configuración y control;598004;2024-10682
+E3TMV005200;5094;Configuración y control;598005;2024-10682
+E3TMV005200;5095;Mantenimiento y pruebas;590205;2024-10682
+E3TMV005200;5095;Mantenimiento y pruebas;590206;2024-10682
+E3TMV005200;5095;Mantenimiento y pruebas;590213;2024-10682
+E3TMV005200;5095;Mantenimiento y pruebas;590231;2024-10682
+E3TMV005200;5095;Mantenimiento y pruebas;598004;2024-10682
+E3TMV005200;5095;Mantenimiento y pruebas;598005;2024-10682
+E3TMV005200;5096;Aplicaciones profesionales;590111;2024-10682
+E3TMV005200;5096;Aplicaciones profesionales;590112;2024-10682
+E3TMV005200;5096;Aplicaciones profesionales;590113;2024-10682
+E3TMV005200;5096;Aplicaciones profesionales;590124;2024-10682
+E3TMV005200;5096;Aplicaciones profesionales;590125;2024-10682
+E3TMV005200;5097;Legislación y procedimientos de aplicación;590111;2024-10682
+E3TMV005200;5097;Legislación y procedimientos de aplicación;590112;2024-10682
+E3TMV005200;5097;Legislación y procedimientos de aplicación;590113;2024-10682
+E3TMV005200;5097;Legislación y procedimientos de aplicación;590124;2024-10682
+E3TMV005200;5097;Legislación y procedimientos de aplicación;590125;2024-10682

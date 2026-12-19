@@ -18,7 +18,7 @@ def attributions_for(year, specialty=None, body=None):
     return qs
 
 
-def match_centers(qs, year, specialty=None, body=None, family=None, program=None, grade=None):
+def match_centers(qs, year, specialty=None, body=None, family=None, program=None, grade=None, level=None, option=None):
     if not year: return qs.none()
     attrs=attributions_for(year,specialty,body)
     progs=AnnualFPProgram.objects.filter(offer__center=OuterRef('pk'),offer__year=year,
@@ -26,8 +26,15 @@ def match_centers(qs, year, specialty=None, body=None, family=None, program=None
     if family: progs=progs.filter(program__family__code=family)
     if program: progs=progs.filter(program__code=program)
     if grade: progs=progs.filter(program__grade=grade)
-    match=Q(Exists(progs))
-    if not (family or program or grade):
-        match |= Q(Exists(AnnualEducationLevel.objects.filter(offer__center=OuterRef('pk'),offer__year=year,level_id__in=attrs.filter(level__isnull=False).values('level_id'))))
-        match |= Q(Exists(AnnualEducationOption.objects.filter(offer__center=OuterRef('pk'),offer__year=year,option_id__in=attrs.filter(option__isnull=False).values('option_id'))))
+    match=Q(Exists(progs)) if not option and (not level or level=='fp') else Q(pk__in=[])
+    if not (family or program or grade) and level!='fp':
+        levels=AnnualEducationLevel.objects.filter(offer__center=OuterRef('pk'),offer__year=year,level_id__in=attrs.filter(level__isnull=False).values('level_id'))
+        opts=AnnualEducationOption.objects.filter(offer__center=OuterRef('pk'),offer__year=year,option_id__in=attrs.filter(option__isnull=False).values('option_id'))
+        if level:
+            levels=levels.filter(level__code=level);opts=opts.filter(option__level__code=level)
+        if option:
+            opts=opts.filter(option__code=option)
+            # Stage-wide attribution is also compatible with an offered option of that stage.
+            levels=levels.filter(level__options__code=option)
+        match |= Q(Exists(levels)) | Q(Exists(opts))
     return qs.filter(match)

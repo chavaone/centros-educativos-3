@@ -23,7 +23,7 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {'default':{'BACKEND':'django.core.files.storage.FileSystemStorage'},'staticfiles':{'BACKEND':'whitenoise.storage.CompressedStaticFilesStorage'}}
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-REST_FRAMEWORK = {'DEFAULT_PERMISSION_CLASSES':['rest_framework.permissions.AllowAny'],'DEFAULT_AUTHENTICATION_CLASSES':[],'DEFAULT_RENDERER_CLASSES':['rest_framework.renderers.JSONRenderer']}
+REST_FRAMEWORK = {'DEFAULT_PERMISSION_CLASSES':['rest_framework.permissions.AllowAny'],'DEFAULT_AUTHENTICATION_CLASSES':[],'DEFAULT_RENDERER_CLASSES':['rest_framework.renderers.JSONRenderer'],'EXCEPTION_HANDLER':'directory.api.error_handler'}
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO','https') if os.getenv('TRUST_PROXY','0') == '1' else None
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.getenv('DJANGO_SECURE_COOKIES','1') == '1'
 SECURE_SSL_REDIRECT = os.getenv('DJANGO_SSL_REDIRECT','0') == '1'

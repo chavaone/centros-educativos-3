@@ -100,7 +100,7 @@ class ManagementTests(TestCase):
         self.user = get_user_model().objects.create_superuser(username='editor', password='test-password')
         self.client.force_login(self.user)
         self.year = AcademicYear.objects.create(start_year=2026, is_current=True)
-        self.feature = Feature.objects.create(code='edixgal', name='E-Dixgal')
+        self.feature = Feature.objects.get(code='edixgal')
         self.level = EducationLevel.objects.get(code='prim')
     def url(self, tab='general'):
         return reverse('management:center', args=[self.center.code]) + '?tab=' + tab

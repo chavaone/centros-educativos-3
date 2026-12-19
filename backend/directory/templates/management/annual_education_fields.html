@@ -2,6 +2,7 @@
 <div class="section-header"><h2>Oferta educativa{% if year %} · {{ year.label }}{% endif %}</h2>{% if form.offer %}<span class="pill {% if form.offer.status == 'complete' %}green{% else %}amber{% endif %}">{{ form.offer.get_status_display }}</span>{% else %}<span class="pill neutral">Sen oferta rexistrada</span>{% endif %}</div>
 {% if not year %}<p class="muted">Seleccione un curso académico para editar a oferta. {% if perms.directory.add_academicyear %}<a href="{% url 'admin:directory_academicyear_add' %}">Crear curso académico</a>.{% endif %}</p>{% endif %}
 <div class="form-grid"><div class="field">{{ form.status.label_tag }}{{ form.status }}{{ form.status.errors }}<small>Completa significa que se rexistrou toda a oferta coñecida, non unha confirmación automática da Xunta.</small></div><div class="field">{{ form.source.label_tag }}{{ form.source }}{{ form.source.errors }}</div></div>
+<div class="field check-row">{{ form.sync_locked }}{{ form.sync_locked.label_tag }}{{ form.sync_locked.errors }}<small>Impide que se propoñan altas automáticas neste curso. Pódese editar a ficha manualmente.</small></div>
 {{ form.levels.errors }}{{ form.options.errors }}
 <div class="section-header section-heading"><h2>Ensinanzas e modalidades</h2>{% if legacy_level_ids and editable %}<button type="button" class="secondary" id="copy-legacy-levels">Marcar niveis históricos</button>{% endif %}</div>
 <div class="education-levels">

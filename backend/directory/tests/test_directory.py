@@ -5,16 +5,16 @@ from django.contrib.gis.geos import Point
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from tempfile import NamedTemporaryFile
-from directory.models import Province, Municipality, Center, Feature, CenterFeature, AcademicYear
+from directory.models import Province, Municipality, Center, CenterType, Ownership, Feature, CenterFeature, AcademicYear
 from directory.legacy import parse_legacy
 
 class DirectoryTests(TestCase):
     def setUp(self):
         p=Province.objects.create(code='27',name='Lugo')
         m=Municipality.objects.create(province=p,name='Lugo')
-        self.center=Center.objects.create(code='27000010',name='Centro de proba',municipality=m,location=Point(-7.55,43.01,srid=4326),private_notes='secret')
+        self.center=Center.objects.create(code='27000010',name='Centro de proba',municipality=m,ownership=Ownership.objects.create(code='public',name='Público'),center_type=CenterType.objects.create(code='CEIP',name='CEIP'),location=Point(-7.55,43.01,srid=4326),private_notes='secret')
         self.year=AcademicYear.objects.create(start_year=2026,is_current=True)
-        self.f=Feature.objects.create(code='edixgal',name='E-Dixgal')
+        self.f=Feature.objects.get(code='edixgal')
     def test_feature_visibility_and_false(self):
         CenterFeature.objects.create(center=self.center,feature=self.f,year=self.year,value=False)
         private=Feature.objects.create(code='private',name='Interna',public=False)
@@ -25,10 +25,11 @@ class DirectoryTests(TestCase):
     def test_invalid_values(self):
         for year,value in [(None,True),(self.year,'true')]:
             with self.assertRaises(ValidationError): CenterFeature.objects.create(center=self.center,feature=self.f,year=year,value=value)
-    def test_radius(self):
-        self.assertEqual(len(self.client.get('/api/v1/centers/?lat=43.01&lon=-7.55&radius=1').json()),1)
-        self.assertEqual(len(self.client.get('/api/v1/centers/?lat=42&lon=-8&radius=1').json()),0)
-        self.assertEqual(self.client.get('/api/v1/centers/?lat=NaN&lon=-8&radius=1').status_code,400)
+    def test_radius_not_supported(self):
+        for url in ('/api/v1/centers/?lat=43.01&lon=-7.55&radius=1','/api/v1/catalog/?lat=43','/api/v1/centers/?address=example'):
+            response=self.client.get(url)
+            self.assertEqual(response.status_code,400)
+            self.assertEqual(response.json()['error']['code'],'invalid_filter')
     def test_inactive_not_public(self):
         self.center.active=False; self.center.save()
         self.assertEqual(self.client.get('/api/v1/centers/27000010/').status_code,404)

@@ -1,4 +1,4 @@
-# Centros Galicia 3 — backend 0.4.0
+# Centros Galicia 3 — backend 0.5.0
 
 Backend y panel de gestión. Django 5.2 LTS, PostgreSQL 16/PostGIS, GeoDjango y Django REST Framework. Sin frontend público, vacantes, OSRM ni almacenamiento de domicilios. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
 
@@ -60,14 +60,16 @@ Crear Feature en Admin (tipo boolean, text, number, choice; para choice una list
 
 ## API pública (solo lectura)
 
-**Contrato objetivo v1 (backend 0.5 / frontend 0.6):** [especificación](docs/api-v1/README.md), [OpenAPI 3.1](docs/api-v1/openapi.json) y [catálogo de ejemplo](docs/api-v1/examples/catalog-2026.json). El contrato es anterior a la implementación; los endpoints de 0.4 documentados a continuación todavía no cumplen todas sus extensiones.
+**Contrato v1 (backend 0.5 / frontend 0.6):** [especificación](docs/api-v1/README.md), [OpenAPI 3.1](docs/api-v1/openapi.json) y [catálogo de ejemplo](docs/api-v1/examples/catalog-2026.json). El contrato es la referencia estable del frontend.
 
-- GET /api/v1/catalog/?year=2026 — centros activos, metadatos de características, versión SHA-256 y ETag. Sin year utiliza curso marcado actual; si no existe devuelve únicamente valores permanentes.
+- GET /api/v1/catalog/?year=2026 — centros públicos activos del ámbito docente, metadatos completos, atribuciones, versión SHA-256 y ETag. Sin year utiliza curso marcado actual; si no existe devuelve únicamente valores permanentes.
 - GET /api/v1/centers/?province=27&type=IES&education=eso&q=Lugo — filtros combinables; `education` conserva el filtro histórico de v0.2.
 - GET /api/v1/centers/?year=2026&offered_education=fp&fp_family=IFC — oferta anual. Otros filtros: `education_option`, `fp_program`, `fp_grade`. `fp_family` también reconoce familias conocidas sin ciclos identificados; si se combina con grado o programa, exige un programa concreto que cumpla todos los criterios. Los filtros anuales usan el curso seleccionado o el marcado actual.
-- GET /api/v1/centers/?lat=43.01&lon=-7.55&radius=30 — radio geográfico opcional en kilómetros, no distancia viaria. No se persisten coordenadas de consulta; configurar logs del proxy si se desea evitar registrar query strings.
+- Los parámetros lat, lon y radius se rechazan con 400. La API no recibe domicilios ni calcula distancias.
 - GET /api/v1/centers/27000010/ — ficha por código, 404 si inactivo o inexistente.
 - GET /api/v1/metadata/ — catálogos auxiliares.
+- GET /api/v1/attributions/?year=2026 — atribuciones documentadas, ordinarias y condicionadas.
+- GET /api/v1/openapi.json — contrato OpenAPI 3.1 versionado.
 - GET /api/v1/health/ — estado del proceso HTTP (no comprueba base de datos).
 
 El catálogo devuelve un objeto features por centro; la falta de una clave equivale a desconocido. Las notas internas, snapshot histórico y características privadas no se serializan. Los datos de educación y contacto importados pueden estar desactualizados. Django no llama a OSRM. El frontend futuro podrá descargar el catálogo y operar localmente.
@@ -94,7 +96,7 @@ Los permisos de las nuevas tablas se crean con las migraciones. Los superusuario
 
 ### API anual
 
-La clave histórica `education` conserva exactamente la estructura anterior. La nueva clave `education_offer` es `null` si el centro no tiene oferta registrada para el curso solicitado; en caso contrario devuelve `academic_year`, `status`, `source`, `updated_at`, `levels` con opciones, `fp_families` (con `cycles_unknown`) y `fp_programs` con familia y grado. En `/api/v1/metadata/` se incluyen `education_options`, `fp_families`, `fp_programs` y `fp_grades`. La versión 0.4 añade relaciones de atribución entre especialidades y catálogos comunes de enseñanzas, no plazas ni puestos de trabajo de cada centro.
+La clave histórica `education` conserva la estructura anterior; por privacidad el campo `details` se devuelve vacío y solo se conserva el original en gestión. La nueva clave `education_offer` es `null` si el centro no tiene oferta registrada para el curso solicitado; en caso contrario devuelve `academic_year`, `status`, `source`, `updated_at`, `levels` con opciones, `fp_families` (con `cycles_unknown`) y `fp_programs` con familia y grado. En `/api/v1/metadata/` se incluyen `education_options`, `fp_families`, `fp_programs` y `fp_grades`. La versión 0.4 añade relaciones de atribución entre especialidades y catálogos comunes de enseñanzas, no plazas ni puestos de trabajo de cada centro.
 
 ## Novidades 0.4.0
 
@@ -107,9 +109,24 @@ La clave histórica `education` conserva exactamente la estructura anterior. La 
 
 Véxanse as fontes, cobertura e límites en [backend/directory/data/README.md](backend/directory/data/README.md).
 
-## Pendiente
+## Novidades 0.5.0 — preparación do frontend
 
-Ampliar la cobertura curricular, comprobar las fuentes para cada nuevo curso y automatizar otras enseñanzas cuando existan fuentes verificadas; roles preconfigurados e integración frontend. Vacantes quedan fuera de 1.0. El backend sigue destinado a pruebas y revisión.
+1. **Actualización:** copia de seguridade PostgreSQL, esperar a que Actions publique a imaxe e actualizar o stack de Portainer mantendo o volume. O arranque aplica 0008–0010; non hai que repetir a importación legacy.
+2. **Directorio:** en `/gestion/sincronizacion/`, preparar unha nova comparación, revisar e aplicar a titularidade/tipo dos centros públicos. En `/gestion/calidade/`, revisar centros activos non publicables. A API exclúe os centros inactivos, non públicos, de titularidade descoñecida ou fóra do ámbito docente documentado. Non se borran centros nin se publican altas pendentes automaticamente.
+3. **Oferta xeral:** en `/gestion/oferta/`, seleccionar o curso actual, ata catro filtros de ensinanza por consulta (infantil, primaria, ESO, Bacharelato, adultos, idiomas, artísticas, etc.) e confirmar que o buscador oficial corresponde á oferta efectiva dese curso. O directorio non identifica o ano nin acredita por si mesmo a oferta efectiva: revisar cada proposta. Se unha consulta falla ou non é verificable, non se engaden datos desa consulta. Non se infire a ausencia de ensinanza a partir de ausencias ou erros.
+4. **Oferta FP:** a descarga conserva quendas/modalidades só se aparecen explicitamente na fonte. Revisar e seleccionar cambios por sección. As ofertas sincronizadas son parciais; non se eliminan valores por ausencia na fonte. Pode protexerse a oferta anual de edicións automáticas. As propostas de oferta preparadas coa versión anterior deben volver xerarse.
+5. **Características:** sete categorías de referencia, novas definicións sen valores inventados e conservación dos códigos e valores previos. As novas categorías poden engadirse desde o editor.
+6. **Atribucións:** 600 relacións adicionais de FP básica e especialización, ampliación de materias galegas e ensinanzas artísticas, e distinción de atribución ordinaria/condicionada. Cobertura parcial; non se deducen postos.
+7. **Frontend:** o catálogo público v1 incorpora unha instantánea coherente, metadatos, fontes, características, oferta e atribucións. Non se almacenan datos dos visitantes nin se realizan consultas por raio. OSRM é independente. Vacantes quedan fóra de 1.0.
+
+Alternativa para preparar unha comparación de todas as ensinanzas xerais configuradas desde o shell, sen aplicar cambios:
+
+```sh
+python manage.py sync_education --year 2026 --all --confirm-current-offer
+# Ou --target inf --target prim --target eso --target bac no canto de --all.
+```
+
+As fontes externas poden cambiar ou estar temporalmente indispoñibles. A carga CSV supervisada segue dispoñible cando non se poida verificar a automatización. Non usar esta descarga para cursos históricos. Para novos cursos, revisar as fontes e vixencia das atribucións. Quedan pendentes a revisión da cobertura real das fichas, a ampliación curricular restante e a integración frontend. Véxase [o contrato da API](docs/api-v1/README.md).
 
 
 ## Gestión de centros

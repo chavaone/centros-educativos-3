@@ -186,3 +186,15 @@ class EducationSyncAdmin(admin.ModelAdmin):
     def has_add_permission(self,request): return False
     def has_change_permission(self,request,obj=None): return False
     def has_delete_permission(self,request,obj=None): return False
+
+from .models import FeatureGroup, AnnualFPVariant
+@admin.register(FeatureGroup)
+class FeatureGroupAdmin(NamedAdmin):
+    list_display=['code','name','order']
+    def get_readonly_fields(self,request,obj=None): return ['code','name'] if obj else []
+
+@admin.register(AnnualFPVariant)
+class AnnualFPVariantAdmin(admin.ModelAdmin):
+    list_display=['program','modality','dual','shift','source']
+    search_fields=['program__offer__center__code','program__program__code','program__program__name']
+    list_filter=['modality','dual','shift']

@@ -17,6 +17,7 @@ LEVEL_GROUPS = (
 class AnnualEducationForm(forms.Form):
     year_id = forms.IntegerField(widget=forms.HiddenInput)
     status = forms.ChoiceField(label='Estado da oferta', choices=AnnualEducationOffer.Status.choices)
+    sync_locked = forms.BooleanField(label='Protexer esta oferta fronte a sincronizacións',required=False)
     source = forms.ModelChoiceField(label='Fonte', queryset=DataSource.objects.all(), required=False, empty_label='Revisión manual / sen fonte rexistrada')
     levels = forms.ModelMultipleChoiceField(label='Ensinanzas', queryset=EducationLevel.objects.all(), required=False, widget=forms.CheckboxSelectMultiple)
     options = forms.ModelMultipleChoiceField(label='Modalidades e especialidades', queryset=EducationOption.objects.select_related('level'), required=False, widget=forms.CheckboxSelectMultiple)
@@ -29,7 +30,7 @@ class AnnualEducationForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.initial.update(year_id=year.pk if year else None, status=AnnualEducationOffer.Status.PARTIAL)
         if self.offer:
-            self.initial.update(status=self.offer.status, source=self.offer.source_id,
+            self.initial.update(status=self.offer.status, source=self.offer.source_id, sync_locked=self.offer.sync_locked,
                                 levels=list(self.offer.levels.values_list('level_id', flat=True)),
                                 options=list(self.offer.options.values_list('option_id', flat=True)),
                                 programs=list(self.offer.fp_programs.values_list('program_id', flat=True)),
@@ -97,6 +98,7 @@ class AnnualEducationForm(forms.Form):
         d = self.cleaned_data
         offer, _ = AnnualEducationOffer.objects.get_or_create(center=self.center, year=self.year)
         offer.status = d['status']
+        offer.sync_locked = d['sync_locked']
         offer.source = d['source']
         offer.full_clean()
         offer.save()

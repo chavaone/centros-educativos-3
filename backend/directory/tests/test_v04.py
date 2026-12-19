@@ -115,7 +115,7 @@ class VersionFourTests(TestCase):
         self.assertEqual(result(specialty='590006'),[self.center.code])
         self.assertEqual(result(specialty='590227',year=2025),[])
         self.assertEqual(result(body='590',fp_family='IFC'),[self.center.code])
-        self.assertEqual(result(offer_status='missing'),[self.private.code])
+        self.assertEqual(result(offer_status='missing'),[])
         metadata=self.client.get('/api/v1/metadata/',secure=True).json();self.assertEqual(len(metadata['teaching_specialties']),326)
         attrs=self.client.get('/api/v1/attributions/',{'specialty':'590227','fp_program':self.program.code},secure=True).json()
         self.assertEqual(attrs['scope'],'potential_only');self.assertFalse(attrs['complete']);self.assertTrue(attrs['attributions'])
@@ -128,7 +128,7 @@ class VersionFourTests(TestCase):
         r=self.client.get('/api/v1/centers/',{'feature':'test-feature:false'},secure=True);self.assertEqual([x['code'] for x in r.json()],[self.center.code])
         self.assertEqual(self.client.get('/api/v1/centers/',{'feature':'test-feature:1'},secure=True).status_code,400)
         f.public=False;f.save();self.assertEqual(self.client.get('/api/v1/centers/',{'feature':'test-feature:false'},secure=True).status_code,400)
-        schema=self.client.get('/api/v1/openapi.json',secure=True).json();self.assertEqual(schema['info']['version'],'0.4.0')
+        schema=self.client.get('/api/v1/openapi.json',secure=True).json();self.assertEqual(schema['info']['version'],'1.0.0')
     def test_quality_and_specialty_pages(self):
         for name in ['quality','specialties']:
             self.assertEqual(self.client.get(reverse('management:'+name),secure=True).status_code,200)

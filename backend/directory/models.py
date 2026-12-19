@@ -4,6 +4,8 @@ from django.core.validators import RegexValidator, MinValueValidator, MaxValueVa
 from django.db.models import Q
 from django.utils import timezone
 import math
+import hashlib
+from django.utils.text import slugify
 
 CODE = RegexValidator(r'^\d{8}$', 'O código debe conter oito díxitos.')
 class NamedCode(models.Model):
@@ -112,6 +114,29 @@ class CenterEducation(models.Model):
         verbose_name_plural = 'oferta educativa'
     def __str__(self): return f'{self.center.code} — {self.level}'
 
+class FeatureGroup(NamedCode):
+    name_es = models.CharField(max_length=150, blank=True)
+    order = models.PositiveIntegerField(default=100)
+    class Meta(NamedCode.Meta):
+        ordering = ['order','name','code']
+        verbose_name = 'categoría de características'
+        verbose_name_plural = 'categorías de características'
+
+
+def category_for(label, using='default'):
+    label = label.strip() or 'Outras'
+    groups = FeatureGroup.objects.using(using)
+    found = groups.filter(name=label).order_by('code').first()
+    if found:
+        return found
+    base = slugify(label)[:30] or 'outras'
+    code = base
+    if groups.filter(code=code).exists():
+        code = base + '-' + hashlib.sha256(label.encode()).hexdigest()[:8]
+    obj, _ = groups.get_or_create(code=code, defaults={'name':label})
+    return obj
+
+
 class Feature(models.Model):
     class Kind(models.TextChoices):
         BOOLEAN='boolean','Si / Non'
@@ -123,6 +148,7 @@ class Feature(models.Model):
     name_es = models.CharField('nome en castelán',max_length=150,blank=True)
     description = models.TextField('descrición',blank=True)
     group = models.CharField('grupo',max_length=100,blank=True)
+    category = models.ForeignKey(FeatureGroup,on_delete=models.PROTECT,null=True,blank=True,related_name='features',editable=False)
     kind = models.CharField('tipo de valor',max_length=10,choices=Kind.choices,default=Kind.BOOLEAN)
     choices = models.JSONField('opcións (lista JSON de textos)',default=list,blank=True)
     per_year = models.BooleanField('por curso académico',default=True)
@@ -148,6 +174,14 @@ class Feature(models.Model):
                 raise ValidationError('Non se pode cambiar o tipo, código ou temporalidade dunha característica con valores.')
             if self.kind == self.Kind.CHOICE and any(x not in self.choices for x in self.values.values_list('value',flat=True)):
                 raise ValidationError({'choices':'Non elimine opcións xa utilizadas.'})
+    def save(self,*args,**kwargs):
+        # The existing editable group label remains compatible; retain a stable
+        # category code unless the editor actually moves the feature.
+        if not self.category_id or self.group.strip() != self.category.name:
+            self.category = category_for(self.group, kwargs.get('using') or self._state.db or 'default')
+            if kwargs.get('update_fields') is not None:
+                kwargs['update_fields'] = set(kwargs['update_fields']) | {'category'}
+        return super().save(*args,**kwargs)
     def validate_value(self,value):
         valid = {self.Kind.BOOLEAN: lambda: type(value) is bool, self.Kind.TEXT: lambda: isinstance(value,str), self.Kind.NUMBER: lambda: type(value) in (int,float) and math.isfinite(value), self.Kind.CHOICE: lambda: isinstance(value,str) and value in self.choices}
         if not valid[self.kind](): raise ValidationError('Valor incompatible co tipo de característica.')
@@ -250,6 +284,7 @@ class AnnualEducationOffer(models.Model):
     center = models.ForeignKey(Center, on_delete=models.CASCADE, related_name='annual_offers', verbose_name='centro')
     year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT, related_name='education_offers', verbose_name='curso académico')
     status = models.CharField('estado', max_length=10, choices=Status.choices, default=Status.PARTIAL)
+    sync_locked = models.BooleanField('protexer oferta de sincronizacións',default=False)
     source = models.ForeignKey(DataSource, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='fonte')
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
@@ -293,6 +328,23 @@ class AnnualFPProgram(models.Model):
         constraints = [models.UniqueConstraint(fields=['offer', 'program'], name='annual_fp_program_unique')]
         verbose_name = 'ensinanza de FP ofertada'
         verbose_name_plural = 'ensinanzas de FP ofertadas'
+
+
+class AnnualFPVariant(models.Model):
+    """Documented delivery variant of a specific program at a center and year."""
+    program = models.ForeignKey(AnnualFPProgram,on_delete=models.CASCADE,related_name='variants')
+    modality = models.CharField(max_length=12,choices=[('onsite','Presencial'),('blended','Semipresencial'),('distance','A distancia')],null=True,blank=True)
+    dual = models.CharField(max_length=12,choices=[('general','Xeral'),('intensive','Intensiva')],null=True,blank=True)
+    shift = models.CharField(max_length=12,choices=[('morning','Mañá'),('afternoon','Tarde'),('evening','Nocturna'),('mixed','Mixta')],null=True,blank=True)
+    source = models.ForeignKey(DataSource,on_delete=models.SET_NULL,null=True,blank=True)
+    class Meta:
+        ordering = ['modality','dual','shift','pk']
+        constraints = [
+            models.UniqueConstraint(fields=['program','modality','dual','shift'],nulls_distinct=False,name='annual_fp_variant_unique'),
+            models.CheckConstraint(condition=Q(modality__isnull=False)|Q(dual__isnull=False)|Q(shift__isnull=False),name='annual_fp_variant_known'),
+        ]
+        verbose_name = 'variante da oferta de FP'
+        verbose_name_plural = 'variantes da oferta de FP'
 
 
 class AnnualFPFamily(models.Model):
@@ -345,6 +397,8 @@ class TeachingAttribution(models.Model):
     option = models.ForeignKey(EducationOption, on_delete=models.PROTECT, null=True, blank=True, verbose_name='opción/idioma')
     module = models.ForeignKey(FPModule, on_delete=models.PROTECT, null=True, blank=True, verbose_name='módulo de FP')
     subject = models.CharField('materia ou ámbito (se procede)', max_length=200, blank=True)
+    match_kind = models.CharField(max_length=12,choices=[('ordinary','Ordinaria'),('conditional','Condicionada')],default='ordinary')
+    conditions = models.TextField('condicións',blank=True)
     source = models.ForeignKey(DataSource, on_delete=models.PROTECT, verbose_name='fonte normativa')
     first_year = models.PositiveSmallIntegerField('primeiro curso de aplicación', validators=[MinValueValidator(1900), MaxValueValidator(2200)])
     last_year = models.PositiveSmallIntegerField('último curso de aplicación', null=True, blank=True, validators=[MinValueValidator(1900), MaxValueValidator(2200)])
@@ -365,6 +419,8 @@ class TeachingAttribution(models.Model):
             raise ValidationError({'level':'Para FP indique un módulo dun ciclo concreto, non toda a etapa.'})
         if self.option_id and self.option.level.code == 'fp':
             raise ValidationError({'option':'Para FP indique un módulo dun ciclo concreto.'})
+        if self.match_kind == 'conditional' and not self.conditions.strip():
+            raise ValidationError({'conditions':'Explique a condición da atribución.'})
         if self.last_year and self.first_year and self.last_year < self.first_year:
             raise ValidationError({'last_year':'O último curso non pode ser anterior ao primeiro.'})
 

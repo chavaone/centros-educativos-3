@@ -3,15 +3,17 @@ from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from directory.models import (AcademicYear, Center, CenterChange, CenterEducation, EducationLevel, EducationOption,
-                              FPFamily, FPProgram, Province, Municipality, AnnualEducationOffer, AnnualEducationOption)
+                              FPFamily, FPProgram, Province, Municipality, CenterType, Ownership, AnnualEducationOffer, AnnualEducationOption)
 
 
 class AnnualOfferTests(TestCase):
     def setUp(self):
         province = Province.objects.create(code='27', name='Lugo')
         municipality = Municipality.objects.create(name='Lugo', province=province)
-        self.center = Center.objects.create(code='27000010', name='IES Proba', municipality=municipality)
-        self.other = Center.objects.create(code='27000011', name='Outro centro', municipality=municipality)
+        typ=CenterType.objects.create(code='IES',name='IES')
+        pub=Ownership.objects.create(code='public',name='Público')
+        self.center = Center.objects.create(code='27000010', name='IES Proba', municipality=municipality,center_type=typ,ownership=pub)
+        self.other = Center.objects.create(code='27000011', name='Outro centro', municipality=municipality,center_type=typ,ownership=pub)
         self.year = AcademicYear.objects.create(start_year=2026, is_current=True)
         self.previous = AcademicYear.objects.create(start_year=2025)
         self.user = get_user_model().objects.create_superuser(username='editor', password='test-password')
@@ -43,7 +45,7 @@ class AnnualOfferTests(TestCase):
         self.assertEqual(FPProgram.objects.count(), 190)
         data = self.center_data()
         self.assertIsNone(data['education_offer'])
-        self.assertEqual(data['education'][0]['details'], {'historic': True})
+        self.assertEqual(data['education'][0]['details'], {})
         page = self.client.get(self.url(), secure=True)
         self.assertContains(page, 'Sen oferta rexistrada')
         self.assertContains(page, 'Información histórica')

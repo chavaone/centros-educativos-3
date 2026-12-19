@@ -9,18 +9,40 @@ from django.db.models import Q, Exists, OuterRef, Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
-from . import education_sync
+from . import education_sync, general_sync
 from .models import (AcademicYear, Center, EducationLevel, EducationOption, EducationSync, DirectorySync,
                      AnnualEducationOffer, AnnualFPProgram, TeachingBody, TeachingSpecialty, FPModule, TeachingAttribution)
 from .teaching import attributions_for
 from .management_views import require
 
 READ_OFFER = ('view_center','view_annualeducationoffer','view_annualeducationlevel','view_annualeducationoption','view_annualfpprogram','view_annualfpfamily','view_educationoption','view_fpprogram')
-APPLY = ('change_educationsync','change_center','add_annualeducationoffer','change_annualeducationoffer','add_annualeducationlevel','add_annualeducationoption','add_annualfpprogram','add_datasource')
+APPLY = ('change_educationsync','change_center','add_annualeducationoffer','change_annualeducationoffer','add_annualeducationlevel','add_annualeducationoption','add_annualfpprogram','add_annualfpvariant','add_datasource')
 
 
 class FPDownloadForm(forms.Form):
     year = forms.ModelChoiceField(label='Curso académico',queryset=AcademicYear.objects.filter(start_year__in=education_sync.FP_SOURCES),empty_label=None)
+
+
+class GeneralDownloadForm(forms.Form):
+    year = forms.ModelChoiceField(label='Curso académico actual',queryset=AcademicYear.objects.filter(is_current=True),empty_label=None)
+    targets = forms.MultipleChoiceField(label='Ensinanzas (ata catro por comparación)',choices=[],widget=forms.SelectMultiple(attrs={'size':12}))
+    confirmed = forms.BooleanField(label='Confirmo que consulto a oferta efectiva do curso actual. O directorio non identifica o curso; excluirei as ensinanzas só autorizadas na revisión.')
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        levels={x.code:x.name for x in EducationLevel.objects.all()}
+        options={x.code:x.name for x in EducationOption.objects.all()}
+        self.fields['targets'].choices=[(k,levels.get(k,v[3])) for k,v in general_sync.LEVELS.items()]+[(k,levels.get(v[0],v[0])+' — '+options.get(k,v[2])) for k,v in general_sync.OPTIONS.items()]
+    def clean_targets(self):
+        targets=self.cleaned_data['targets']
+        if len(targets)>4:raise forms.ValidationError('Seleccione ata catro ensinanzas por comparación.')
+        return targets
+    def clean_year(self):
+        year=self.cleaned_data['year']
+        from django.utils.timezone import localdate
+        today=localdate()
+        if year.start_year != (today.year if today.month>=9 else today.year-1):
+            raise forms.ValidationError('O buscador só fornece a oferta actual, non a histórica.')
+        return year
 
 
 class CSVOfferForm(forms.Form):
@@ -45,21 +67,22 @@ def offer_sync(request):
     action=request.POST.get('action') if request.method=='POST' else None
     current=AcademicYear.objects.filter(is_current=True).first()
     download=FPDownloadForm(request.POST if action=='fp' else None,initial={'year':current})
+    general=GeneralDownloadForm(request.POST if action=='general' else None,initial={'year':current,'targets':['inf','prim','eso','bac']})
     upload=CSVOfferForm(request.POST if action=='csv' else None,request.FILES if action=='csv' else None,initial={'year':current})
     if request.method=='POST':
         require(request,'add_educationsync')
-        form={'fp':download,'csv':upload}.get(action)
+        form={'fp':download,'csv':upload,'general':general}.get(action)
         if not form: raise PermissionDenied
         if form.is_valid():
             d=form.cleaned_data; year=d['year']
             try:
-                rows,excluded,checksums=(education_sync.fetch_fp(year.start_year) if action=='fp' else education_sync.csv_offer(d['file'].read(),year.start_year,d['level'],d['option'],verified_public=d['confirmed']))
+                rows,excluded,checksums=(education_sync.fetch_fp(year.start_year) if action=='fp' else general_sync.fetch_general(year.start_year,d['targets']) if action=='general' else education_sync.csv_offer(d['file'].read(),year.start_year,d['level'],d['option'],verified_public=d['confirmed']))
                 batch=education_sync.prepare(year,rows,excluded,checksums,request.user.get_username())
                 return redirect('management:offer_sync_detail',pk=batch.pk)
             except (OSError,ValueError,ValidationError) as exc:
                 form.add_error(None,f'Non se puido preparar a comparación: {exc}')
     batches=EducationSync.objects.defer('plan','applied_selection').select_related('year')[:30]
-    return render(request,'management/offer_sync.html',{'download':download,'upload':upload,'batches':batches})
+    return render(request,'management/offer_sync.html',{'download':download,'general':general,'upload':upload,'batches':batches})
 
 
 @staff_member_required
@@ -84,6 +107,8 @@ def offer_sync_detail(request,pk):
     groups={}
     for r in batch.plan.get('changes',[]): groups.setdefault(r['section'],[]).append(dict(r,selected=r['token'] in selection))
     sections=[{'label':label,'rows':groups[key]} for key,label in [('ordinary','FP ordinaria'),('special','Cursos de especialización'),('basic','Programas formativos básicos'),('directory','Outras ensinanzas')] if key in groups]
+    names={x.code:x.name for x in EducationLevel.objects.all()}
+    sections += [{'label':names.get(key.removeprefix('general-'),key),'rows':groups[key]} for key in sorted(groups) if key.startswith('general-')]
     return render(request,'management/offer_sync_detail.html',{'batch':batch,'sections':sections,'can_apply':allowed and not batch.applied_at,'count':sum(len(s['rows']) for s in sections)})
 
 
@@ -122,7 +147,7 @@ def specialty(request,code):
 class AttributionForm(forms.ModelForm):
     class Meta:
         model=TeachingAttribution
-        fields=['specialty','level','option','module','subject','source','first_year','last_year']
+        fields=['specialty','level','option','module','subject','source','first_year','last_year','match_kind','conditions']
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         self.fields['module'].queryset=FPModule.objects.select_related('program')
@@ -161,7 +186,9 @@ def quality(request):
     latest=DirectorySync.objects.filter(plan__scope='teaching').first()
     missing={x['code'] for x in latest.plan.get('missing',[])} if latest else set()
     excluded={x['code'] for x in latest.plan.get('excluded',[]) if x.get('existing')} if latest else set()
+    from .api import public_centers
     checks={
+        'not_public':('Activos sen ámbito público confirmado',base.exclude(pk__in=public_centers().values('pk'))),
         'location':('Sen coordenadas',base.filter(location__isnull=True)),
         'contact':('Contacto incompleto (teléfono ou correo)',base.filter(Q(phone='')|Q(email=''))),
         'unverified':('Sen data de comprobación',base.filter(verified_at__isnull=True)),

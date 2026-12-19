@@ -1,6 +1,6 @@
 # PortalCentros — contrato da API pública v1
 
-**Estado:** especificación obxectivo acordada para a entrega do backend 0.5.0 e o deseño do frontend 0.6.0. Non é unha declaración de que a versión 0.4.0 despregada cumpra xa este contrato.
+**Estado:** contrato implementado no código da versión 0.5.0 para desenvolver o frontend 0.6.0. A publicación e as comprobacións coa base real deben verificarse no despregamento.
 
 **Versión do contrato:** 1.0.0. Prefixo estable: `/api/v1/`. A versión do backend e a do contrato son independentes.
 
@@ -14,7 +14,7 @@ O backend é o rexistro de centros públicos nos que o persoal docente da Xunta 
 
 O frontend mantén as preferencias, domicilios, favoritos, filtros e ordenación no navegador; non envía enderezos nin coordenadas de persoas a Django. OSRM é o servizo independente de cálculo de rutas, matrices de distancias e tempos. Non é parte desta API. Non hai endpoints de usuarios, autenticación pública, xeocodificación, cálculo de distancias, vacantes, prazas, horarios individuais ou clasificación personalizada. PostgreSQL/PostGIS almacena as coordenadas dos centros, pero a API nova non realiza consultas por radio xeográfico. A administración e a sincronización seguen autenticadas en `/gestion/` e `/admin/` e non se expoñen como operacións públicas.
 
-Só se publican centros activos, de titularidade pública documentada e dentro do ámbito de destinos docentes da Xunta; novos centros pendentes de revisión, privados, concertados e os de titularidade/ámbito non comprobado non se publican. Os antigos rexistros non confirmados **non deben borrarse**, senón revisarse e quedar no panel de xestión. En 0.5 cómpre comprobar e regularizar estas fichas mediante as fontes oficiais antes de aplicar esta regra. A ausencia dun centro na API non significa que pechase.
+Só se publican centros activos, de titularidade pública documentada e dentro do ámbito de destinos docentes da Xunta; novos centros pendentes de revisión, privados, concertados e os de titularidade/ámbito non comprobado non se publican. Os antigos rexistros non confirmados **non deben borrarse**, senón revisarse e quedar no panel de xestión. En 0.5 a regra xa se aplica na API; revisar e regularizar as fichas legadas mediante as fontes oficiais antes do lanzamento público. A ausencia dun centro na API non significa que pechase.
 
 Non se inclúen datos persoais, notas privadas, usuarios, auditoría de edición, campos protexidos nin datos brutos históricos. Teléfono, correo, web e enderezo son exclusivamente institucionais; as observacións públicas son texto plano, non HTML executable.
 
@@ -29,7 +29,7 @@ Instalación actual de desenvolvemento: `https://beta.centroseducativos.gal`. Us
 | `/api/v1/centers/27000010/?year=2026` | `Center` | Ficha por código oficial (código ilustrativo). |
 | `/api/v1/metadata/` | `Metadata` | Catálogos de referencia e cursos dispoñibles. |
 | `/api/v1/attributions/?year=2026` | `AttributionSet` | Atribucións documentadas no curso; opcionalmente filtradas. |
-| `/api/v1/openapi.json` | OpenAPI | Esquema que implementará a 0.5 a partir do ficheiro versionado. |
+| `/api/v1/openapi.json` | OpenAPI | Esquema versionado servido pola 0.5. |
 | `/api/v1/health/` | `{"status":"ok"}` | Proba de vida do proceso HTTP, non garantía de conexión á BD. |
 
 Todos os endpoints de datos devolven JSON UTF-8. Non hai operacións POST/PUT/PATCH/DELETE públicas. As rutas rematan en barra, agás `openapi.json`. Os códigos son cadeas, nunca números. As consultas usan `year` como **ano inicial** (inteiro 2026 para 2026/2027); non confundir co texto da etiqueta `academic_year`.
@@ -94,7 +94,7 @@ Os códigos de etapas, opcións, familias e ciclos proceden dos catálogos de me
 
 ### Características dinámicas
 
-As categorías de referencia teñen código estable, nome galego, nome castelán (ou cadea baleira), e orde. A 0.5 debe conservar os códigos de características existentes e facilitar estes grupos por defecto:
+As categorías de referencia teñen código estable, nome galego, nome castelán (ou cadea baleira), e orde. A 0.5 conserva os códigos de características existentes e facilita estes grupos por defecto:
 
 | Código de categoría | Nome | Exemplos de definicións |
 |---|---|---|
@@ -145,7 +145,7 @@ O frontend pode facer a maioría localmente; o servidor admite os criterios xa d
 | `feature` | `edixgal:false`, `xornada:"Continua"`. Pode repetirse para AND. O cliente codifica a URL. Só características públicas filtrables. Tipo e valor válidos; ausencia nin true nin false. |
 | `ownership`, `education` | DEPRECATED; só compatibilidade antiga. O novo frontend non debe usalos. A titularidade só admite public. |
 
-O filtro xeográfico de 0.4 (`lat`, `lon`, `radius`) está **fóra do contrato 1.0** e debe retirarse da API pública en 0.5, devolvendo 400 se se envía. A vista de mapa filtra as coordenadas **dos centros xa descargados**; o frontend fala con OSRM por separado.
+O filtro xeográfico de 0.4 (`lat`, `lon`, `radius`) está **fóra do contrato 1.0** e retirouse da API pública en 0.5, devolvendo 400 se se envía. A vista de mapa filtra as coordenadas **dos centros xa descargados**; o frontend fala con OSRM por separado.
 
 Exemplo:
 
@@ -190,9 +190,9 @@ Este exemplo usa a caché HTTP do navegador automaticamente. Se o cliente manté
 
 ## 8. Diferenzas coa versión 0.4 e criterios de aceptación da 0.5
 
-A 0.4 xa ten a maioría dos endpoints, os códigos, as fichas, a oferta anual, as características dinámicas, a consulta de atribucións e ETag para catálogo. **O seguinte é traballo pendente, non funcionalidades publicadas**:
+A 0.4 xa ten a maioría dos endpoints, os códigos, as fichas, a oferta anual, as características dinámicas, a consulta de atribucións e ETag para catálogo. **A 0.5 implementa os seguintes cambios; a cobertura das fontes e a validación no despregamento seguen requirindo revisión:**
 
-| Traballo pendente de backend | Resultado verificable |
+| Cambio de backend | Resultado verificable |
 |---|---|
 | Oferta non FP | Sincronización de fontes oficiais verificadas por etapa, previsualización, selección, protección de correccións e historial. Diferenciar oferta e autorización; sen atribuír un curso a datos sen evidencia. |
 | Ámbito público | Auditoría de datos legados e selección de centros públicos do ámbito docente; inactivos e non confirmados non se expoñen. |
@@ -213,4 +213,4 @@ Probas de aceptación, antes de declarar a 0.5 preparada para o frontend:
 8. As consultas non aceptan enderezos, coordenadas de usuarios nin parámetros de raio. Non se implementan rutas de cálculo de distancias, usuarios ou vacantes.
 9. Verificar respostas 400/404/405, formato JSON, apertura sen autenticación e descarga comprimida a través do proxy. Verificar os tempos e tamaños reais con todos os centros antes de produción.
 
-**Autorización e publicación:** todo cambio de modelo, sincronización e API da 0.5 será unha implementación posterior a este documento. Mentres tanto o frontend pode desenvolver os tipos, carga inicial, filtros e fichas usando a fixture. Non asumir que o endpoint beta actual xa devolve as extensións aquí definidas.
+**Validación no despregamento:** o frontend pode desenvolver os tipos, carga inicial, filtros e fichas usando a fixture e o OpenAPI versionado. Comprobar que a imaxe 0.5 está realmente despregada no dominio beta antes de usar os endpoints reais. O buscador de ensinanzas da Xunta non acredita o curso nin a oferta efectiva: é necesaria confirmación e revisión. As atribucións e os datos anuais non representan unha cobertura exhaustiva. O campo legado `education.details` devólvese baleiro; o histórico orixinal consérvase na xestión interna.

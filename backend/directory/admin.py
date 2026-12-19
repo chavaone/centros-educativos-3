@@ -153,3 +153,36 @@ class AnnualEducationOfferAdmin(admin.ModelAdmin):
     def has_add_permission(self, request): return False
     def has_change_permission(self, request, obj=None): return False
     def has_delete_permission(self, request, obj=None): return False
+
+
+from .models import TeachingBody, TeachingSpecialty, FPModule, TeachingAttribution, EducationSync
+admin.site.register(TeachingBody, NamedAdmin)
+
+@admin.register(TeachingSpecialty)
+class TeachingSpecialtyAdmin(NamedAdmin):
+    list_display = ['code','name','body','source']
+    list_filter = ['body']
+    autocomplete_fields = ['body','source']
+    def get_readonly_fields(self,request,obj=None): return ['code','body'] if obj else []
+
+@admin.register(FPModule)
+class FPModuleAdmin(admin.ModelAdmin):
+    list_display = ['code','name','program']
+    search_fields = ['code','name','program__code','program__name']
+    autocomplete_fields = ['program']
+    def get_readonly_fields(self,request,obj=None): return ['code','program'] if obj else []
+
+@admin.register(TeachingAttribution)
+class TeachingAttributionAdmin(admin.ModelAdmin):
+    list_display = ['specialty','level','option','module','first_year','last_year','source']
+    list_filter = ['first_year','last_year','specialty__body']
+    search_fields = ['specialty__code','specialty__name','module__code','module__name','subject']
+    autocomplete_fields = ['specialty','level','option','module','source']
+
+@admin.register(EducationSync)
+class EducationSyncAdmin(admin.ModelAdmin):
+    list_display = ['year','created_at','created_by','applied_at','applied_by']
+    readonly_fields = [f.name for f in EducationSync._meta.fields]
+    def has_add_permission(self,request): return False
+    def has_change_permission(self,request,obj=None): return False
+    def has_delete_permission(self,request,obj=None): return False

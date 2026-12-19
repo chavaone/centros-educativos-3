@@ -1,4 +1,4 @@
-# Centros Galicia 3 — backend 0.3.0
+# Centros Galicia 3 — backend 0.4.0
 
 Backend y panel de gestión. Django 5.2 LTS, PostgreSQL 16/PostGIS, GeoDjango y Django REST Framework. Sin frontend público, vacantes, OSRM ni almacenamiento de domicilios. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
 
@@ -92,11 +92,22 @@ Los permisos de las nuevas tablas se crean con las migraciones. Los superusuario
 
 ### API anual
 
-La clave histórica `education` conserva exactamente la estructura anterior. La nueva clave `education_offer` es `null` si el centro no tiene oferta registrada para el curso solicitado; en caso contrario devuelve `academic_year`, `status`, `source`, `updated_at`, `levels` con opciones, `fp_families` (con `cycles_unknown`) y `fp_programs` con familia y grado. En `/api/v1/metadata/` se incluyen `education_options`, `fp_families`, `fp_programs` y `fp_grades`. No se inferirá atribución docente o existencia de plazas a partir de estos datos. La próxima sincronización podrá asociar modalidades/módulos de una oferta concreta como relaciones hijas del ciclo anual, y las atribuciones a los currículos comunes, no a cada centro.
+La clave histórica `education` conserva exactamente la estructura anterior. La nueva clave `education_offer` es `null` si el centro no tiene oferta registrada para el curso solicitado; en caso contrario devuelve `academic_year`, `status`, `source`, `updated_at`, `levels` con opciones, `fp_families` (con `cycles_unknown`) y `fp_programs` con familia y grado. En `/api/v1/metadata/` se incluyen `education_options`, `fp_families`, `fp_programs` y `fp_grades`. La versión 0.4 añade relaciones de atribución entre especialidades y catálogos comunes de enseñanzas, no plazas ni puestos de trabajo de cada centro.
+
+## Novidades 0.4.0
+
+- **Oferta por curso**: `/gestion/oferta/` descarga os tres PDF oficiais de FP 2026/27 (oferta ordinaria, cursos de especialización e programas formativos básicos). Para outras etapas, permite cargar un CSV do directorio da Xunta exportado co filtro de ensinanza correspondente e confirmar o curso e o filtro público. O CSV non acredita por si mesmo a oferta dun curso pasado. Non se crean centros nin se borran ofertas; só se engaden datos positivos seleccionados, con procedencia por fila, estado parcial e revisión de conflitos. As ausencias son informativas. Sincronizar primeiro o directorio e revisar os centros inactivos. Os PDF doutros cursos precisan configurar e verificar as novas fontes.
+- **Especialidades docentes**: `/gestion/especialidades/` inclúe códigos de participación do concurso de traslados e atribucións a niveis, opcións e módulos comúns de FP. As relacións teñen fonte e vixencia. O catálogo inicial é parcial: non deduce atribucións pola familia ou polo tipo de centro. Os resultados de centros son destinos *potenciais* segundo a oferta rexistrada, non prazas, horarios docentes, habilitacións individuais nin destinos garantidos. As atribucións pódense manter desde a ficha da especialidade; os corpos, especialidades e módulos, desde a administración técnica.
+- **Calidade**: `/gestion/calidade/` sinala fichas activas con datos incompletos, oferta parcial/descoñecida, ciclos sen atribución documentada e incidencias do directorio. Non cambia automaticamente ningún dato.
+- **Características**: novas definicións iniciais de xornada, horario, quendas, plurilingüismo, especial dificultade e accesibilidade; sen asignar valores a ningún centro.
+- **API**: `/api/v1/centers/?year=2026&specialty=590006` filtra centros con oferta compatible documentada; tamén `body`, `offer_status` e filtros de características públicas (p. ex. `feature=plurilingue:true`, codificar os valores JSON na URL). A ausencia de resultados non implica inexistencia de destino. `/api/v1/attributions/` permite consultar relacións e fontes; `/api/v1/openapi.json` publica o esquema. A API permanece só de lectura.
+- **Actualización**: migracións 0006 e 0007 conservan os centros e as ofertas existentes, engaden as táboas novas e instalan catálogos de referencia. Non é necesario repetir a importación legacy. Antes de actualizar, copia da base de datos. Para o panel novo, utilizar o superusuario ou conceder os permisos explícitos de lectura e modificación dos modelos implicados.
+
+Véxanse as fontes, cobertura e límites en [backend/directory/data/README.md](backend/directory/data/README.md).
 
 ## Pendiente
 
-Verificar el formato real de los CSV de Xunta y desarrollar un importador de oferta educativa, servicios y jornada cuando se disponga de fuentes verificadas; roles preconfigurados, integración frontend y documentación OpenAPI. Vacantes quedan fuera de 1.0. El primer backend está pensado para instalación de pruebas y revisión.
+Ampliar la cobertura curricular, comprobar las fuentes para cada nuevo curso y automatizar otras enseñanzas cuando existan fuentes verificadas; roles preconfigurados e integración frontend. Vacantes quedan fuera de 1.0. El backend sigue destinado a pruebas y revisión.
 
 
 ## Gestión de centros

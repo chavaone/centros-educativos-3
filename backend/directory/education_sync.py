@@ -1,0 +1,212 @@
+"""Reviewable, positive-only annual education sync. Never changes the directory itself."""
+import hashlib
+import json
+import re
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from urllib.request import build_opener, HTTPRedirectHandler
+from urllib.parse import urlsplit
+from django.db import transaction
+from django.utils import timezone
+from .audit import audit_as
+from .models import (AcademicYear, Center, EducationLevel, EducationOption, FPProgram, DataSource,
+                     AnnualEducationOffer, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram,
+                     EducationSync, ImportRun)
+from .sync import parse_csv, public_rows, teaching_exclusion, normalized_type
+
+FP_SOURCES = {2026: (
+    ('special', 'Cursos de especialización', 'https://www.edu.xunta.gal/fp/webfm_send/11789'),
+    ('basic', 'Programas formativos básicos', 'https://www.edu.xunta.gal/fp/webfm_send/11783'),
+    ('ordinary', 'Oferta ordinaria', 'https://www.edu.xunta.gal/fp/webfm_send/11784'),
+)}
+DIRECTORY_URL = 'https://www.edu.xunta.gal/centroseducativos/BuscaCentros.do'
+MAX_PDF = 4_000_000
+PROGRAM_RE = re.compile(r'^(?:Presencial\s+|Distancia\s+)?((?:D[123]|E[23]|P1)[A-Z]{3}[A-Z0-9]{6}|[MS]\d{5})\b')
+CENTER_RE = re.compile(r'(?<!\d)((?:15|27|32|36)\d{6})\s+(\S+)')
+PUBLIC_FP_TYPES = {'IES','CIFP','CEE'}
+OTHER_FP_TYPES = {'CPR','EFAG','CFEA','ESCO','IGAFA','INSTITUTO'}
+
+
+def parse_fp_text(text, year, section):
+    """Poppler layout extraction of the official *by programme* PDF. A page may continue a programme."""
+    labels = {'ordinary':'Oferta ordinaria', 'special':'Oferta de cursos de especialización', 'basic':'Oferta de programas formativos básicos'}
+    if f'{labels[section]}. Curso {year}-{year+1}' not in text[:600] or 'Clasificada por familia profesional' not in text[:600]:
+        raise ValueError('O título, curso ou clasificación do PDF non coincide coa fonte configurada.')
+    pages = [(int(a),int(b)) for a,b in re.findall(r'Páxina\s+(\d+)\s+de\s+(\d+)',text)]
+    if not pages or pages != [(i,pages[0][1]) for i in range(1,pages[0][1]+1)]:
+        raise ValueError('O documento de FP parece incompleto ou cambiou de formato.')
+    current, in_offer = None, False
+    pairs = set()
+    for line in text.splitlines():
+        line = line.strip()
+        if re.fullmatch(r'(?:Ensinanzas|Cursos de especialización|Ciclos formativos) autorizad[ao]s',line):
+            current, in_offer = None, False
+        elif line == 'Oferta':
+            current, in_offer = None, True
+        elif match := PROGRAM_RE.match(line):
+            if in_offer: current = match[1]
+        if match := CENTER_RE.search(line):
+            code, kind = match.groups()
+            if not current or not in_offer or kind not in PUBLIC_FP_TYPES | OTHER_FP_TYPES:
+                raise ValueError(f'Fila de oferta non recoñecida ({code}). Revise o PDF antes de importar.')
+            pairs.add((code,current,kind))
+    if not pairs:
+        raise ValueError('O documento non contén oferta recoñecible.')
+    return sorted(pairs)
+
+
+class OfficialPDFRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        p = urlsplit(newurl)
+        if p.scheme != 'https' or p.netloc != 'www.edu.xunta.gal' or not p.path.startswith('/fp/'):
+            raise ValueError('Redirección da fonte FP non recoñecida.')
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+
+def fetch_pdf(source, year):
+    section,label,url = source
+    with build_opener(OfficialPDFRedirect()).open(url, timeout=12) as response:
+        raw = response.read(MAX_PDF+1)
+    if len(raw)>MAX_PDF or not raw.startswith(b'%PDF-'):
+        raise ValueError('Resposta PDF non válida ou demasiado grande.')
+    try:
+        process = subprocess.run(['pdftotext','-layout','-','-'],input=raw,capture_output=True,timeout=12,check=True)
+        text = process.stdout.decode('utf-8')
+    except (OSError,subprocess.SubprocessError,UnicodeError) as exc:
+        raise ValueError('Non se puido extraer o texto do PDF oficial.') from exc
+    if len(text)>2_000_000:
+        raise ValueError('Texto PDF demasiado grande.')
+    pairs = parse_fp_text(text,year,section)
+    return (section,label,url,hashlib.sha256(raw).hexdigest(),pairs)
+
+
+def fetch_fp(year):
+    sources = FP_SOURCES.get(year)
+    if not sources: raise ValueError('Non hai fontes de FP verificadas para este curso.')
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        documents = list(executor.map(lambda source: fetch_pdf(source,year),sources))
+    rows, seen, excluded = [], set(), set()
+    for section,label,url,digest,pairs in documents:
+        for center,program,kind in pairs:
+            if kind not in PUBLIC_FP_TYPES:
+                excluded.add((center,kind)); continue
+            if (center,program) in seen: continue  # prefer dedicated courses/PFB document over ordinary overlap
+            seen.add((center,program))
+            rows.append({'center':center,'kind':'program','code':program,'center_type':kind,'section':section,
+                         'source':{'name':f'Xunta FP {year}/{year+1} — {label}', 'url':url}})
+    return rows, [{'code':code,'reason':f'Tipo {kind}: fóra do ámbito seleccionado de destinos docentes.'} for code,kind in sorted(excluded)], {d[0]:d[3] for d in documents}
+
+
+def csv_offer(raw, year, level, option=None, verified_public=False):
+    """An operator chooses the filter used for an official exported list; no inference from center type."""
+    rows = parse_csv(raw)
+    public = public_rows(rows, verified_public_export=verified_public)
+    codes = {x['code'] for x in public}
+    excluded = [{'code':r['code'],'reason':'Centro non público.'} for r in rows if r['code'] not in codes]
+    result = []
+    for row in public:
+        reason = teaching_exclusion(row)
+        if reason:
+            excluded.append({'code':row['code'],'reason':reason}); continue
+        result.append({'center':row['code'], 'kind':'option' if option else 'level', 'code':option.code if option else level.code,
+                       'center_type':row['center_type'], 'section':'directory',
+                       'source':{'name':f'Xunta — directorio filtrado {year}/{year+1}', 'url':DIRECTORY_URL}})
+    return result, excluded, {'directory':hashlib.sha256(raw).hexdigest()}
+
+
+def offer_baseline(center, year):
+    offer = center.annual_offers.filter(year=year).first()
+    return {'center_pk':center.pk, 'active':center.active, 'type':center.center_type.code if center.center_type else None,
+            'ownership':center.ownership.code if center.ownership else None,
+            'offer': None if not offer else {'pk':offer.pk,'status':offer.status,'updated_at':offer.updated_at.isoformat(),
+                'levels':sorted(offer.levels.values_list('level__code',flat=True)), 'options':sorted(offer.options.values_list('option__code',flat=True)),
+                'programs':sorted(offer.fp_programs.values_list('program__code',flat=True)), 'families':sorted(offer.fp_families_only.values_list('family__code',flat=True))}}
+
+
+def allowed_center(center, row):
+    if not center: return 'Non existe no directorio local; sincronice o directorio primeiro.'
+    if not center.active: return 'Centro inactivo no directorio local.'
+    if center.ownership_id and center.ownership.code != 'public': return 'Titularidade local non pública.'
+    if center.center_type_id and normalized_type(center.center_type.code) != row['center_type']:
+        return 'O tipo do centro non coincide co directorio local.'
+    return teaching_exclusion({'code':center.code,'name':center.name,'center_type':row['center_type']})
+
+
+@transaction.atomic
+def prepare(year, rows, excluded, checksums, actor):
+    centers = {c.code:c for c in Center.objects.filter(code__in={r['center'] for r in rows}).select_related('center_type','ownership')}
+    targets = {'level':EducationLevel.objects.in_bulk(field_name='code'),'option':EducationOption.objects.select_related('level').in_bulk(field_name='code'),'program':FPProgram.objects.in_bulk(field_name='code')}
+    changes, baseline, skipped, seen = [], {}, list(excluded), set()
+    unchanged = 0
+    for row in rows:
+        key = f"{row['center']}:{row['kind']}:{row['code']}"
+        if key in seen: continue
+        seen.add(key)
+        c, obj = centers.get(row['center']), targets[row['kind']].get(row['code'])
+        reason = allowed_center(c,row)
+        if not obj: reason = f"Código de ensinanza non recoñecido: {row['code']}. Engádao ao catálogo e volva preparar."
+        if reason:
+            skipped.append({'code':row['center'],'reason':reason}); continue
+        if c.code not in baseline: baseline[c.code] = offer_baseline(c,year)
+        before = baseline[c.code]['offer'] or {}
+        field = {'level':'levels','option':'options','program':'programs'}[row['kind']]
+        if row['code'] in before.get(field,[]): unchanged+=1; continue
+        changes.append(dict(row, token=key, name=c.name, label=obj.name, complete=before.get('status')=='complete'))
+    # Advisory only: previously imported FP records absent from all three new documents.
+    absent=[]
+    if set(checksums)=={'ordinary','basic','special'}:
+        fetched={(r['center'],r['code']) for r in rows if r['kind']=='program'}
+        previous=AnnualFPProgram.objects.filter(offer__year=year, source__name__startswith=f'Xunta FP {year.label} — ').select_related('offer__center','program')
+        for entry in previous:
+            if (entry.offer.center.code,entry.program.code) not in fetched:
+                absent.append({'center':entry.offer.center.code,'name':entry.offer.center.name,'program':entry.program.code,'label':entry.program.name})
+    # Compact snapshots to centers with selectable changes only.
+    relevant = {r['center'] for r in changes}
+    plan={'schema':1,'changes':changes,'baseline':{k:v for k,v in baseline.items() if k in relevant},'skipped':skipped,'unchanged':unchanged,'checksums':checksums,'absent':absent}
+    digest = hashlib.sha256(json.dumps(plan,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+    return EducationSync.objects.create(year=year,created_by=actor,checksum=digest,plan=plan)
+
+
+@transaction.atomic
+def apply(batch_id, actor, selection):
+    batch = EducationSync.objects.select_for_update().select_related('year').get(pk=batch_id)
+    if batch.applied_at or batch.plan.get('schema')!=1: raise ValueError('A proposta xa foi aplicada ou non é compatible.')
+    if not selection or len(set(selection))!=len(selection): raise ValueError('Seleccione cambios válidos, sen duplicados.')
+    rows = {r['token']:r for r in batch.plan['changes']}
+    if not set(selection)<=rows.keys(): raise ValueError('Selección non válida.')
+    selected = [rows[token] for token in selection]
+    codes = {r['center'] for r in selected}
+    # Same lock as the individual editor. Lock only centers, not nullable related tables.
+    locked = list(Center.objects.select_for_update().filter(code__in=codes).order_by('pk'))
+    centers = {c.code:c for c in locked}
+    for code in codes:
+        center = centers.get(code)
+        if not center or offer_baseline(center,batch.year)!=batch.plan['baseline'][code]:
+            raise ValueError(f'{code}: a oferta cambiou desde a revisión. Prepare outra comparación.')
+    for row in selected:
+        if reason := allowed_center(centers[row['center']],row): raise ValueError(reason)
+    groups = {}
+    for row in selected: groups.setdefault(row['center'],[]).append(row)
+    with audit_as(actor):
+        for code,items in groups.items():
+            c=centers[code]
+            offer,_=AnnualEducationOffer.objects.get_or_create(center=c,year=batch.year)
+            # Never claim complete after adding new information to a previously complete snapshot.
+            offer.status=AnnualEducationOffer.Status.PARTIAL
+            offer.save()
+            for row in items:
+                src,_=DataSource.objects.get_or_create(name=row['source']['name'],defaults={'url':row['source']['url']})
+                kind,code=row['kind'],row['code']
+                if kind=='program':
+                    program=FPProgram.objects.get(code=code)
+                    level=EducationLevel.objects.get(code='fp')
+                elif kind=='option':
+                    option=EducationOption.objects.select_related('level').get(code=code); level=option.level
+                else: level=EducationLevel.objects.get(code=code)
+                AnnualEducationLevel.objects.get_or_create(offer=offer,level=level,defaults={'source':src})
+                if kind=='program': AnnualFPProgram.objects.get_or_create(offer=offer,program=program,defaults={'source':src})
+                elif kind=='option': AnnualEducationOption.objects.get_or_create(offer=offer,option=option,defaults={'source':src})
+    batch.applied_selection=sorted(selection); batch.applied_at=timezone.now(); batch.applied_by=actor
+    batch.save(update_fields=['applied_selection','applied_at','applied_by'])
+    ImportRun.objects.create(kind='education_sync',checksum=batch.checksum,summary={'year':batch.year.start_year,'batch':batch.pk,'added':len(selection)})
+    return batch

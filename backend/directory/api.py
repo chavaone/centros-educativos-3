@@ -2,13 +2,19 @@ import hashlib, json, math
 from django.contrib.gis.geos import Point
 from django.contrib.gis.measure import D
 from django.db.models import Prefetch, Q, Exists, OuterRef
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 from .models import (AcademicYear, Center, CenterFeature, CenterEducation, Feature, Province, Municipality, CenterType, Ownership, EducationLevel,
-                     EducationOption, FPFamily, FPProgram, AnnualEducationOffer, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPFamily)
+                     EducationOption, FPFamily, FPProgram, AnnualEducationOffer, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPFamily, TeachingBody, TeachingSpecialty)
+
+from .teaching import attributions_for, match_centers
+
+def source_data(source):
+    return {'name':source.name,'url':source.url} if source else None
 
 def year_for(request):
     value = request.query_params.get('year')
@@ -20,9 +26,9 @@ def year_for(request):
 def center_queryset(year):
     features = CenterFeature.objects.filter(feature__public=True).filter(Q(year__isnull=True) | Q(year=year) if year else Q(year__isnull=True)).select_related('feature')
     offers = AnnualEducationOffer.objects.filter(year=year).select_related('source', 'year').prefetch_related(
-        Prefetch('levels', queryset=AnnualEducationLevel.objects.select_related('level').order_by('level__code')),
-        Prefetch('options', queryset=AnnualEducationOption.objects.select_related('option__level').order_by('option__code')),
-        Prefetch('fp_programs', queryset=AnnualFPProgram.objects.select_related('program__family').order_by('program__code')),
+        Prefetch('levels', queryset=AnnualEducationLevel.objects.select_related('level', 'source').order_by('level__code')),
+        Prefetch('options', queryset=AnnualEducationOption.objects.select_related('option__level','source').order_by('option__code')),
+        Prefetch('fp_programs', queryset=AnnualFPProgram.objects.select_related('program__family','source').order_by('program__code')),
         Prefetch('fp_families_only', queryset=AnnualFPFamily.objects.select_related('family').order_by('family__code')),
     ) if year else AnnualEducationOffer.objects.none()
     return Center.objects.filter(active=True).select_related('municipality__province','center_type','ownership').prefetch_related(
@@ -50,8 +56,8 @@ def offer_data(c):
     offer = c.public_offer[0]
     options = {}
     for row in offer.options.all():
-        options.setdefault(row.option.level_id, []).append(named(row.option))
-    programs = [program_data(row.program) for row in offer.fp_programs.all()]
+        options.setdefault(row.option.level_id, []).append(dict(named(row.option), source=source_data(row.source)))
+    programs = [dict(program_data(row.program), source=source_data(row.source)) for row in offer.fp_programs.all()]
     family_only = {row.family.code: named(row.family) for row in offer.fp_families_only.all()}
     families = {p['family']['code']: p['family'] for p in programs}
     explicit = {code: family for code, family in family_only.items() if code not in families}
@@ -59,7 +65,7 @@ def offer_data(c):
     return {'academic_year': offer.year.label, 'status': offer.status,
             'source': {'name': offer.source.name, 'url': offer.source.url} if offer.source else None,
             'updated_at': offer.updated_at.isoformat(),
-            'levels': [dict(named(row.level), options=options.get(row.level_id, [])) for row in offer.levels.all()],
+            'levels': [dict(named(row.level), options=options.get(row.level_id, []), source=source_data(row.source)) for row in offer.levels.all()],
             'fp_families': [dict(families[code], cycles_unknown=code in explicit) for code in sorted(families)],
             'fp_programs': programs}
 
@@ -88,6 +94,24 @@ def filtered(qs,request,year):
         if family and not program and not grade:
             condition |= Q(Exists(AnnualFPFamily.objects.filter(offer__center=OuterRef('pk'), offer__year=year, family__code=family)))
         qs = qs.filter(condition)
+    if p.get('specialty') or p.get('body'):
+        qs = match_centers(qs,year,p.get('specialty'),p.get('body'),family,program,grade)
+    status = p.get('offer_status')
+    if status:
+        if status not in ('missing',*AnnualEducationOffer.Status.values):
+            raise ValidationError({'offer_status':'Estado non válido.'})
+        annual = AnnualEducationOffer.objects.filter(center=OuterRef('pk'),year=year)
+        qs = qs.filter(~Exists(annual) if status=='missing' else Exists(annual.filter(status=status)))
+    for expression in p.getlist('feature'):
+        code,sep,raw = expression.partition(':')
+        feature = Feature.objects.filter(code=code,public=True,filterable=True).first() if sep else None
+        if not feature:
+            raise ValidationError({'feature':'Use código:valor JSON dunha característica pública filtrable.'})
+        try:
+            value=json.loads(raw);feature.validate_value(value)
+        except (ValueError,TypeError,OverflowError,DjangoValidationError):
+            raise ValidationError({'feature':'Valor da característica non válido.'})
+        qs = qs.filter(Exists(CenterFeature.objects.filter(center=OuterRef('pk'),feature=feature,year=year if feature.per_year else None,value=value))) if year or not feature.per_year else qs.none()
     if p.get('q'): qs=qs.filter(Q(name__icontains=p['q'])|Q(code__icontains=p['q'])|Q(municipality__name__icontains=p['q']))
     if any(x in p for x in ('lat','lon','radius')):
         try: lat,lon,radius=(float(p[x]) for x in ('lat','lon','radius'))
@@ -123,8 +147,21 @@ def center_detail(request,code):
 
 @api_view(['GET'])
 def metadata(request):
-    return Response({'provinces':[named(x) for x in Province.objects.all()],'municipalities':[dict(named(x),province=x.province.code) for x in Municipality.objects.select_related('province')],'center_types':[named(x) for x in CenterType.objects.all()],'ownerships':[named(x) for x in Ownership.objects.all()],'education_levels':[dict(named(x),name_es=x.name_es) for x in EducationLevel.objects.all()], 'education_options':[option_data(x) for x in EducationOption.objects.select_related('level')], 'fp_families':[named(x) for x in FPFamily.objects.all()], 'fp_programs':[program_data(x) for x in FPProgram.objects.select_related('family').order_by('code')], 'fp_grades':[{'code':k,'name':v} for k,v in FPProgram.Grade.choices],'academic_years':[{'start_year':x.start_year,'label':x.label,'is_current':x.is_current} for x in AcademicYear.objects.all()],'features':[feature_data(x) for x in Feature.objects.filter(public=True)]})
+    return Response({'provinces':[named(x) for x in Province.objects.all()],'municipalities':[dict(named(x),province=x.province.code) for x in Municipality.objects.select_related('province')],'center_types':[named(x) for x in CenterType.objects.all()],'ownerships':[named(x) for x in Ownership.objects.all()],'education_levels':[dict(named(x),name_es=x.name_es) for x in EducationLevel.objects.all()], 'education_options':[option_data(x) for x in EducationOption.objects.select_related('level')], 'fp_families':[named(x) for x in FPFamily.objects.all()], 'fp_programs':[program_data(x) for x in FPProgram.objects.select_related('family').order_by('code')], 'fp_grades':[{'code':k,'name':v} for k,v in FPProgram.Grade.choices], 'teaching_bodies':[named(x) for x in TeachingBody.objects.all()], 'teaching_specialties':[dict(named(x), body=x.body.code) for x in TeachingSpecialty.objects.select_related('body')],'academic_years':[{'start_year':x.start_year,'label':x.label,'is_current':x.is_current} for x in AcademicYear.objects.all()],'features':[feature_data(x) for x in Feature.objects.filter(public=True)]})
 
 @api_view(['GET'])
 def health(request):
     return Response({'status':'ok'})
+
+
+@api_view(['GET'])
+def teaching_attributions(request):
+    year = year_for(request)
+    attrs = attributions_for(year, request.query_params.get('specialty'), request.query_params.get('body')).select_related('specialty__body','level','option__level','module__program','source')
+    if request.query_params.get('fp_program'):
+        attrs=attrs.filter(module__program__code=request.query_params['fp_program'])
+    return Response({'academic_year':year.label if year else None,'scope':'potential_only','complete':False,'attributions':[
+        {'specialty':dict(named(a.specialty),body=a.specialty.body.code),'level':a.level.code if a.level else None,
+         'option':a.option.code if a.option else None,'subject':a.subject,
+         'module':dict(code=a.module.code,name=a.module.name,program=a.module.program.code) if a.module else None,
+         'source':source_data(a.source),'first_year':a.first_year,'last_year':a.last_year} for a in attrs]})

@@ -40,7 +40,7 @@ class AnnualOfferTests(TestCase):
 
     def test_seed_and_unknown_offer(self):
         self.assertEqual(FPFamily.objects.count(), 27)
-        self.assertEqual(FPProgram.objects.count(), 188)
+        self.assertEqual(FPProgram.objects.count(), 190)
         data = self.center_data()
         self.assertIsNone(data['education_offer'])
         self.assertEqual(data['education'][0]['details'], {'historic': True})
@@ -106,7 +106,7 @@ class AnnualOfferTests(TestCase):
         self.assertEqual(codes(education='prim'), [self.center.code])
         self.assertEqual(self.client.get('/api/v1/centers/', {'fp_grade': 'invalid'}, secure=True).status_code, 400)
         metadata = self.client.get('/api/v1/metadata/', secure=True).json()
-        self.assertEqual(len(metadata['fp_programs']), 188)
+        self.assertEqual(len(metadata['fp_programs']), 190)
         self.assertIn('education_options', metadata)
         management = reverse('management:centers')
         fp_filter = self.client.get(management, {'year': self.year.pk, 'fp_family': self.program.family_id}, secure=True)

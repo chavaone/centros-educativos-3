@@ -1,0 +1,86 @@
+specialty;level;subject
+590001;bac;Filosofía
+590001;bac;Historia de la Filosofía
+590001;eso;Educación en Valores Cívicos y Éticos
+590002;bac;Griego I y II
+590002;eso;Cultura Clásica
+590003;bac;Latín I y II
+590003;eso;Cultura Clásica
+590003;eso;Latín
+590004;bac;Artes Escénicas I y II
+590004;bac;Lengua Castellana y Literatura I y II
+590004;bac;Literatura Dramática
+590004;bac;Literatura Universal
+590004;eso;Lengua Castellana y Literatura
+590005;bac;Geografía
+590005;bac;Historia de España
+590005;bac;Historia del Arte
+590005;bac;Historia del Mundo Contemporáneo
+590005;eso;Geografía e Historia
+590006;bac;Matemáticas Aplicadas a las Ciencias Sociales I y II
+590006;bac;Matemáticas Generales
+590006;bac;Matemáticas I y II
+590006;eso;Matemáticas
+590006;eso;Matemáticas A
+590006;eso;Matemáticas B
+590007;bac;Ciencias Generales
+590007;bac;Física
+590007;bac;Física y Química
+590007;bac;Química
+590007;eso;Física y Química
+590008;bac;Biología
+590008;bac;Biología, Geología y Ciencias Ambientales
+590008;bac;Ciencias Generales
+590008;bac;Geología y Ciencias Ambientales
+590008;eso;Biología y Geología
+590009;bac;Cultura Audiovisual
+590009;bac;Dibujo Artístico I y II
+590009;bac;Dibujo Técnico Aplicado a las Artes Plásticas y al Diseño I y II
+590009;bac;Dibujo Técnico I y II
+590009;bac;Diseño
+590009;bac;Fundamentos Artísticos
+590009;bac;Historia del Arte
+590009;bac;Movimientos Culturales y Artísticos
+590009;bac;Proyectos Artísticos
+590009;bac;Técnicas de Expresión Gráfico-plástica
+590009;bac;Volumen
+590009;eso;Educación Plástica, Visual y Audiovisual
+590009;eso;Expresión Artística
+590010;bac;Lengua Extranjera I y II (Francés)
+590010;bac;Segunda Lengua Extranjera I y II (Francés)
+590010;eso;Lengua Extranjera (Francés)
+590010;eso;Segunda Lengua Extranjera (Francés)
+590011;bac;Lengua Extranjera I y II (Inglés)
+590011;bac;Segunda Lengua Extranjera I y II (Inglés)
+590011;eso;Lengua Extranjera (Inglés)
+590011;eso;Segunda Lengua Extranjera (Inglés)
+590012;bac;Lengua Extranjera I y II (Alemán)
+590012;bac;Segunda Lengua Extranjera I y II (Alemán)
+590012;eso;Lengua Extranjera (Alemán)
+590012;eso;Segunda Lengua Extranjera (Alemán)
+590015;bac;Lengua Extranjera I y II (Portugués)
+590015;bac;Segunda Lengua Extranjera I y II (Portugués)
+590015;eso;Lengua Extranjera (Portugués)
+590015;eso;Segunda Lengua Extranjera (Portugués)
+590016;bac;Análisis Musical I y II
+590016;bac;Artes Escénicas I y II
+590016;bac;Coro y Técnica Vocal I y II
+590016;bac;Historia de la Música y de la Danza
+590016;bac;Lenguaje y Práctica Musical
+590016;eso;Música
+590017;bac;Educación Física
+590017;eso;Educación Física
+590018;eso;Formación y Orientación Personal y Profesional
+590019;bac;Tecnología e Ingeniería I y II
+590019;eso;Digitalización
+590019;eso;Tecnología
+590019;eso;Tecnología y Digitalización
+590061;bac;Economía
+590061;bac;Economía, Emprendimiento y Actividad Empresarial
+590061;bac;Empresa y Diseño de Modelos de Negocio
+590061;eso;Economía y Emprendimiento
+590061;eso;Formación y Orientación Personal y Profesional
+590101;bac;Empresa y Diseño de Modelos de Negocio
+590105;eso;Formación y Orientación Personal y Profesional
+590107;eso;Digitalización
+590110;eso;Economía y Emprendimiento

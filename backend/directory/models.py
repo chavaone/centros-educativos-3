@@ -260,6 +260,7 @@ class AnnualEducationOffer(models.Model):
 
 
 class AnnualEducationLevel(models.Model):
+    source = models.ForeignKey(DataSource, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='fonte da ensinanza')
     offer = models.ForeignKey(AnnualEducationOffer, on_delete=models.CASCADE, related_name='levels')
     level = models.ForeignKey(EducationLevel, on_delete=models.PROTECT)
     class Meta:
@@ -269,6 +270,7 @@ class AnnualEducationLevel(models.Model):
 
 
 class AnnualEducationOption(models.Model):
+    source = models.ForeignKey(DataSource, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='fonte da ensinanza')
     offer = models.ForeignKey(AnnualEducationOffer, on_delete=models.CASCADE, related_name='options')
     option = models.ForeignKey(EducationOption, on_delete=models.PROTECT)
     class Meta:
@@ -284,6 +286,7 @@ class AnnualEducationOption(models.Model):
 
 
 class AnnualFPProgram(models.Model):
+    source = models.ForeignKey(DataSource, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='fonte da ensinanza')
     offer = models.ForeignKey(AnnualEducationOffer, on_delete=models.CASCADE, related_name='fp_programs')
     program = models.ForeignKey(FPProgram, on_delete=models.PROTECT)
     class Meta:
@@ -300,3 +303,82 @@ class AnnualFPFamily(models.Model):
         constraints = [models.UniqueConstraint(fields=['offer', 'family'], name='annual_fp_family_unique')]
         verbose_name = 'familia de FP sen ciclo coñecido'
         verbose_name_plural = 'familias de FP sen ciclo coñecido'
+
+
+class TeachingBody(NamedCode):
+    """Code of the participation body in the official Xunta destination catalogue."""
+    class Meta(NamedCode.Meta):
+        verbose_name = 'corpo docente'
+        verbose_name_plural = 'corpos docentes'
+
+
+class TeachingSpecialty(NamedCode):
+    body = models.ForeignKey(TeachingBody, on_delete=models.PROTECT, related_name='specialties', verbose_name='corpo')
+    source = models.ForeignKey(DataSource, on_delete=models.PROTECT, verbose_name='fonte')
+    class Meta(NamedCode.Meta):
+        verbose_name = 'especialidade docente'
+        verbose_name_plural = 'especialidades docentes'
+    def clean(self):
+        super().clean()
+        import re
+        if self.body_id and not re.fullmatch(re.escape(self.body.code) + r'[0-9]{3}', self.code):
+            raise ValidationError({'code': 'Use o código do corpo seguido de tres díxitos (ex. 590006).'} )
+    def __str__(self): return f'{self.code} — {self.name}'
+
+
+class FPModule(models.Model):
+    program = models.ForeignKey(FPProgram, on_delete=models.PROTECT, related_name='modules', verbose_name='ciclo')
+    code = models.CharField('código do módulo', max_length=40)
+    name = models.CharField('nome', max_length=200)
+    class Meta:
+        ordering = ['program__code', 'code']
+        constraints = [models.UniqueConstraint(fields=['program', 'code'], name='fp_module_program_code_unique')]
+        verbose_name = 'módulo profesional'
+        verbose_name_plural = 'módulos profesionais'
+    def __str__(self): return f'{self.program.code} / {self.code} — {self.name}'
+
+
+class TeachingAttribution(models.Model):
+    """Documented potential teaching relationship, never a staffing record."""
+    specialty = models.ForeignKey(TeachingSpecialty, on_delete=models.PROTECT, related_name='attributions', verbose_name='especialidade')
+    level = models.ForeignKey(EducationLevel, on_delete=models.PROTECT, null=True, blank=True, verbose_name='etapa')
+    option = models.ForeignKey(EducationOption, on_delete=models.PROTECT, null=True, blank=True, verbose_name='opción/idioma')
+    module = models.ForeignKey(FPModule, on_delete=models.PROTECT, null=True, blank=True, verbose_name='módulo de FP')
+    subject = models.CharField('materia ou ámbito (se procede)', max_length=200, blank=True)
+    source = models.ForeignKey(DataSource, on_delete=models.PROTECT, verbose_name='fonte normativa')
+    first_year = models.PositiveSmallIntegerField('primeiro curso de aplicación', validators=[MinValueValidator(1900), MaxValueValidator(2200)])
+    last_year = models.PositiveSmallIntegerField('último curso de aplicación', null=True, blank=True, validators=[MinValueValidator(1900), MaxValueValidator(2200)])
+    class Meta:
+        ordering = ['specialty__code', 'first_year', 'pk']
+        constraints = [
+            models.CheckConstraint(condition=(Q(level__isnull=False, option__isnull=True, module__isnull=True)|Q(level__isnull=True, option__isnull=False, module__isnull=True)|Q(level__isnull=True, option__isnull=True, module__isnull=False)), name='teaching_attribution_one_target'),
+            models.CheckConstraint(condition=Q(last_year__isnull=True)|Q(last_year__gte=models.F('first_year')), name='teaching_attribution_year_range'),
+            models.UniqueConstraint(fields=['specialty','level','option','module','subject','first_year'], nulls_distinct=False, name='teaching_attribution_unique'),
+        ]
+        verbose_name = 'atribución docente'
+        verbose_name_plural = 'atribucións docentes'
+    def clean(self):
+        super().clean()
+        if sum(bool(x) for x in (self.level_id, self.option_id, self.module_id)) != 1:
+            raise ValidationError('Seleccione exactamente unha etapa, opción ou módulo.')
+        if self.level_id and self.level.code == 'fp':
+            raise ValidationError({'level':'Para FP indique un módulo dun ciclo concreto, non toda a etapa.'})
+        if self.option_id and self.option.level.code == 'fp':
+            raise ValidationError({'option':'Para FP indique un módulo dun ciclo concreto.'})
+        if self.last_year and self.first_year and self.last_year < self.first_year:
+            raise ValidationError({'last_year':'O último curso non pode ser anterior ao primeiro.'})
+
+
+class EducationSync(models.Model):
+    year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT, verbose_name='curso académico')
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.CharField(max_length=150)
+    applied_at = models.DateTimeField(null=True, blank=True)
+    applied_by = models.CharField(max_length=150, blank=True)
+    checksum = models.CharField(max_length=64)
+    plan = models.JSONField(default=dict)
+    applied_selection = models.JSONField(default=list, blank=True)
+    class Meta:
+        ordering = ['-created_at','-pk']
+        verbose_name = 'sincronización de ensinanzas'
+        verbose_name_plural = 'sincronizacións de ensinanzas'

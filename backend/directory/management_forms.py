@@ -5,7 +5,9 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q, Exists, OuterRef
 from django.utils import timezone
 from .models import (Center, Province, Municipality, CenterType, Ownership, EducationLevel, Feature, CenterFeature,
-                     AcademicYear, FPFamily, AnnualEducationOffer, AnnualFPProgram, AnnualFPFamily)
+                     AcademicYear, FPFamily, AnnualEducationOffer, AnnualFPProgram, AnnualFPFamily, TeachingBody, TeachingSpecialty)
+
+from .teaching import match_centers
 
 LOCK_FIELDS = [('name', 'Nome oficial'), ('municipality', 'Concello'), ('center_type', 'Tipo de centro'), ('locality', 'Localidade'), ('address', 'Enderezo'), ('postal_code', 'Código postal'), ('phone', 'Teléfono'), ('email', 'Correo electrónico'), ('website', 'Web'), ('location', 'Localización')]
 
@@ -18,11 +20,15 @@ class FilterForm(forms.Form):
     year = forms.ModelChoiceField(label='Curso da oferta', queryset=AcademicYear.objects.all(), required=False, empty_label='Curso actual')
     fp_family = forms.ModelChoiceField(label='Familia de FP', queryset=FPFamily.objects.all(), required=False, empty_label='Todas')
     offer_status = forms.ChoiceField(label='Oferta anual', required=False, choices=[('', 'Todas'), ('missing', 'Sen rexistrar'), *AnnualEducationOffer.Status.choices])
-    def __init__(self, *args, allow_education=False, **kwargs):
+    body = forms.ModelChoiceField(label="Corpo docente",queryset=TeachingBody.objects.order_by("code"),required=False,empty_label="Todos")
+    specialty = forms.ModelChoiceField(label="Especialidade potencial",queryset=TeachingSpecialty.objects.order_by("code"),required=False,empty_label="Todas")
+    def __init__(self, *args, allow_education=False, allow_teaching=False, **kwargs):
         super().__init__(*args, **kwargs)
         if not allow_education:
             for field in ('year', 'fp_family', 'offer_status'):
                 self.fields.pop(field)
+        if not allow_education or not allow_teaching:
+            self.fields.pop('body');self.fields.pop('specialty')
     def apply(self, queryset):
         if not self.is_valid():
             return queryset.none()
@@ -49,6 +55,9 @@ class FilterForm(forms.Form):
                 family = d['fp_family']
                 queryset = queryset.filter(Q(Exists(AnnualFPProgram.objects.filter(offer__center=OuterRef('pk'), offer__year=year, program__family=family))) |
                                            Q(Exists(AnnualFPFamily.objects.filter(offer__center=OuterRef('pk'), offer__year=year, family=family))))
+        if d.get('body') or d.get('specialty'):
+            year=d.get('year') or AcademicYear.objects.filter(is_current=True).first()
+            queryset=match_centers(queryset,year,d['specialty'].code if d.get('specialty') else None,d['body'].code if d.get('body') else None,family=d['fp_family'].code if d.get('fp_family') else None)
         return queryset
 
 class CenterForm(forms.ModelForm):

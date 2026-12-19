@@ -28,7 +28,7 @@ def revision(center):
 @require_http_methods(['GET'])
 def centers(request):
     require(request, 'view_center')
-    form = FilterForm(request.GET, allow_education=request.user.has_perms(['directory.view_annualeducationoffer', 'directory.view_annualfpprogram', 'directory.view_annualfpfamily', 'directory.view_fpfamily']))
+    form = FilterForm(request.GET, allow_education=request.user.has_perms(['directory.view_annualeducationoffer', 'directory.view_annualfpprogram', 'directory.view_annualfpfamily', 'directory.view_fpfamily']), allow_teaching=request.user.has_perms(['directory.view_teachingbody','directory.view_teachingspecialty','directory.view_teachingattribution']))
     queryset = form.apply(Center.objects.select_related('municipality__province', 'center_type', 'ownership').order_by('name', 'code'))
     page = Paginator(queryset, 50).get_page(request.GET.get('page'))
     query = request.GET.copy()

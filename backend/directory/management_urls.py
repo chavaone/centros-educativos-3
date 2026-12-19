@@ -1,7 +1,15 @@
 from django.urls import path
 from . import management_views as views
+from . import management_education as education
 app_name = 'management'
 urlpatterns = [
+    path('oferta/', education.offer_sync, name='offer_sync'),
+    path('oferta/<int:pk>/', education.offer_sync_detail, name='offer_sync_detail'),
+    path('especialidades/', education.specialties, name='specialties'),
+    path('especialidades/<str:code>/', education.specialty, name='specialty'),
+    path('especialidades/<str:code>/nova/', education.attribution_edit, name='attribution_create'),
+    path('especialidades/<str:code>/<int:pk>/', education.attribution_edit, name='attribution_edit'),
+    path('calidade/', education.quality, name='quality'),
     path('', views.centers, name='home'),
     path('centros/', views.centers, name='centers'),
     path('centros/novo/', views.create_center, name='create'),

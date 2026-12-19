@@ -15,6 +15,9 @@
     {% if perms.directory.view_fpfamily and perms.directory.view_fpprogram and perms.directory.view_educationoption %}<a class="{% if 'ensinanzas' in request.path %}selected{% endif %}" href="{% url 'management:education_catalog' %}">Catálogo de ensinanzas</a>{% endif %}
     {% if perms.directory.view_feature %}<a class="{% if 'caracteristicas' in request.path %}selected{% endif %}" href="{% url 'management:features' %}">Características</a>{% endif %}
     {% if perms.directory.view_directorysync %}<a class="{% if 'sincronizacion' in request.path %}selected{% endif %}" href="{% url 'management:sync' %}">Sincronización Xunta</a>{% endif %}
+    {% if perms.directory.view_educationsync %}<a class="{% if '/oferta/' in request.path %}selected{% endif %}" href="{% url 'management:offer_sync' %}">Sincronizar ensinanzas</a>{% endif %}
+    {% if perms.directory.view_teachingspecialty %}<a class="{% if '/especialidades/' in request.path %}selected{% endif %}" href="{% url 'management:specialties' %}">Especialidades docentes</a>{% endif %}
+    {% if perms.directory.view_center and perms.directory.view_annualeducationoffer and perms.directory.view_teachingattribution and perms.directory.view_directorysync %}<a class="{% if '/calidade/' in request.path %}selected{% endif %}" href="{% url 'management:quality' %}">Calidade dos datos</a>{% endif %}
     <a href="{% url 'admin:index' %}">Administración técnica</a>
   </nav>
   <div class="account"><strong>{{ request.user.get_username }}</strong><form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button class="logout" type="submit">Pechar sesión</button></form></div>

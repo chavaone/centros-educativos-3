@@ -128,10 +128,11 @@ class ManagementTests(TestCase):
         self.assertEqual(client.post(self.url(), {}, secure=True).status_code, 403)
     def test_feature_tri_state_and_audit(self):
         k = 'f_' + str(self.feature.pk)
-        self.assertEqual(self.client.post(self.url('features'), {k:'no','revision':self.rev()}, secure=True).status_code, 302)
+        blanks = {'f_' + str(f.pk): '' for f in Feature.objects.all()}
+        self.assertEqual(self.client.post(self.url('features'), {**blanks,k:'no','revision':self.rev()}, secure=True).status_code, 302)
         self.assertIs(self.center.features.get().value, False)
         self.assertEqual(CenterChange.objects.filter(center_code=self.center.code, entity='centerfeature').first().actor, 'editor')
-        self.assertEqual(self.client.post(self.url('features'), {k:'','revision':self.rev()}, secure=True).status_code, 302)
+        self.assertEqual(self.client.post(self.url('features'), {**blanks,k:'','revision':self.rev()}, secure=True).status_code, 302)
         self.assertFalse(self.center.features.exists())
     def test_education_preserves_details(self):
         CenterEducation.objects.create(center=self.center, level=self.level, details={'existing': True})

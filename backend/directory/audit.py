@@ -3,7 +3,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from django.db.models.signals import pre_save, post_save, pre_delete, post_delete
 from django.dispatch import receiver
-from .models import Center, CenterEducation, CenterFeature, CenterChange
+from .models import (Center, CenterEducation, CenterFeature, CenterChange, AnnualEducationOffer,
+                     AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPFamily)
 
 actor = ContextVar('directory_actor', default='shell')
 
@@ -40,11 +41,16 @@ def snapshot(obj):
 
 
 def code_for(instance):
-    return instance.code if isinstance(instance, Center) else instance.center.code
+    if isinstance(instance, Center):
+        return instance.code
+    if isinstance(instance, (AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPFamily)):
+        return instance.offer.center.code
+    return instance.center.code
 
 
 def relevant(sender):
-    return sender in (Center, CenterEducation, CenterFeature)
+    return sender in (Center, CenterEducation, CenterFeature, AnnualEducationOffer,
+                      AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPFamily)
 
 @receiver(pre_save)
 def remember(sender, instance, raw=False, using=None, **kwargs):

@@ -212,3 +212,91 @@ class DirectorySync(models.Model):
         ordering = ['-created_at', '-pk']
         verbose_name = 'sincronización do directorio'
         verbose_name_plural = 'sincronizacións do directorio'
+
+
+class EducationOption(NamedCode):
+    """Catalogued modality, language, instrument or other detail of a level."""
+    level = models.ForeignKey(EducationLevel, on_delete=models.PROTECT, related_name='options', verbose_name='ensinanza')
+    class Meta(NamedCode.Meta):
+        verbose_name = 'opción de ensinanza'
+        verbose_name_plural = 'opcións de ensinanza'
+
+
+class FPFamily(NamedCode):
+    class Meta(NamedCode.Meta):
+        verbose_name = 'familia profesional'
+        verbose_name_plural = 'familias profesionais'
+
+
+class FPProgram(NamedCode):
+    class Grade(models.TextChoices):
+        BASIC = 'basic', 'Grao básico'
+        MEDIUM = 'medium', 'Grao medio'
+        HIGHER = 'higher', 'Grao superior'
+        SPECIAL_MEDIUM = 'special_medium', 'Especialización de grao medio'
+        SPECIAL_HIGHER = 'special_higher', 'Especialización de grao superior'
+        TRAINING_BASIC = 'training_basic', 'Programa formativo básico'
+    family = models.ForeignKey(FPFamily, on_delete=models.PROTECT, related_name='programs', verbose_name='familia profesional')
+    grade = models.CharField('grao', max_length=20, choices=Grade.choices)
+    class Meta(NamedCode.Meta):
+        verbose_name = 'ensinanza de FP'
+        verbose_name_plural = 'ensinanzas de FP'
+
+
+class AnnualEducationOffer(models.Model):
+    class Status(models.TextChoices):
+        PARTIAL = 'partial', 'Parcial / en revisión'
+        COMPLETE = 'complete', 'Oferta completa rexistrada'
+    center = models.ForeignKey(Center, on_delete=models.CASCADE, related_name='annual_offers', verbose_name='centro')
+    year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT, related_name='education_offers', verbose_name='curso académico')
+    status = models.CharField('estado', max_length=10, choices=Status.choices, default=Status.PARTIAL)
+    source = models.ForeignKey(DataSource, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='fonte')
+    updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        verbose_name = 'oferta educativa anual'
+        verbose_name_plural = 'ofertas educativas anuais'
+        constraints = [models.UniqueConstraint(fields=['center', 'year'], name='annual_offer_center_year_unique')]
+    def __str__(self): return f'{self.center.code} — {self.year}'
+
+
+class AnnualEducationLevel(models.Model):
+    offer = models.ForeignKey(AnnualEducationOffer, on_delete=models.CASCADE, related_name='levels')
+    level = models.ForeignKey(EducationLevel, on_delete=models.PROTECT)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['offer', 'level'], name='annual_education_level_unique')]
+        verbose_name = 'ensinanza anual'
+        verbose_name_plural = 'ensinanzas anuais'
+
+
+class AnnualEducationOption(models.Model):
+    offer = models.ForeignKey(AnnualEducationOffer, on_delete=models.CASCADE, related_name='options')
+    option = models.ForeignKey(EducationOption, on_delete=models.PROTECT)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['offer', 'option'], name='annual_education_option_unique')]
+        verbose_name = 'opción anual de ensinanza'
+        verbose_name_plural = 'opcións anuais de ensinanza'
+    def clean(self):
+        if self.offer_id and self.option_id and not self.offer.levels.filter(level=self.option.level).exists():
+            raise ValidationError('A opción require que a ensinanza correspondente estea seleccionada.')
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
+class AnnualFPProgram(models.Model):
+    offer = models.ForeignKey(AnnualEducationOffer, on_delete=models.CASCADE, related_name='fp_programs')
+    program = models.ForeignKey(FPProgram, on_delete=models.PROTECT)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['offer', 'program'], name='annual_fp_program_unique')]
+        verbose_name = 'ensinanza de FP ofertada'
+        verbose_name_plural = 'ensinanzas de FP ofertadas'
+
+
+class AnnualFPFamily(models.Model):
+    """Explicit information at family level only, when specific cycles are unknown."""
+    offer = models.ForeignKey(AnnualEducationOffer, on_delete=models.CASCADE, related_name='fp_families_only')
+    family = models.ForeignKey(FPFamily, on_delete=models.PROTECT)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['offer', 'family'], name='annual_fp_family_unique')]
+        verbose_name = 'familia de FP sen ciclo coñecido'
+        verbose_name_plural = 'familias de FP sen ciclo coñecido'

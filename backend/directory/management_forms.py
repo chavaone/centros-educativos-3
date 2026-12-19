@@ -2,9 +2,10 @@ from django import forms
 from django.contrib.gis import forms as gis_forms
 from django.contrib.gis.geos import Point
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Q, Exists, OuterRef
 from django.utils import timezone
-from .models import Center, Province, Municipality, CenterType, Ownership, EducationLevel, CenterEducation, Feature, CenterFeature
+from .models import (Center, Province, Municipality, CenterType, Ownership, EducationLevel, Feature, CenterFeature,
+                     AcademicYear, FPFamily, AnnualEducationOffer, AnnualFPProgram, AnnualFPFamily)
 
 LOCK_FIELDS = [('name', 'Nome oficial'), ('municipality', 'Concello'), ('center_type', 'Tipo de centro'), ('locality', 'Localidade'), ('address', 'Enderezo'), ('postal_code', 'Código postal'), ('phone', 'Teléfono'), ('email', 'Correo electrónico'), ('website', 'Web'), ('location', 'Localización')]
 
@@ -14,6 +15,14 @@ class FilterForm(forms.Form):
     municipality = forms.ModelChoiceField(label='Concello', queryset=Municipality.objects.all(), required=False, empty_label='Todos')
     center_type = forms.ModelChoiceField(label='Tipo', queryset=CenterType.objects.all(), required=False, empty_label='Todos')
     active = forms.ChoiceField(label='Estado', choices=[('', 'Todos'), ('yes', 'Activos'), ('no', 'Inactivos')], required=False)
+    year = forms.ModelChoiceField(label='Curso da oferta', queryset=AcademicYear.objects.all(), required=False, empty_label='Curso actual')
+    fp_family = forms.ModelChoiceField(label='Familia de FP', queryset=FPFamily.objects.all(), required=False, empty_label='Todas')
+    offer_status = forms.ChoiceField(label='Oferta anual', required=False, choices=[('', 'Todas'), ('missing', 'Sen rexistrar'), *AnnualEducationOffer.Status.choices])
+    def __init__(self, *args, allow_education=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not allow_education:
+            for field in ('year', 'fp_family', 'offer_status'):
+                self.fields.pop(field)
     def apply(self, queryset):
         if not self.is_valid():
             return queryset.none()
@@ -27,6 +36,19 @@ class FilterForm(forms.Form):
                 queryset = queryset.filter(**{field: d[field]})
         if d['active']:
             queryset = queryset.filter(active=d['active'] == 'yes')
+        if d.get('fp_family') or d.get('offer_status'):
+            year = d.get('year') or AcademicYear.objects.filter(is_current=True).first()
+            if not year:
+                return queryset.none()
+            offers = AnnualEducationOffer.objects.filter(center=OuterRef('pk'), year=year)
+            if d.get('offer_status') == 'missing':
+                queryset = queryset.filter(~Exists(offers))
+            elif d.get('offer_status'):
+                queryset = queryset.filter(Exists(offers.filter(status=d['offer_status'])))
+            if d.get('fp_family'):
+                family = d['fp_family']
+                queryset = queryset.filter(Q(Exists(AnnualFPProgram.objects.filter(offer__center=OuterRef('pk'), offer__year=year, program__family=family))) |
+                                           Q(Exists(AnnualFPFamily.objects.filter(offer__center=OuterRef('pk'), offer__year=year, family=family))))
         return queryset
 
 class CenterForm(forms.ModelForm):
@@ -91,18 +113,6 @@ class LocationForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
-
-class EducationForm(forms.Form):
-    levels = forms.ModelMultipleChoiceField(label='Ensinanzas', queryset=EducationLevel.objects.all(), required=False, widget=forms.CheckboxSelectMultiple)
-    def __init__(self, *args, center, **kwargs):
-        self.center = center
-        super().__init__(*args, **kwargs)
-        self.initial['levels'] = list(center.education.values_list('level_id', flat=True))
-    def save(self):
-        wanted = self.cleaned_data['levels']
-        self.center.education.exclude(level__in=wanted).delete()
-        for level in wanted:
-            CenterEducation.objects.get_or_create(center=self.center, level=level)
 
 class FeatureForm(forms.Form):
     def __init__(self, *args, center, year, **kwargs):

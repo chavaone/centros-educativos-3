@@ -9,8 +9,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
-from .models import AcademicYear, Center, CenterChange, DirectorySync, Feature
-from .management_forms import CenterForm, EducationForm, FeatureForm, FilterForm, LocationForm, FeatureDefinitionForm
+from .models import AcademicYear, Center, CenterChange, DirectorySync, Feature, FPFamily, FPProgram, EducationOption
+from .management_forms import CenterForm, FeatureForm, FilterForm, LocationForm, FeatureDefinitionForm
+from .education import AnnualEducationForm, FPFamilyForm, FPProgramForm, EducationOptionForm
 from .sync import apply, download_rows, prepare, summarize, allowed_selection, review_rows, SYNC_SCOPE
 
 
@@ -27,7 +28,7 @@ def revision(center):
 @require_http_methods(['GET'])
 def centers(request):
     require(request, 'view_center')
-    form = FilterForm(request.GET)
+    form = FilterForm(request.GET, allow_education=request.user.has_perms(['directory.view_annualeducationoffer', 'directory.view_annualfpprogram', 'directory.view_annualfpfamily', 'directory.view_fpfamily']))
     queryset = form.apply(Center.objects.select_related('municipality__province', 'center_type', 'ownership').order_by('name', 'code'))
     page = Paginator(queryset, 50).get_page(request.GET.get('page'))
     query = request.GET.copy()
@@ -72,8 +73,10 @@ def center(request, code):
             form = LocationForm(data, instance=c)
         elif tab == 'education':
             require(request, 'view_centereducation')
-            perms += ['add_centereducation', 'change_centereducation', 'delete_centereducation']
-            form = EducationForm(data, center=c)
+            require(request, 'view_annualeducationoffer', 'view_annualeducationlevel', 'view_annualeducationoption',
+                    'view_annualfpprogram', 'view_annualfpfamily', 'view_fpfamily', 'view_fpprogram', 'view_educationoption')
+            perms += [f'{action}_{model}' for model in ('annualeducationoffer', 'annualeducationlevel', 'annualeducationoption', 'annualfpprogram', 'annualfpfamily') for action in ('add', 'change', 'delete')]
+            form = AnnualEducationForm(data, center=c, year=year)
         elif tab == 'features':
             require(request, 'view_centerfeature')
             perms += ['add_centerfeature', 'change_centerfeature', 'delete_centerfeature']
@@ -83,7 +86,7 @@ def center(request, code):
                 raise PermissionDenied
             require(request, 'view_centerchange')
             form = None
-        editable = form is not None and request.user.has_perms(['directory.' + p for p in perms])
+        editable = form is not None and (tab != 'education' or year is not None) and request.user.has_perms(['directory.' + p for p in perms])
         rev = revision(c)
         if request.method == 'POST':
             if not editable:
@@ -107,6 +110,7 @@ def center(request, code):
             context['history'] = Paginator(CenterChange.objects.filter(center_code=code), 30).get_page(request.GET.get('page'))
         if tab == 'education':
             context['education'] = c.education.select_related('level')
+            context['legacy_level_ids'] = list(c.education.values_list('level_id', flat=True))
         return render(request, 'management/editor.html', context)
 
 @staff_member_required
@@ -202,3 +206,53 @@ def feature_delete(request, pk):
             messages.error(request, 'Non se pode eliminar unha característica con valores asociados.')
             return redirect('management:feature_edit', pk=pk)
     return render(request, 'management/feature_delete.html', {'feature': feature, 'value_count': feature.values.count()})
+
+
+@staff_member_required
+@never_cache
+@require_http_methods(['GET'])
+def education_catalog(request):
+    require(request, 'view_fpfamily', 'view_fpprogram', 'view_educationoption')
+    q = request.GET.get('q', '').strip()[:200]
+    family = request.GET.get('family', '')
+    grade = request.GET.get('grade', '')
+    programs = FPProgram.objects.select_related('family').order_by('family__name', 'name', 'code')
+    if q:
+        programs = programs.filter(Q(code__icontains=q) | Q(name__icontains=q))
+    if family:
+        programs = programs.filter(family__code=family)
+    if grade:
+        programs = programs.filter(grade=grade)
+    page = Paginator(programs, 50).get_page(request.GET.get('page'))
+    query = request.GET.copy(); query.pop('page', None)
+    return render(request, 'management/education_catalog.html', {
+        'families': FPFamily.objects.annotate(program_count=Count('programs')),
+        'options': EducationOption.objects.select_related('level').order_by('level__name','name'),
+        'page': page, 'query': query.urlencode(), 'q': q, 'family': family, 'grade': grade, 'grades': FPProgram.Grade.choices,
+    })
+
+
+@staff_member_required
+@never_cache
+@require_http_methods(['GET', 'POST'])
+def education_catalog_edit(request, kind, pk=None):
+    configs = {'familia': (FPFamily, FPFamilyForm, 'familia profesional'),
+               'ciclo': (FPProgram, FPProgramForm, 'ensinanza de FP'),
+               'opcion': (EducationOption, EducationOptionForm, 'opción de ensinanza')}
+    if kind not in configs:
+        from django.http import Http404
+        raise Http404
+    model, form_class, label = configs[kind]
+    name = model._meta.model_name
+    require(request, f'view_{name}', f'{"change" if pk else "add"}_{name}')
+    obj = get_object_or_404(model, pk=pk) if pk else None
+    form = form_class(request.POST if request.method == 'POST' else None, instance=obj)
+    if request.method == 'POST' and form.is_valid():
+        try:
+            with transaction.atomic():
+                form.save()
+            messages.success(request, 'Catálogo actualizado.')
+            return redirect('management:education_catalog')
+        except IntegrityError:
+            form.add_error(None, 'O código xa existe ou hai un conflito de datos.')
+    return render(request, 'management/education_catalog_edit.html', {'form': form, 'object': obj, 'label': label})

@@ -1,0 +1,189 @@
+code;name
+D1ADG001100;Servizos administrativos
+D1AFD001100;Acceso e conservación en instalacións deportivas
+D1AGA001100;Agroxardinaría e composicións florais
+D1AGA001200;Actividades agropecuarias
+D1ARG001100;Artes gráficas
+D1COM001100;Servizos comerciais
+D1ELE001100;Electricidade e electrónica
+D1ELE001200;Instalacións electrotécnicas e mecánica
+D1EOC001100;Reforma e mantemento de edificios
+D1FME001100;Fabricación e montaxe
+D1HOT001100;Cociña e restauración
+D1HOT001200;Aloxamento e lavandaría
+D1HOT001300;Actividades de panadaría e pastelaría
+D1IFC001100;Informática e comunicacións
+D1IFC001200;Informática de oficina
+D1IMP001100;Peiteado e estética
+D1INA001100;Industrias alimentarias
+D1MAM001100;Carpintaría e moble
+D1MAP001100;Actividades marítimo-pesqueiras
+D1SSC001100;Actividades domésticas e limpeza de edificios
+D1TCP001100;Arranxos e reparación de artigos téxtiles e de pel
+D1TCP001200;Tapizaría e cortinaxe
+D1TMV001100;Mantemento de vehículos
+D1TMV001200;Mantemento de embarcacións deportivas e de recreo
+D2ADG000100;Xestión administrativa
+D2AFD000200;Guía no medio natural e de tempo libre
+D2AGA000100;Produción agroecolóxica
+D2AGA000200;Produción agropecuaria
+D2AGA000300;Xardinaría e floraría
+D2AGA000400;Aproveitamento e conservación do medio natural
+D2ARG000100;Impresión gráfica
+D2ARG000200;Preimpresión dixital
+D2COM000100;Actividades comerciais
+D2COM000200;Comercialización de produtos alimentarios
+D2ELE000100;Instalacións eléctricas e automáticas
+D2ELE000200;Instalacións de telecomunicacións
+D2EOC000200;Obras de interior, decoración e rehabilitación
+D2FME000100;Mecanizado
+D2FME000200;Soldadura e caldeiraría
+D2HOT000100;Cociña e gastronomía
+D2HOT000200;Servizos en restauración
+D2IEXCP0100;Pedra natural especializado en cantería
+D2IFC000100;Sistemas microinformáticos e redes
+D2IMA000100;Instalacións frigoríficas e de climatización
+D2IMA000200;Instalacións de produción de calor
+D2IMA000300;Mantemento electromecánico
+D2IMP000100;Estética e beleza
+D2IMP000200;Peiteado e cosmética capilar
+D2IMS000100;Vídeo disc-jockey e son
+D2INA000100;Panadaría, repostaría e confeitaría
+D2INA000200;Aceites de oliva e viños
+D2INA000300;Elaboración de produtos alimentarios
+D2MAM000100;Carpintaría e moble
+D2MAM000200;Instalación e amoblamento
+D2MAP000100;Cultivos acuícolas
+D2MAP000300;Navegación e pesca de litoral
+D2MAP000400;Mantemento e control de maquinaria de buques e embarcacións
+D2QUI000100;Planta química
+D2QUI000200;Operacións de laboratorio
+D2SAN000100;Emerxencias sanitarias
+D2SAN000200;Farmacia e parafarmacia
+D2SEA000100;Emerxencias e protección civil
+D2SEA000300;Sanidade ambiental aplicada
+D2SSC000100;Atención a persoas en situación de dependencia
+D2TCP000100;Confección e moda
+D2TMV000100;Carrozaría
+D2TMV000200;Electromecánica de vehículos automóbiles
+D2TMV000400;Mantemento de material rodante ferroviario
+D2TMV000700;Mantemento de estruturas de madeira e moblaxe de embarcacións de recreo
+D3ADG000100;Administración e finanzas
+D3ADG000200;Asistencia á dirección
+D3AFD000100;Ensinanza e animación sociodeportiva
+D3AFD000200;Acondicionamento físico
+D3AGA000100;Xestión forestal e do medio natural
+D3AGA000200;Paisaxismo e medio rural
+D3AGA000300;Gandaría e asistencia en sanidade animal
+D3ARG000100;Deseño e xestión da produción gráfica
+D3ARG000200;Deseño e edición de publicacións impresas e multimedia
+D3COM000100;Transporte e loxística
+D3COM000200;Comercio internacional
+D3COM000300;Xestión de vendas e espazos comerciais
+D3COM000400;Márketing e publicidade
+D3ELE000100;Sistemas electrotécnicos e automatizados
+D3ELE000200;Sistemas de telecomunicacións e informáticos
+D3ELE000300;Automatización e robótica industrial
+D3ELE000400;Mantemento electrónico
+D3ENA000100;Eficiencia enerxética e enerxía solar térmica
+D3ENA000200;Enerxías renovables
+D3EOC000100;Proxectos de edificación
+D3EOC000200;Proxectos de obra civil
+D3FME000100;Programación da produción en fabricación mecánica
+D3FME000200;Construcións metálicas
+D3FME000300;Deseño en fabricación mecánica
+D3FME000400;Programación da produción en moldeamento de metais e polímeros
+D3HOT000100;Xestión de aloxamentos turísticos
+D3HOT000200;Axencias de viaxes e xestión de eventos
+D3HOT000300;Guía, información e asistencia turísticas
+D3HOT000400;Dirección de cociña
+D3HOT000500;Dirección de servizos de restauración
+D3IFC000100;Administración de sistemas informáticos en rede
+D3IFC000200;Desenvolvemento de aplicacións multiplataforma
+D3IFC000300;Desenvolvemento de aplicacións web
+D3IFCDI0100;Desenvolvemento de aplicacións multiplataforma (dobre titulación internacional)
+D3IMA000100;Desenvolvemento de proxectos de instalacións térmicas e de fluídos
+D3IMA000200;Mantemento de instalacións térmicas e de fluídos
+D3IMA000300;Mecatrónica industrial
+D3IMP000100;Estética integral e benestar
+D3IMP000200;Estilismo e dirección de peiteado
+D3IMP000300;Asesoría de imaxe persoal e corporativa
+D3IMP000400;Caracterización e maquillaxe profesional
+D3IMS000100;Produción de audiovisuais e espectáculos
+D3IMS000200;Realización de proxectos audiovisuais e espectáculos
+D3IMS000300;Animacións 3D, xogos e contornos interactivos
+D3IMS000400;Son para audiovisuais e espectáculos
+D3IMS000500;Iluminación, captación e tratamento de imaxe
+D3INA000100;Vitivinicultura
+D3INA000200;Procesos e calidade na industria alimentaria
+D3MAM000100;Deseño e amoblamento
+D3MAP000100;Acuicultura
+D3MAP000200;Transporte marítimo e pesca de altura
+D3MAP000300;Organización do mantemento de maquinaria de buques e embarcacións
+D3QUI000100;Laboratorio de análise e de control de calidade
+D3QUI000200;Química industrial
+D3SAN000100;Audioloxía protésica
+D3SAN000200;Próteses dentais
+D3SAN000400;Imaxe para o diagnóstico e medicina nuclear
+D3SAN000500;Laboratorio clínico e biomédico
+D3SAN000600;Anatomía patolóxica e citodiagnóstico
+D3SAN000700;Radioterapia e dosimetría
+D3SAN000800;Documentación e administración sanitarias
+D3SAN000900;Hixiene bucodental
+D3SEA000100;Educación e control ambiental
+D3SEA000200;Coordinación de emerxencias e protección civil
+D3SEA000300;Prevención en riscos profesionais
+D3SEA000400;Química e saúde ambiental
+D3SSC000100;Educación infantil
+D3SSC000200;Integración social
+D3SSC000300;Animación sociocultural e turística
+D3SSC000400;Mediación comunicativa
+D3TCP000100;Patronaxe e moda
+D3TCP000300;Vestiario á medida e de espectáculos
+D3TMV000100;Automoción
+D3TMV000400;Mantemento aeromecánico de avións con motor de turbina
+E2AGA000100;Floraría e arte floral
+E2ELE005000;Implementación de redes 5G
+E2ELE005100;Instalación e mantemento de sistemas conectados a internet (IoT)
+E2HOT005000;Panadaría e bolaría artesanais
+E2HOT005100;Coordinación do persoal en reunións profesionais, congresos, feiras, exposicións e eventos
+E2TMV005000;Mantemento de vehículos híbridos e eléctricos
+E3COM005000;Posicionamento en buscadores (SEO/SEM) e comunicación en redes
+E3COM005100;Redacción de contidos dixitais para márketing e vendas
+E3COM005200;Comercio electrónico
+E3ELE005000;Sistemas de sinalización e telecomunicacións ferroviarias
+E3ELE005100;Ciberseguridade en contornos das tecnoloxías de operación
+E3ELE005200;Robótica colaborativa
+E3ENA005000;Auditoría enerxética
+E3FME005000;Fabricación aditiva
+E3FME005100;Materiais compostos na industria aeroespacial
+E3IAD000100;Aprendizaxe automática: xestión de datos e adestramento
+E3IAD000200;Aprendizaxe automática: instalación, despregamento e explotación
+E3IFC005000;Ciberseguridade en contornos das tecnoloxías da información
+E3IFC005100;Desenvolvemento de videoxogos e realidade virtual
+E3IFC005200;Intelixencia artificial e big data
+E3IFC005300;Desenvolvemento de aplicacións en linguaxe Python
+E3IFC005400;Despregamento de produtos de software en contedores
+E3IFC005500;Recursos e servizos na nube
+E3IMA005000;Dixitalización do mantemento industrial
+E3IMA005100;Fabricación intelixente
+E3IMA005200;Modelaxe da información da construción (BIM)
+E3IMS005000;Audiodescrición e subtitulación
+E3INA000100;Tecnoloxía e xestión queixeira
+E3QUI005000;Cultivos celulares
+E3TMV000100;Inspección técnica e peritaxe de sinistros en vehículos
+E3TMV005100;Mantemento e seguridade en sistemas de vehículos híbridos e eléctricos
+E3TMV005200;Aeronaves pilotadas de forma remota-Drons
+P1AGA046000;PFB de Producións agrícolas
+P1AGA046100;PFB de Xardinaría e viveirismo
+P1ARG046000;PFB de Reprografía
+P1HOT046000;PFB de Servizos de restauración
+P1HOT046100;PFB de Cociña
+P1HOT046200;PFB de Lavandaría
+P1IMP046000;PFB de Peiteado
+P1IMP046100;PFB de Estética
+P1MAM046000;PFB de Carpintaría
+P1SSC046000;PFB de Limpeza de edificios
+P1SSC046100;PFB de Actividades domésticas
+P1TCP046000;PFB de Costura
+P1VIC046000;PFB de Cerámica

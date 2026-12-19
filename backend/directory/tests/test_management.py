@@ -101,7 +101,7 @@ class ManagementTests(TestCase):
         self.client.force_login(self.user)
         self.year = AcademicYear.objects.create(start_year=2026, is_current=True)
         self.feature = Feature.objects.create(code='edixgal', name='E-Dixgal')
-        self.level = EducationLevel.objects.create(code='prim', name='Primaria')
+        self.level = EducationLevel.objects.get(code='prim')
     def url(self, tab='general'):
         return reverse('management:center', args=[self.center.code]) + '?tab=' + tab
     def rev(self):
@@ -135,7 +135,7 @@ class ManagementTests(TestCase):
         self.assertFalse(self.center.features.exists())
     def test_education_preserves_details(self):
         CenterEducation.objects.create(center=self.center, level=self.level, details={'existing': True})
-        self.assertEqual(self.client.post(self.url('education'), {'levels':[self.level.pk], 'revision':self.rev()}, secure=True).status_code, 302)
+        self.assertEqual(self.client.post(self.url('education'), {'levels':[self.level.pk], 'revision':self.rev(), 'year_id': self.year.pk, 'status': 'partial'}, secure=True).status_code, 302)
         self.assertEqual(self.center.education.get().details, {'existing': True})
     def test_stale_edit_refused(self):
         rev = self.rev()

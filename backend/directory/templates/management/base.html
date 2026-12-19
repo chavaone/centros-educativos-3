@@ -12,6 +12,7 @@
   <a class="brand" href="{% url 'management:home' %}"><span class="brand-icon" aria-hidden="true">CG</span><span>Centros Galicia<small>Panel de xestión</small></span></a>
   <nav aria-label="Menú principal">
     <a class="{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'centers' or request.resolver_match.url_name == 'center' or request.resolver_match.url_name == 'create' %}selected{% endif %}" href="{% url 'management:centers' %}">Centros educativos</a>
+    {% if perms.directory.view_fpfamily and perms.directory.view_fpprogram and perms.directory.view_educationoption %}<a class="{% if 'ensinanzas' in request.path %}selected{% endif %}" href="{% url 'management:education_catalog' %}">Catálogo de ensinanzas</a>{% endif %}
     {% if perms.directory.view_feature %}<a class="{% if 'caracteristicas' in request.path %}selected{% endif %}" href="{% url 'management:features' %}">Características</a>{% endif %}
     {% if perms.directory.view_directorysync %}<a class="{% if 'sincronizacion' in request.path %}selected{% endif %}" href="{% url 'management:sync' %}">Sincronización Xunta</a>{% endif %}
     <a href="{% url 'admin:index' %}">Administración técnica</a>

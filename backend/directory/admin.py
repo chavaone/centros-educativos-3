@@ -119,3 +119,37 @@ class CenterChangeAdmin(admin.ModelAdmin):
     def has_add_permission(self, request): return False
     def has_change_permission(self, request, obj=None): return False
     def has_delete_permission(self, request, obj=None): return False
+
+
+@admin.register(FPFamily)
+class FPFamilyAdmin(NamedAdmin):
+    def get_readonly_fields(self, request, obj=None):
+        return ['code'] if obj else []
+
+
+@admin.register(FPProgram)
+class FPProgramAdmin(NamedAdmin):
+    list_display = ['code', 'name', 'family', 'grade']
+    list_filter = ['family', 'grade']
+    autocomplete_fields = ['family']
+    def get_readonly_fields(self, request, obj=None):
+        return ['code', 'family', 'grade'] if obj else []
+
+
+@admin.register(EducationOption)
+class EducationOptionAdmin(NamedAdmin):
+    list_display = ['code', 'name', 'level']
+    list_filter = ['level']
+    def get_readonly_fields(self, request, obj=None):
+        return ['code', 'level'] if obj else []
+
+
+@admin.register(AnnualEducationOffer)
+class AnnualEducationOfferAdmin(admin.ModelAdmin):
+    list_display = ['center', 'year', 'status', 'source', 'updated_at']
+    list_filter = ['year', 'status']
+    search_fields = ['center__code', 'center__name']
+    readonly_fields = [f.name for f in AnnualEducationOffer._meta.fields]
+    def has_add_permission(self, request): return False
+    def has_change_permission(self, request, obj=None): return False
+    def has_delete_permission(self, request, obj=None): return False

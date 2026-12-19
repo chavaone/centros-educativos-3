@@ -1,4 +1,4 @@
-# Centros Galicia 3 — backend 0.2.1
+# Centros Galicia 3 — backend 0.3.0
 
 Backend y panel de gestión. Django 5.2 LTS, PostgreSQL 16/PostGIS, GeoDjango y Django REST Framework. Sin frontend público, vacantes, OSRM ni almacenamiento de domicilios. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
 
@@ -61,7 +61,8 @@ Crear Feature en Admin (tipo boolean, text, number, choice; para choice una list
 ## API pública (solo lectura)
 
 - GET /api/v1/catalog/?year=2026 — centros activos, metadatos de características, versión SHA-256 y ETag. Sin year utiliza curso marcado actual; si no existe devuelve únicamente valores permanentes.
-- GET /api/v1/centers/?province=27&type=IES&education=eso&q=Lugo — filtros combinables; respuesta JSON no paginada.
+- GET /api/v1/centers/?province=27&type=IES&education=eso&q=Lugo — filtros combinables; `education` conserva el filtro histórico de v0.2.
+- GET /api/v1/centers/?year=2026&offered_education=fp&fp_family=IFC — oferta anual. Otros filtros: `education_option`, `fp_program`, `fp_grade`. `fp_family` también reconoce familias conocidas sin ciclos identificados; si se combina con grado o programa, exige un programa concreto que cumpla todos los criterios. Los filtros anuales usan el curso seleccionado o el marcado actual.
 - GET /api/v1/centers/?lat=43.01&lon=-7.55&radius=30 — radio geográfico opcional en kilómetros, no distancia viaria. No se persisten coordenadas de consulta; configurar logs del proxy si se desea evitar registrar query strings.
 - GET /api/v1/centers/27000010/ — ficha por código, 404 si inactivo o inexistente.
 - GET /api/v1/metadata/ — catálogos auxiliares.
@@ -79,14 +80,28 @@ docker compose exec backend python manage.py test directory
 
 Las pruebas necesitan una base de datos temporal PostGIS y un usuario con permisos de creación de base de datos y extensión. Usar un entorno de pruebas separado. GitHub Actions ejecuta estas comprobaciones antes de publicar la imagen. Dependencias acotadas por versión mayor/menor, sin lockfile. No usar todavía como directorio oficial actualizado.
 
+## Oferta educativa por curso (0.3.0)
+
+En `/gestion/centros/`, abra una ficha y la pestaña **Ensinanzas**. Seleccione el curso académico, marque las etapas y, en Bacharelato o idiomas, las opciones correspondientes. En FP el selector agrupado permite buscar código, nombre, familia o grado y mostrar solo las selecciones. Si solo se conoce la familia, márquela sin ciclos; al seleccionar un ciclo de esa familia se deriva la familia automáticamente. Se puede marcar la oferta parcial o completa; la opción completa exige ciclos identificados si se imparte FP y modalidades/idiomas en los niveles correspondientes. El estado expresa la completitud declarada por quien edita, **no una verificación automática**.
+
+La ficha histórica de `CenterEducation` (incluido su JSON) se conserva y se muestra de solo lectura. El botón «Marcar niveis históricos» permite copiar sus niveles al formulario para revisarlos, pero no guarda nada por sí solo ni copia los detalles históricos. No se asigna un curso a los datos antiguos. Si no está creado el curso, el superusuario puede crearlo en la administración técnica de cursos académicos. El listado de centros permite filtrar por curso, familia FP y estado de oferta. Guardar un curso no modifica los otros. Las nuevas tablas de oferta generan historial de cambios igual que el resto de la ficha.
+
+El catálogo `/gestion/ensinanzas/` permite buscar y editar familias, ciclos y opciones; añadir otros instrumentos, idiomas, modalidades, etc. Los códigos de catálogo existentes y las relaciones de familia/grado de los ciclos quedan fijos para evitar reclasificar el histórico; sus nombres pueden corregirse. Las migraciones 0004 y 0005 instalan las tablas y un catálogo inicial de 27 familias y 188 enseñanzas FP extraído de las ofertas publicadas por la Xunta para 2026/27 (véase `backend/directory/data/README.md`), sin añadir ofertadas a ningún centro. La familia IAD corresponde a la agrupación «Intelixencia artificial e data» publicada por la Xunta. El catálogo inicial no es una lista exhaustiva de todas las titulaciones estatales ni de todas las ofertas modulares/variantes de dual; puede ampliarse desde el catálogo.
+
+Los permisos de las nuevas tablas se crean con las migraciones. Los superusuarios pueden acceder sin ajustes. Para otros usuarios staff, conceder lectura de `annualeducationoffer`, `annualeducationlevel`, `annualeducationoption`, `annualfpprogram`, `annualfpfamily`, `fpfamily`, `fpprogram`, `educationoption` y `centereducation`, junto con alta/cambio/borrado de las cinco tablas anuales y cambio de centro para editar la oferta. Para editar catálogos, añadir permisos de alta/cambio de los correspondientes modelos.
+
+### API anual
+
+La clave histórica `education` conserva exactamente la estructura anterior. La nueva clave `education_offer` es `null` si el centro no tiene oferta registrada para el curso solicitado; en caso contrario devuelve `academic_year`, `status`, `source`, `updated_at`, `levels` con opciones, `fp_families` (con `cycles_unknown`) y `fp_programs` con familia y grado. En `/api/v1/metadata/` se incluyen `education_options`, `fp_families`, `fp_programs` y `fp_grades`. No se inferirá atribución docente o existencia de plazas a partir de estos datos. La próxima sincronización podrá asociar modalidades/módulos de una oferta concreta como relaciones hijas del ciclo anual, y las atribuciones a los currículos comunes, no a cada centro.
+
 ## Pendiente
 
 Verificar el formato real de los CSV de Xunta y desarrollar un importador de oferta educativa, servicios y jornada cuando se disponga de fuentes verificadas; roles preconfigurados, integración frontend y documentación OpenAPI. Vacantes quedan fuera de 1.0. El primer backend está pensado para instalación de pruebas y revisión.
 
 
-## Gestión de centros (0.2.1)
+## Gestión de centros
 
-Entrar en `/gestion/` con un usuario staff que tenga permiso de ver centros (el superusuario existente puede usar todas las funciones). Permite filtrar, crear centros, editar datos básicos, proteger campos de la sincronización, modificar coordenadas mediante el mapa OpenStreetMap/GeoDjango o coordenadas numéricas, seleccionar enseñanzas conservando sus detalles previos, y asignar características con controles según su tipo. Los valores desconocidos no se confunden con `false`. Las pestañas guardan de forma independiente. La gestión requiere los permisos de cada modelo; el admin técnico sigue en `/admin/`. Las definiciones de características se gestionan en el panel `/gestion/caracteristicas/` (alta, edición, borrado si no hay valores; opciones de selección una por línea). Los cursos se gestionan desde el admin. El campo titularidad no aparece en la ficha ni en los filtros del panel, porque el portal se dedica a centros públicos. Se conserva internamente y en la API por compatibilidad. Las altas manuales se marcan como públicas; los centros existentes no se borran ni reclasifican automáticamente.
+Entrar en `/gestion/` con un usuario staff que tenga permiso de ver centros (el superusuario existente puede usar todas las funciones). Permite filtrar, crear centros, editar datos básicos, proteger campos de la sincronización, modificar coordenadas mediante el mapa OpenStreetMap/GeoDjango o coordenadas numéricas, editar la oferta educativa por curso académico conservando los datos históricos, y asignar características con controles según su tipo. Los valores desconocidos no se confunden con `false`. Las pestañas guardan de forma independiente. La gestión requiere los permisos de cada modelo; el admin técnico sigue en `/admin/`. Las definiciones de características se gestionan en el panel `/gestion/caracteristicas/` (alta, edición, borrado si no hay valores; opciones de selección una por línea). Los cursos se gestionan desde el admin. El campo titularidad no aparece en la ficha ni en los filtros del panel, porque el portal se dedica a centros públicos. Se conserva internamente y en la API por compatibilidad. Las altas manuales se marcan como públicas; los centros existentes no se borran ni reclasifican automáticamente.
 
 El historial registra las altas, cambios y borrados realizados por los guardados normales del ORM, desde el panel, admin y comandos (incluye usuario o proceso, valor anterior y nuevo). No es un registro de absolutamente todas las modificaciones SQL: `QuerySet.update()`, `bulk_create()`, cambios externos y operaciones anteriores a esta versión no están cubiertos. Los datos internos nunca se incluyen en la API pública. La edición simultánea desde el panel se comprueba mediante la última revisión del historial.
 

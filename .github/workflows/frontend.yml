@@ -53,11 +53,21 @@ jobs:
         run: |
           docker build --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.revision=${GITHUB_SHA}" -t centros-frontend:ci frontend
           docker run -d --name frontend-ci -p 127.0.0.1:8087:80 -e OSRM_URL=https://routing.example.test centros-frontend:ci
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8087/healthz
-          curl -fsS http://127.0.0.1:8087/ | grep -q 'Centros Educativos de Galicia'
-          curl -fsS http://127.0.0.1:8087/runtime-config.js | grep -q 'routing.example.test'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8087/api/v1/catalog/)" = 404
-          docker rm -f frontend-ci
+          # Docker can accept TCP connections before Nginx is ready, then reset them.
+          # Retry all connection errors, but require a real successful response.
+          test "$(curl --retry 20 --retry-all-errors --retry-delay 1 --max-time 3 --retry-max-time 30 -fsS http://127.0.0.1:8087/healthz)" = ok
+          curl --max-time 5 -fsS http://127.0.0.1:8087/ | grep -q 'Centros Educativos de Galicia'
+          curl --max-time 5 -fsS http://127.0.0.1:8087/runtime-config.js | grep -q 'routing.example.test'
+          test "$(curl --max-time 5 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8087/api/v1/catalog/)" = 404
+      - name: Frontend container diagnostics
+        if: failure()
+        run: |
+          docker ps -a --filter name=frontend-ci
+          docker inspect --format '{{json .State}}' frontend-ci || true
+          docker logs frontend-ci || true
+      - name: Remove smoke-test container
+        if: always()
+        run: docker rm -f frontend-ci || true
       - name: Export tested frontend image
         if: github.event_name != 'pull_request'
         run: docker save centros-frontend:ci | gzip > frontend-image.tar.gz

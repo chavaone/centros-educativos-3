@@ -69,18 +69,6 @@
               }
             }
           },
-          "405": {
-            "$ref": "#/components/responses/MethodNotAllowed"
-          },
-          "503": {
-            "$ref": "#/components/responses/Unavailable"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
           "304": {
             "description": "Not modified; no body.",
             "headers": {
@@ -100,6 +88,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         }
       }
@@ -285,6 +285,34 @@
             },
             "style": "form",
             "explode": true
+          },
+          {
+            "name": "include_authorized",
+            "in": "query",
+            "required": false,
+            "description": "Include annual authorized options when filtering education and potential teaching attribution (default false).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "false"
+            }
+          },
+          {
+            "name": "documented_posts",
+            "in": "query",
+            "required": false,
+            "description": "Require a documented positive post count; body and specialty filter documented posts instead of potential curriculum attribution (default false).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "false"
+            }
           }
         ],
         "responses": {
@@ -301,17 +329,17 @@
               }
             }
           },
-          "405": {
-            "$ref": "#/components/responses/MethodNotAllowed"
-          },
-          "503": {
-            "$ref": "#/components/responses/Unavailable"
-          },
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         }
       }
@@ -355,17 +383,17 @@
               }
             }
           },
-          "405": {
-            "$ref": "#/components/responses/MethodNotAllowed"
-          },
-          "503": {
-            "$ref": "#/components/responses/Unavailable"
-          },
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         }
       }
@@ -452,17 +480,17 @@
               }
             }
           },
-          "405": {
-            "$ref": "#/components/responses/MethodNotAllowed"
-          },
-          "503": {
-            "$ref": "#/components/responses/Unavailable"
-          },
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
           }
         }
       }
@@ -831,6 +859,12 @@
           "level": {
             "type": "string",
             "minLength": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
           }
         },
         "required": [
@@ -1247,6 +1281,22 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "authorized_education": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizedEducation"
+            }
+          },
+          "staffing_catalog": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StaffingCatalog"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1714,6 +1764,92 @@
         "required": [
           "status"
         ]
+      },
+      "AuthorizedEducation": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string"
+          },
+          "option": {
+            "$ref": "#/components/schemas/Named"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "official_label": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "option",
+          "source",
+          "official_label",
+          "plan"
+        ],
+        "description": "Official authorization, not evidence of effective offer."
+      },
+      "StaffingPosition": {
+        "type": "object",
+        "properties": {
+          "category_code": {
+            "type": "string"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeachingSpecialty"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "category_code",
+          "category_name",
+          "specialty",
+          "count"
+        ]
+      },
+      "StaffingCatalog": {
+        "type": "object",
+        "properties": {
+          "academic_year": {
+            "type": "string"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffingPosition"
+            }
+          }
+        },
+        "required": [
+          "academic_year",
+          "complete",
+          "source",
+          "positions"
+        ],
+        "description": "Documented aggregate posts; not vacancies, staff identities or effective appointments. Partial catalogs cannot establish absence of a post."
       }
     },
     "responses": {

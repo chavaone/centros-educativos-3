@@ -11,7 +11,7 @@ from django.utils import timezone
 from .audit import audit_as
 from .models import (AcademicYear, Center, EducationLevel, EducationOption, FPProgram, DataSource,
                      AnnualEducationOffer, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPVariant,
-                     EducationSync, ImportRun)
+                     EducationSync, ImportRun, AnnualEducationAuthorization)
 from .sync import parse_csv, public_rows, teaching_exclusion, normalized_type
 
 FP_SOURCES = {2026: (
@@ -126,18 +126,23 @@ def csv_offer(raw, year, level, option=None, verified_public=False):
     return result, excluded, {'directory':hashlib.sha256(raw).hexdigest()}
 
 
-def offer_baseline(center, year):
+def offer_baseline(center, year, include_authorizations=False):
     offer = center.annual_offers.filter(year=year).first()
-    return {'center_pk':center.pk, 'active':center.active, 'type':center.center_type.code if center.center_type else None,
+    result = {'center_pk':center.pk, 'active':center.active, 'type':center.center_type.code if center.center_type else None,
             'ownership':center.ownership.code if center.ownership else None,
             'offer': None if not offer else {'pk':offer.pk,'status':offer.status,'sync_locked':offer.sync_locked,'updated_at':offer.updated_at.isoformat(),
                 'levels':sorted(offer.levels.values_list('level__code',flat=True)), 'options':sorted(offer.options.values_list('option__code',flat=True)),
                 'programs':sorted(offer.fp_programs.values_list('program__code',flat=True)), 'families':sorted(offer.fp_families_only.values_list('family__code',flat=True)), 'variants':sorted([list(v) for v in AnnualFPVariant.objects.filter(program__offer=offer).values_list('program__program__code','modality','dual','shift')],key=str)}}
+    if include_authorizations:
+        result['authorizations'] = sorted([list(v) for v in center.education_authorizations.filter(year=year).values_list('option__code','official_label','plan','source_id')])
+    return result
 
 
 def allowed_center(center, row):
     if not center: return 'Non existe no directorio local; sincronice o directorio primeiro.'
     if not center.active: return 'Centro inactivo no directorio local.'
+    if row['kind']=='authorization' and (not center.ownership_id or center.ownership.code!='public'):
+        return 'A titularidade pública debe estar confirmada no directorio local.'
     if center.ownership_id and center.ownership.code != 'public': return 'Titularidade local non pública.'
     if center.center_type_id and normalized_type(center.center_type.code) != row['center_type']:
         return 'O tipo do centro non coincide co directorio local.'
@@ -149,21 +154,36 @@ def prepare(year, rows, excluded, checksums, actor):
     centers = {c.code:c for c in Center.objects.filter(code__in={r['center'] for r in rows}).select_related('center_type','ownership')}
     targets = {'level':EducationLevel.objects.in_bulk(field_name='code'),'option':EducationOption.objects.select_related('level').in_bulk(field_name='code'),'program':FPProgram.objects.in_bulk(field_name='code')}
     changes, baseline, skipped, seen = [], {}, list(excluded), set()
+    auth_centers={r['center'] for r in rows if r['kind']=='authorization'}
     unchanged = 0
     for row in rows:
         key = f"{row['center']}:{row['kind']}:{row['code']}"
         if key in seen: continue
         seen.add(key)
-        c, obj = centers.get(row['center']), targets[row['kind']].get(row['code'])
+        c = centers.get(row['center'])
+        obj = targets['option' if row['kind']=='authorization' else row['kind']].get(row['code'])
         reason = allowed_center(c,row)
-        if not obj: reason = f"Código de ensinanza non recoñecido: {row['code']}. Engádao ao catálogo e volva preparar."
+        if row['kind']=='authorization':
+            spec=row['option_spec']
+            if spec['level'] not in targets['level'] or (obj and obj.level.code!=spec['level']):
+                reason='O catálogo non coincide coa ensinanza autorizada.'
+        elif not obj: reason = f"Código de ensinanza non recoñecido: {row['code']}. Engádao ao catálogo e volva preparar."
         if reason:
             skipped.append({'code':row['center'],'reason':reason}); continue
-        if c.code not in baseline: baseline[c.code] = offer_baseline(c,year)
+        if c.code not in baseline: baseline[c.code] = offer_baseline(c,year,c.code in auth_centers)
         before = baseline[c.code]['offer'] or {}
-        field = {'level':'levels','option':'options','program':'programs'}[row['kind']]
         if before.get('sync_locked'):
             skipped.append({'code':c.code,'reason':'Oferta protexida contra sincronizacións.'});continue
+        if row['kind']=='authorization':
+            previous=next((x for x in baseline[c.code]['authorizations'] if x[0]==row['code']),None)
+            if previous:
+                if previous[1:3]!=[row['official_label'],row['plan']]:
+                    skipped.append({'code':c.code,'reason':f"Autorización existente con outra denominación ou plan: {row['official_label']}. Revise a ficha."})
+                else:unchanged+=1
+                continue
+            changes.append(dict(row,token=key,name=c.name,label=obj.name if obj else spec['name'],complete=False))
+            continue
+        field = {'level':'levels','option':'options','program':'programs'}[row['kind']]
         variants=[v for v in row.get('variants',[]) if [row['code'],v['modality'],v['dual'],v['shift']] not in before.get('variants',[])]
         if row['code'] in before.get(field,[]) and not variants: unchanged+=1; continue
         label=obj.name
@@ -200,7 +220,8 @@ def apply(batch_id, actor, selection):
     centers = {c.code:c for c in locked}
     for code in codes:
         center = centers.get(code)
-        if not center or offer_baseline(center,batch.year)!=batch.plan['baseline'][code]:
+        baseline=batch.plan['baseline'][code]
+        if not center or offer_baseline(center,batch.year,'authorizations' in baseline)!=baseline:
             raise ValueError(f'{code}: a oferta cambiou desde a revisión. Prepare outra comparación.')
     for row in selected:
         if reason := allowed_center(centers[row['center']],row): raise ValueError(reason)
@@ -209,13 +230,23 @@ def apply(batch_id, actor, selection):
     with audit_as(actor):
         for code,items in groups.items():
             c=centers[code]
-            offer,_=AnnualEducationOffer.objects.get_or_create(center=c,year=batch.year)
-            # Never claim complete after adding new information to a previously complete snapshot.
-            offer.status=AnnualEducationOffer.Status.PARTIAL
-            offer.save()
+            offer=None
+            if any(row['kind']!='authorization' for row in items):
+                offer,_=AnnualEducationOffer.objects.get_or_create(center=c,year=batch.year)
+                # Authorized-only changes never create or reopen an effective offer.
+                offer.status=AnnualEducationOffer.Status.PARTIAL
+                offer.save()
             for row in items:
                 src,_=DataSource.objects.get_or_create(name=row['source']['name'],defaults={'url':row['source']['url']})
                 kind,code=row['kind'],row['code']
+                if kind=='authorization':
+                    spec=row['option_spec']
+                    level=EducationLevel.objects.get(code=spec['level'])
+                    option,_=EducationOption.objects.get_or_create(code=code,defaults={'level':level,'name':spec['name'],'kind':spec['kind'],'stage':spec['stage']})
+                    if option.level_id!=level.pk:
+                        raise ValueError('O catálogo cambiou desde a revisión. Prepare outra comparación.')
+                    AnnualEducationAuthorization.objects.create(center=c,year=batch.year,option=option,source=src,official_label=row['official_label'],plan=row['plan'])
+                    continue
                 if kind=='program':
                     program=FPProgram.objects.get(code=code)
                     level=EducationLevel.objects.get(code='fp')

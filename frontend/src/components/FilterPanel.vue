@@ -65,7 +65,9 @@ function setFeatureValue(def,value) { if(def.kind==='number'&&(value.trim()===''
           <label for="program">{{t('program')}}</label><select id="program" v-model="f.program" @change="setFP" class="form-select"><option value="">{{t('all')}}</option><option v-for="p in programs" :key="p.code" :value="p.code">{{label(p)}}</option></select>
         </template>
         <label for="offer-status">{{t('offerStatus')}}</label><select id="offer-status" v-model="f.offerStatus" class="form-select"><option value="">{{t('all')}}</option><option v-for="s in ['complete','partial','missing']" :key="s" :value="s">{{t(s)}}</option></select>
-        <label class="check-line"><input v-model="f.includeUnconfirmed" type="checkbox" class="form-check-input"/><span>{{t('includeUnconfirmed')}}</span></label>
+        <label class="check-line"><input v-model="f.includeAuthorized" type="checkbox" class="form-check-input"/><span>{{t('includeAuthorized')}}</span></label>
+        <label class="check-line"><input v-model="f.documentedPosts" type="checkbox" class="form-check-input"/><span>{{t('documentedPosts')}}</span></label>
+        <label class="check-line"><input v-model="f.includeUnconfirmed" :disabled="f.documentedPosts" type="checkbox" class="form-check-input"/><span>{{t('includeUnconfirmed')}}</span></label>
       </div>
     </details>
     <details class="filter-section">

@@ -57,7 +57,7 @@ def create_center(request):
 def center(request, code):
     require(request, 'view_center')
     tab = request.GET.get('tab', 'general')
-    if tab not in ('general', 'location', 'education', 'features', 'history'):
+    if tab not in ('general', 'location', 'education', 'features', 'staffing', 'history'):
         tab = 'general'
     with transaction.atomic():
         queryset = Center.objects.all()
@@ -77,6 +77,10 @@ def center(request, code):
                     'view_annualfpprogram', 'view_annualfpfamily', 'view_fpfamily', 'view_fpprogram', 'view_educationoption')
             perms += [f'{action}_{model}' for model in ('annualeducationoffer', 'annualeducationlevel', 'annualeducationoption', 'annualfpprogram', 'annualfpfamily') for action in ('add', 'change', 'delete')]
             form = AnnualEducationForm(data, center=c, year=year)
+        elif tab == 'staffing':
+            require(request, 'view_staffingcatalog', 'view_staffingposition')
+            if request.method == 'POST': raise PermissionDenied
+            form = None
         elif tab == 'features':
             require(request, 'view_centerfeature')
             perms += ['add_centerfeature', 'change_centerfeature', 'delete_centerfeature']
@@ -108,7 +112,11 @@ def center(request, code):
         context = dict(center=c, tab=tab, form=form, editable=editable, revision=rev, year=year, years=AcademicYear.objects.all())
         if tab == 'history':
             context['history'] = Paginator(CenterChange.objects.filter(center_code=code), 30).get_page(request.GET.get('page'))
+        if tab == 'staffing':
+            context['staffing'] = c.staffing_catalogs.filter(year=year).select_related('source').prefetch_related('positions__specialty').first()
         if tab == 'education':
+            if request.user.has_perm('directory.view_annualeducationauthorization'):
+                context['authorizations'] = c.education_authorizations.filter(year=year).select_related('option','source')
             context['education'] = c.education.select_related('level')
             context['legacy_level_ids'] = list(c.education.values_list('level_id', flat=True))
         return render(request, 'management/editor.html', context)

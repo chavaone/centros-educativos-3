@@ -11,7 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from . import education_sync, general_sync, education_jobs
 from .models import (AcademicYear, Center, EducationLevel, EducationOption, EducationSync, DirectorySync,
-                     AnnualEducationOffer, AnnualFPProgram, TeachingBody, TeachingSpecialty, FPModule, TeachingAttribution, EducationSyncJob)
+                     AnnualEducationOffer, AnnualFPProgram, AnnualEducationAuthorization, StaffingCatalog, TeachingBody, TeachingSpecialty, FPModule, TeachingAttribution, EducationSyncJob)
 from .teaching import attributions_for
 from .management_views import require
 
@@ -67,12 +67,14 @@ def offer_sync(request):
     action=request.POST.get('action') if request.method=='POST' else None
     current=AcademicYear.objects.filter(is_current=True).first()
     full=CurrentOfferForm(request.POST if action=='full' else None,initial={'year':current},auto_id='full_%s')
+    detail=CurrentOfferForm(request.POST if action=='detail' else None,initial={'year':current},auto_id='detail_%s')
+    detail.fields['confirmed'].label='Confirmo que consulto as ensinanzas autorizadas no curso actual (non equivalen a oferta efectiva).'
     download=FPDownloadForm(request.POST if action=='fp' else None,initial={'year':current},auto_id='fp_%s')
     general=GeneralDownloadForm(request.POST if action=='general' else None,initial={'year':current,'targets':[]},auto_id='general_%s')
     upload=CSVOfferForm(request.POST if action=='csv' else None,request.FILES if action=='csv' else None,initial={'year':current},auto_id='csv_%s')
     if request.method=='POST':
         require(request,'add_educationsync')
-        form={'full':full,'fp':download,'csv':upload,'general':general}.get(action)
+        form={'full':full,'detail':detail,'fp':download,'csv':upload,'general':general}.get(action)
         if not form: raise PermissionDenied
         if form.is_valid():
             d=form.cleaned_data; year=d['year']
@@ -87,7 +89,7 @@ def offer_sync(request):
                 form.add_error(None,f'Non se puido preparar a comparación: {exc}')
     batches=EducationSync.objects.defer('plan','applied_selection').select_related('year')[:30]
     jobs=EducationSyncJob.objects.select_related('year','batch').defer('batch__plan','batch__applied_selection')[:15]
-    return render(request,'management/offer_sync.html',{'full':full,'download':download,'general':general,'upload':upload,'batches':batches,'jobs':jobs,'targets_count':len(general_sync.TARGETS)})
+    return render(request,'management/offer_sync.html',{'full':full,'detail':detail,'download':download,'general':general,'upload':upload,'batches':batches,'jobs':jobs,'targets_count':len(general_sync.TARGETS)})
 
 
 @staff_member_required
@@ -112,9 +114,11 @@ def offer_sync_detail(request,pk):
     if request.method=='POST':
         require(request,*APPLY)
         selection=request.POST.getlist('changes')
+        auth_tokens={r['token'] for r in batch.plan.get('changes',[]) if r['kind']=='authorization'}
+        if auth_tokens.intersection(selection):require(request,'add_annualeducationauthorization','add_educationoption')
         try:
             education_sync.apply(pk,request.user.get_username(),selection)
-            messages.success(request,f'Aplicáronse {len(selection)} cambios seleccionados. A oferta queda parcial.')
+            messages.success(request,f'Aplicáronse {len(selection)} cambios seleccionados. A oferta efectiva modificada queda parcial; as autorizacións mantéñense separadas.')
             return redirect('management:offer_sync_detail',pk=pk)
         except (ValueError,ValidationError,IntegrityError,ObjectDoesNotExist) as exc:
             messages.error(request,'Non se aplicaron cambios. '+(str(exc) if isinstance(exc,(ValueError,ValidationError)) else 'Datos modificados; prepare outra comparación.'))
@@ -125,6 +129,9 @@ def offer_sync_detail(request,pk):
     sections=[{'label':label,'rows':groups[key]} for key,label in [('ordinary','FP ordinaria'),('special','Cursos de especialización'),('basic','Programas formativos básicos'),('directory','Outras ensinanzas')] if key in groups]
     names={x.code:x.name for x in EducationLevel.objects.all()}
     sections += [{'label':names.get(key.removeprefix('general-'),key),'rows':groups[key]} for key in sorted(groups) if key.startswith('general-')]
+    sections += [{'label':'Autorizadas · '+names.get(key.removeprefix('authorized-'),key),'rows':groups[key],'authorization':True} for key in sorted(groups) if key.startswith('authorized-')]
+    auth_allowed=request.user.has_perms(['directory.add_annualeducationauthorization','directory.add_educationoption'])
+    for section in sections:section['selectable']=allowed and not batch.applied_at and (not section.get('authorization') or auth_allowed)
     return render(request,'management/offer_sync_detail.html',{'batch':batch,'sections':sections,'can_apply':allowed and not batch.applied_at,'count':sum(len(s['rows']) for s in sections)})
 
 
@@ -210,6 +217,8 @@ def quality(request):
         'unverified':('Sen data de comprobación',base.filter(verified_at__isnull=True)),
         'missing_offer':('Sen oferta no curso',base.filter(~Exists(annual)) if year else base.none()),
         'partial_offer':('Oferta parcial',base.filter(Exists(annual.filter(status='partial'))) if year else base.none()),
+        'missing_staffing':('Sen catálogo de postos documentado',base.filter(~Exists(StaffingCatalog.objects.filter(center=OuterRef('pk'),year=year))) if year else base.none()),
+        'unmapped_authorizations':('Con autorizacións sen atribución documentada',base.filter(Exists(AnnualEducationAuthorization.objects.filter(center=OuterRef('pk'),year=year).exclude(Q(option_id__in=attributions_for(year).filter(option__isnull=False).values('option_id'))|Q(option__level_id__in=attributions_for(year).filter(level__isnull=False).values('level_id'))))) if year else base.none()),
         'fp_unmapped':('Con algún ciclo sen atribucións rexistradas',base.filter(Exists(unmapped)) if year else base.none()),
         'directory_missing':('Ausentes na última comparación do directorio',base.filter(code__in=missing)),
         'directory_excluded':('Existentes excluídos na última comparación',base.filter(code__in=excluded)),

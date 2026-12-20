@@ -1,6 +1,6 @@
 # PortalCentros — contrato da API pública v1
 
-**Estado:** contrato implementado no código da versión 0.5.0 para desenvolver o frontend 0.6.0. A publicación e as comprobacións coa base real deben verificarse no despregamento.
+**Estado:** contrato v1 ampliado de maneira compatible na versión 0.7.0. A publicación e as comprobacións coa base real deben verificarse no despregamento.
 
 **Versión do contrato:** 1.0.0. Prefixo estable: `/api/v1/`. A versión do backend e a do contrato son independentes.
 
@@ -214,3 +214,12 @@ Probas de aceptación, antes de declarar a 0.5 preparada para o frontend:
 9. Verificar respostas 400/404/405, formato JSON, apertura sen autenticación e descarga comprimida a través do proxy. Verificar os tempos e tamaños reais con todos os centros antes de produción.
 
 **Validación no despregamento:** o frontend pode desenvolver os tipos, carga inicial, filtros e fichas usando a fixture e o OpenAPI versionado. Comprobar que a imaxe 0.5 está realmente despregada no dominio beta antes de usar os endpoints reais. O buscador de ensinanzas da Xunta non acredita o curso nin a oferta efectiva: é necesaria confirmación e revisión. As atribucións e os datos anuais non representan unha cobertura exhaustiva. O campo legado `education.details` devólvese baleiro; o histórico orixinal consérvase na xestión interna.
+
+
+## Extensión compatible 0.7: autorizacións e postos
+
+Cada centro pode incluír `authorized_education` (lista de `level`, `option`, `source`, `official_label`, `plan`), e `staffing_catalog` (obxecto por curso con `complete`, `source`, `positions` ou nulo se non consta). As opcións dos metadatos inclúen `kind` e `stage`. Son campos aditivos: clientes v1 anteriores poden ignoralos.
+
+`GET /api/v1/centers/?year=2026&specialty=594423&include_authorized=true` inclúe centros con atribución normativa a unha opción oficialmente autorizada, ademais da oferta efectiva. A autorización non confirma que se imparta. O parámetro acepta `true`/`false` (por defecto false).
+
+`GET /api/v1/centers/?year=2026&specialty=597036&documented_posts=true` busca postos documentados cun reconto positivo, non coincidencias potenciais. `body` e `specialty` aplícanse neste caso á especialidade do posto. Unha categoría sen especialidade documentada conserva a denominación orixinal e `specialty: null`. A ausencia de datos non implica ausencia de postos, especialmente se `complete=false`. Non hai datos persoais nin vacantes.

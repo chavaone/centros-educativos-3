@@ -1,0 +1,3371 @@
+{
+  "options": [
+    {
+      "code": "mus-prof-acordeon",
+      "level": "mus",
+      "name": "Grao profesional · Acordeón",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Acordeón"
+      ]
+    },
+    {
+      "code": "mus-elem-acordeon",
+      "level": "mus",
+      "name": "Grao elemental · Acordeón",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Acordeón"
+      ]
+    },
+    {
+      "code": "mus-sup-acordeon",
+      "level": "mus-sup",
+      "name": "Acordeón",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Acordeón"
+      ]
+    },
+    {
+      "code": "mus-prof-arpa",
+      "level": "mus",
+      "name": "Grao profesional · Arpa",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Arpa"
+      ]
+    },
+    {
+      "code": "mus-elem-arpa",
+      "level": "mus",
+      "name": "Grao elemental · Arpa",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Arpa"
+      ]
+    },
+    {
+      "code": "mus-sup-arpa",
+      "level": "mus-sup",
+      "name": "Arpa",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Arpa"
+      ]
+    },
+    {
+      "code": "mus-prof-canto",
+      "level": "mus",
+      "name": "Grao profesional · Canto",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Canto"
+      ]
+    },
+    {
+      "code": "mus-elem-canto",
+      "level": "mus",
+      "name": "Grao elemental · Canto",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Canto"
+      ]
+    },
+    {
+      "code": "mus-sup-canto",
+      "level": "mus-sup",
+      "name": "Canto",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Canto"
+      ]
+    },
+    {
+      "code": "mus-prof-clarinete",
+      "level": "mus",
+      "name": "Grao profesional · Clarinete",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Clarinete"
+      ]
+    },
+    {
+      "code": "mus-elem-clarinete",
+      "level": "mus",
+      "name": "Grao elemental · Clarinete",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Clarinete"
+      ]
+    },
+    {
+      "code": "mus-sup-clarinete",
+      "level": "mus-sup",
+      "name": "Clarinete",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Clarinete"
+      ]
+    },
+    {
+      "code": "mus-prof-clave",
+      "level": "mus",
+      "name": "Grao profesional · Clave",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Clave"
+      ]
+    },
+    {
+      "code": "mus-elem-clave",
+      "level": "mus",
+      "name": "Grao elemental · Clave",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Clave"
+      ]
+    },
+    {
+      "code": "mus-sup-clave",
+      "level": "mus-sup",
+      "name": "Clave",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Clave"
+      ]
+    },
+    {
+      "code": "mus-prof-contrabaixo",
+      "level": "mus",
+      "name": "Grao profesional · Contrabaixo",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Contrabaixo"
+      ]
+    },
+    {
+      "code": "mus-elem-contrabaixo",
+      "level": "mus",
+      "name": "Grao elemental · Contrabaixo",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Contrabaixo"
+      ]
+    },
+    {
+      "code": "mus-sup-contrabaixo",
+      "level": "mus-sup",
+      "name": "Contrabaixo",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Contrabaixo"
+      ]
+    },
+    {
+      "code": "mus-prof-fagot",
+      "level": "mus",
+      "name": "Grao profesional · Fagot",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Fagot"
+      ]
+    },
+    {
+      "code": "mus-elem-fagot",
+      "level": "mus",
+      "name": "Grao elemental · Fagot",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Fagot"
+      ]
+    },
+    {
+      "code": "mus-sup-fagot",
+      "level": "mus-sup",
+      "name": "Fagot",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Fagot"
+      ]
+    },
+    {
+      "code": "mus-prof-flabiol",
+      "level": "mus",
+      "name": "Grao profesional · Flabiol i tamborí",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Flabiol i tamborí"
+      ]
+    },
+    {
+      "code": "mus-elem-flabiol",
+      "level": "mus",
+      "name": "Grao elemental · Flabiol i tamborí",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Flabiol i tamborí"
+      ]
+    },
+    {
+      "code": "mus-sup-flabiol",
+      "level": "mus-sup",
+      "name": "Flabiol i tamborí",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Flabiol i tamborí"
+      ]
+    },
+    {
+      "code": "mus-prof-frauta-travesa",
+      "level": "mus",
+      "name": "Grao profesional · Frauta travesa",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Frauta travesa",
+        "Flauta travesera"
+      ]
+    },
+    {
+      "code": "mus-elem-frauta-travesa",
+      "level": "mus",
+      "name": "Grao elemental · Frauta travesa",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Frauta travesa",
+        "Flauta travesera"
+      ]
+    },
+    {
+      "code": "mus-sup-frauta-travesa",
+      "level": "mus-sup",
+      "name": "Frauta travesa",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Frauta travesa",
+        "Flauta travesera"
+      ]
+    },
+    {
+      "code": "mus-prof-frauta-pico",
+      "level": "mus",
+      "name": "Grao profesional · Frauta de pico",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Frauta de pico"
+      ]
+    },
+    {
+      "code": "mus-elem-frauta-pico",
+      "level": "mus",
+      "name": "Grao elemental · Frauta de pico",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Frauta de pico"
+      ]
+    },
+    {
+      "code": "mus-sup-frauta-pico",
+      "level": "mus-sup",
+      "name": "Frauta de pico",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Frauta de pico"
+      ]
+    },
+    {
+      "code": "mus-prof-gaita",
+      "level": "mus",
+      "name": "Grao profesional · Gaita",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Gaita"
+      ]
+    },
+    {
+      "code": "mus-elem-gaita",
+      "level": "mus",
+      "name": "Grao elemental · Gaita",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Gaita"
+      ]
+    },
+    {
+      "code": "mus-sup-gaita",
+      "level": "mus-sup",
+      "name": "Gaita",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Gaita"
+      ]
+    },
+    {
+      "code": "mus-prof-guitarra",
+      "level": "mus",
+      "name": "Grao profesional · Guitarra",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Guitarra"
+      ]
+    },
+    {
+      "code": "mus-elem-guitarra",
+      "level": "mus",
+      "name": "Grao elemental · Guitarra",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Guitarra"
+      ]
+    },
+    {
+      "code": "mus-sup-guitarra",
+      "level": "mus-sup",
+      "name": "Guitarra",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Guitarra"
+      ]
+    },
+    {
+      "code": "mus-prof-guitarra-flamenca",
+      "level": "mus",
+      "name": "Grao profesional · Guitarra flamenca",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Guitarra flamenca"
+      ]
+    },
+    {
+      "code": "mus-elem-guitarra-flamenca",
+      "level": "mus",
+      "name": "Grao elemental · Guitarra flamenca",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Guitarra flamenca"
+      ]
+    },
+    {
+      "code": "mus-sup-guitarra-flamenca",
+      "level": "mus-sup",
+      "name": "Guitarra flamenca",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Guitarra flamenca"
+      ]
+    },
+    {
+      "code": "mus-prof-corda-pulsada",
+      "level": "mus",
+      "name": "Grao profesional · Instrumentos de corda pulsada do Renacemento e Barroco",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Instrumentos de corda pulsada do Renacemento e Barroco",
+        "Instrumentos de corda pulsada do Renacemento e do Barroco"
+      ]
+    },
+    {
+      "code": "mus-elem-corda-pulsada",
+      "level": "mus",
+      "name": "Grao elemental · Instrumentos de corda pulsada do Renacemento e Barroco",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Instrumentos de corda pulsada do Renacemento e Barroco",
+        "Instrumentos de corda pulsada do Renacemento e do Barroco"
+      ]
+    },
+    {
+      "code": "mus-sup-corda-pulsada",
+      "level": "mus-sup",
+      "name": "Instrumentos de corda pulsada do Renacemento e Barroco",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Instrumentos de corda pulsada do Renacemento e Barroco",
+        "Instrumentos de corda pulsada do Renacemento e do Barroco"
+      ]
+    },
+    {
+      "code": "mus-prof-puga",
+      "level": "mus",
+      "name": "Grao profesional · Instrumentos de puga",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Instrumentos de puga"
+      ]
+    },
+    {
+      "code": "mus-elem-puga",
+      "level": "mus",
+      "name": "Grao elemental · Instrumentos de puga",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Instrumentos de puga"
+      ]
+    },
+    {
+      "code": "mus-sup-puga",
+      "level": "mus-sup",
+      "name": "Instrumentos de puga",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Instrumentos de puga"
+      ]
+    },
+    {
+      "code": "mus-prof-oboe",
+      "level": "mus",
+      "name": "Grao profesional · Óboe",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Óboe"
+      ]
+    },
+    {
+      "code": "mus-elem-oboe",
+      "level": "mus",
+      "name": "Grao elemental · Óboe",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Óboe"
+      ]
+    },
+    {
+      "code": "mus-sup-oboe",
+      "level": "mus-sup",
+      "name": "Óboe",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Óboe"
+      ]
+    },
+    {
+      "code": "mus-prof-organo",
+      "level": "mus",
+      "name": "Grao profesional · Órgano",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Órgano"
+      ]
+    },
+    {
+      "code": "mus-elem-organo",
+      "level": "mus",
+      "name": "Grao elemental · Órgano",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Órgano"
+      ]
+    },
+    {
+      "code": "mus-sup-organo",
+      "level": "mus-sup",
+      "name": "Órgano",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Órgano"
+      ]
+    },
+    {
+      "code": "mus-prof-percusion",
+      "level": "mus",
+      "name": "Grao profesional · Percusión",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Percusión"
+      ]
+    },
+    {
+      "code": "mus-elem-percusion",
+      "level": "mus",
+      "name": "Grao elemental · Percusión",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Percusión"
+      ]
+    },
+    {
+      "code": "mus-sup-percusion",
+      "level": "mus-sup",
+      "name": "Percusión",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Percusión"
+      ]
+    },
+    {
+      "code": "mus-prof-piano",
+      "level": "mus",
+      "name": "Grao profesional · Piano",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Piano"
+      ]
+    },
+    {
+      "code": "mus-elem-piano",
+      "level": "mus",
+      "name": "Grao elemental · Piano",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Piano"
+      ]
+    },
+    {
+      "code": "mus-sup-piano",
+      "level": "mus-sup",
+      "name": "Piano",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Piano"
+      ]
+    },
+    {
+      "code": "mus-prof-saxofon",
+      "level": "mus",
+      "name": "Grao profesional · Saxofón",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Saxofón"
+      ]
+    },
+    {
+      "code": "mus-elem-saxofon",
+      "level": "mus",
+      "name": "Grao elemental · Saxofón",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Saxofón"
+      ]
+    },
+    {
+      "code": "mus-sup-saxofon",
+      "level": "mus-sup",
+      "name": "Saxofón",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Saxofón"
+      ]
+    },
+    {
+      "code": "mus-prof-tenora",
+      "level": "mus",
+      "name": "Grao profesional · Tenora i tible",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Tenora i tible"
+      ]
+    },
+    {
+      "code": "mus-elem-tenora",
+      "level": "mus",
+      "name": "Grao elemental · Tenora i tible",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Tenora i tible"
+      ]
+    },
+    {
+      "code": "mus-sup-tenora",
+      "level": "mus-sup",
+      "name": "Tenora i tible",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Tenora i tible"
+      ]
+    },
+    {
+      "code": "mus-prof-trombon",
+      "level": "mus",
+      "name": "Grao profesional · Trombón",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Trombón"
+      ]
+    },
+    {
+      "code": "mus-elem-trombon",
+      "level": "mus",
+      "name": "Grao elemental · Trombón",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Trombón"
+      ]
+    },
+    {
+      "code": "mus-sup-trombon",
+      "level": "mus-sup",
+      "name": "Trombón",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Trombón"
+      ]
+    },
+    {
+      "code": "mus-prof-trompa",
+      "level": "mus",
+      "name": "Grao profesional · Trompa",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Trompa"
+      ]
+    },
+    {
+      "code": "mus-elem-trompa",
+      "level": "mus",
+      "name": "Grao elemental · Trompa",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Trompa"
+      ]
+    },
+    {
+      "code": "mus-sup-trompa",
+      "level": "mus-sup",
+      "name": "Trompa",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Trompa"
+      ]
+    },
+    {
+      "code": "mus-prof-trompeta",
+      "level": "mus",
+      "name": "Grao profesional · Trompeta",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Trompeta"
+      ]
+    },
+    {
+      "code": "mus-elem-trompeta",
+      "level": "mus",
+      "name": "Grao elemental · Trompeta",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Trompeta"
+      ]
+    },
+    {
+      "code": "mus-sup-trompeta",
+      "level": "mus-sup",
+      "name": "Trompeta",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Trompeta"
+      ]
+    },
+    {
+      "code": "mus-prof-tuba",
+      "level": "mus",
+      "name": "Grao profesional · Tuba",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Tuba"
+      ]
+    },
+    {
+      "code": "mus-elem-tuba",
+      "level": "mus",
+      "name": "Grao elemental · Tuba",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Tuba"
+      ]
+    },
+    {
+      "code": "mus-sup-tuba",
+      "level": "mus-sup",
+      "name": "Tuba",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Tuba"
+      ]
+    },
+    {
+      "code": "mus-prof-txistu",
+      "level": "mus",
+      "name": "Grao profesional · Txistu",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Txistu"
+      ]
+    },
+    {
+      "code": "mus-elem-txistu",
+      "level": "mus",
+      "name": "Grao elemental · Txistu",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Txistu"
+      ]
+    },
+    {
+      "code": "mus-sup-txistu",
+      "level": "mus-sup",
+      "name": "Txistu",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Txistu"
+      ]
+    },
+    {
+      "code": "mus-prof-viola",
+      "level": "mus",
+      "name": "Grao profesional · Viola",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Viola"
+      ]
+    },
+    {
+      "code": "mus-elem-viola",
+      "level": "mus",
+      "name": "Grao elemental · Viola",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Viola"
+      ]
+    },
+    {
+      "code": "mus-sup-viola",
+      "level": "mus-sup",
+      "name": "Viola",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Viola"
+      ]
+    },
+    {
+      "code": "mus-prof-viola-gamba",
+      "level": "mus",
+      "name": "Grao profesional · Viola de gamba",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Viola de gamba",
+        "Viola da gamba"
+      ]
+    },
+    {
+      "code": "mus-elem-viola-gamba",
+      "level": "mus",
+      "name": "Grao elemental · Viola de gamba",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Viola de gamba",
+        "Viola da gamba"
+      ]
+    },
+    {
+      "code": "mus-sup-viola-gamba",
+      "level": "mus-sup",
+      "name": "Viola de gamba",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Viola de gamba",
+        "Viola da gamba"
+      ]
+    },
+    {
+      "code": "mus-prof-violin",
+      "level": "mus",
+      "name": "Grao profesional · Violín",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Violín"
+      ]
+    },
+    {
+      "code": "mus-elem-violin",
+      "level": "mus",
+      "name": "Grao elemental · Violín",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Violín"
+      ]
+    },
+    {
+      "code": "mus-sup-violin",
+      "level": "mus-sup",
+      "name": "Violín",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Violín"
+      ]
+    },
+    {
+      "code": "mus-prof-violoncelo",
+      "level": "mus",
+      "name": "Grao profesional · Violoncelo",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Violoncelo",
+        "Violonchelo",
+        "Violoncello"
+      ]
+    },
+    {
+      "code": "mus-elem-violoncelo",
+      "level": "mus",
+      "name": "Grao elemental · Violoncelo",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Violoncelo",
+        "Violonchelo",
+        "Violoncello"
+      ]
+    },
+    {
+      "code": "mus-sup-violoncelo",
+      "level": "mus-sup",
+      "name": "Violoncelo",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Violoncelo",
+        "Violonchelo",
+        "Violoncello"
+      ]
+    },
+    {
+      "code": "mus-prof-baixo-electrico",
+      "level": "mus",
+      "name": "Grao profesional · Baixo eléctrico",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Baixo eléctrico"
+      ]
+    },
+    {
+      "code": "mus-elem-baixo-electrico",
+      "level": "mus",
+      "name": "Grao elemental · Baixo eléctrico",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Baixo eléctrico"
+      ]
+    },
+    {
+      "code": "mus-sup-baixo-electrico",
+      "level": "mus-sup",
+      "name": "Baixo eléctrico",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Baixo eléctrico"
+      ]
+    },
+    {
+      "code": "mus-prof-dulzaina",
+      "level": "mus",
+      "name": "Grao profesional · Dulzaina",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Dulzaina"
+      ]
+    },
+    {
+      "code": "mus-elem-dulzaina",
+      "level": "mus",
+      "name": "Grao elemental · Dulzaina",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Dulzaina"
+      ]
+    },
+    {
+      "code": "mus-sup-dulzaina",
+      "level": "mus-sup",
+      "name": "Dulzaina",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Dulzaina"
+      ]
+    },
+    {
+      "code": "mus-prof-guitarra-electrica",
+      "level": "mus",
+      "name": "Grao profesional · Guitarra eléctrica",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Guitarra eléctrica"
+      ]
+    },
+    {
+      "code": "mus-elem-guitarra-electrica",
+      "level": "mus",
+      "name": "Grao elemental · Guitarra eléctrica",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Guitarra eléctrica"
+      ]
+    },
+    {
+      "code": "mus-sup-guitarra-electrica",
+      "level": "mus-sup",
+      "name": "Guitarra eléctrica",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Guitarra eléctrica"
+      ]
+    },
+    {
+      "code": "mus-prof-cante-flamenco",
+      "level": "mus",
+      "name": "Grao profesional · Cante flamenco",
+      "kind": "instrument",
+      "stage": "professional",
+      "aliases": [
+        "Cante flamenco"
+      ]
+    },
+    {
+      "code": "mus-elem-cante-flamenco",
+      "level": "mus",
+      "name": "Grao elemental · Cante flamenco",
+      "kind": "instrument",
+      "stage": "elementary",
+      "aliases": [
+        "Cante flamenco"
+      ]
+    },
+    {
+      "code": "mus-sup-cante-flamenco",
+      "level": "mus-sup",
+      "name": "Cante flamenco",
+      "kind": "instrument",
+      "stage": "higher",
+      "aliases": [
+        "Cante flamenco"
+      ]
+    },
+    {
+      "code": "mus-elem",
+      "level": "mus",
+      "name": "Grao elemental de música",
+      "kind": "grade",
+      "stage": "elementary",
+      "aliases": [
+        ""
+      ]
+    },
+    {
+      "code": "mus-prof",
+      "level": "mus",
+      "name": "Grao profesional de música",
+      "kind": "grade",
+      "stage": "professional",
+      "aliases": [
+        ""
+      ]
+    },
+    {
+      "code": "mus-sup-composicion",
+      "level": "mus-sup",
+      "name": "Composición",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Composición"
+      ]
+    },
+    {
+      "code": "mus-sup-etnomusicoloxia",
+      "level": "mus-sup",
+      "name": "Etnomusicoloxía",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Etnomusicoloxía"
+      ]
+    },
+    {
+      "code": "mus-sup-musicoloxia",
+      "level": "mus-sup",
+      "name": "Musicoloxía histórica",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Musicoloxía histórica",
+        "Musicoloxía"
+      ]
+    },
+    {
+      "code": "mus-sup-pedagoxia",
+      "level": "mus-sup",
+      "name": "Pedagoxía xeral e da linguaxe musical",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Pedagoxía xeral e da linguaxe musical",
+        "Pedagoxía"
+      ]
+    },
+    {
+      "code": "mus-sup-tradicional",
+      "level": "mus-sup",
+      "name": "Instrumentos da música tradicional e popular de Galicia",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Instrumentos da música tradicional e popular de Galicia"
+      ]
+    },
+    {
+      "code": "mus-sup-direccion-coro",
+      "level": "mus-sup",
+      "name": "Dirección de coro",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Dirección de coro"
+      ]
+    },
+    {
+      "code": "mus-sup-direccion-orquestra",
+      "level": "mus-sup",
+      "name": "Dirección de orquestra",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Dirección de orquestra"
+      ]
+    },
+    {
+      "code": "mus-sup-jazz-piano",
+      "level": "mus-sup",
+      "name": "Teclados piano jazz",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Teclados piano jazz"
+      ]
+    },
+    {
+      "code": "danza-prof-clasica",
+      "level": "danza",
+      "name": "Grao profesional · Danza clásica",
+      "kind": "specialization",
+      "stage": "professional",
+      "aliases": [
+        "Clásica",
+        "Danza Clásica"
+      ]
+    },
+    {
+      "code": "danza-prof-contemporanea",
+      "level": "danza",
+      "name": "Grao profesional · Danza contemporánea",
+      "kind": "specialization",
+      "stage": "professional",
+      "aliases": [
+        "Contemporánea",
+        "Danza Contemporánea"
+      ]
+    },
+    {
+      "code": "danza-prof-espanola",
+      "level": "danza",
+      "name": "Grao profesional · Danza española",
+      "kind": "specialization",
+      "stage": "professional",
+      "aliases": [
+        "Española",
+        "Danza Española"
+      ]
+    },
+    {
+      "code": "danza-prof-flamenco",
+      "level": "danza",
+      "name": "Grao profesional · Danza flamenco",
+      "kind": "specialization",
+      "stage": "professional",
+      "aliases": [
+        "Flamenco",
+        "Danza Flamenco"
+      ]
+    },
+    {
+      "code": "danza-elem",
+      "level": "danza",
+      "name": "Grao elemental de danza",
+      "kind": "grade",
+      "stage": "elementary",
+      "aliases": [
+        ""
+      ]
+    },
+    {
+      "code": "danza-prof",
+      "level": "danza",
+      "name": "Grao profesional de danza",
+      "kind": "grade",
+      "stage": "professional",
+      "aliases": [
+        ""
+      ]
+    },
+    {
+      "code": "prof-art-des-ceramica-artistica",
+      "level": "prof-art-des",
+      "name": "Cerámica artística",
+      "kind": "qualification",
+      "stage": "higher",
+      "aliases": [
+        "Cerámica artística"
+      ]
+    },
+    {
+      "code": "prof-art-des-fotografia",
+      "level": "prof-art-des",
+      "name": "Fotografía",
+      "kind": "qualification",
+      "stage": "higher",
+      "aliases": [
+        "Fotografía"
+      ]
+    },
+    {
+      "code": "prof-art-des-ilustracion",
+      "level": "prof-art-des",
+      "name": "Ilustración",
+      "kind": "qualification",
+      "stage": "higher",
+      "aliases": [
+        "Ilustración"
+      ]
+    },
+    {
+      "code": "prof-art-des-gravado",
+      "level": "prof-art-des",
+      "name": "Gravado e técnicas de estampación",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Gravado e técnicas de estampación"
+      ]
+    },
+    {
+      "code": "prof-art-des-serigrafia",
+      "level": "prof-art-des",
+      "name": "Serigrafía artística",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Serigrafía artística"
+      ]
+    },
+    {
+      "code": "prof-art-des-dourado",
+      "level": "prof-art-des",
+      "name": "Dourado, prateado e policromía",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Dourado, prateado e policromía"
+      ]
+    },
+    {
+      "code": "prof-art-des-escultura-espectaculo",
+      "level": "prof-art-des",
+      "name": "Escultura aplicada ao espectáculo",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Escultura aplicada ao espectáculo"
+      ]
+    },
+    {
+      "code": "prof-art-des-tecnicas-escultoricas",
+      "level": "prof-art-des",
+      "name": "Técnicas escultóricas",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Técnicas escultóricas"
+      ]
+    },
+    {
+      "code": "prof-art-des-arquitectura-efemera",
+      "level": "prof-art-des",
+      "name": "Arquitectura efémera",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Arquitectura efémera"
+      ]
+    },
+    {
+      "code": "prof-art-des-procedementos-xoieria",
+      "level": "prof-art-des",
+      "name": "Procedementos de xoiería artística",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Procedementos de xoiería artística"
+      ]
+    },
+    {
+      "code": "prof-art-des-xoieria",
+      "level": "prof-art-des",
+      "name": "Xoiería artística",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Xoiería artística"
+      ]
+    },
+    {
+      "code": "prof-art-des-ebanisteria",
+      "level": "prof-art-des",
+      "name": "Ebanistería artística",
+      "kind": "qualification",
+      "stage": "",
+      "aliases": [
+        "Ebanistería artística"
+      ]
+    },
+    {
+      "code": "sup-desenho-interiores",
+      "level": "sup-desenho",
+      "name": "Deseño de interiores",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Deseño de interiores"
+      ]
+    },
+    {
+      "code": "sup-desenho-grafico",
+      "level": "sup-desenho",
+      "name": "Deseño gráfico",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Deseño gráfico"
+      ]
+    },
+    {
+      "code": "sup-desenho-moda",
+      "level": "sup-desenho",
+      "name": "Deseño de moda",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Deseño de moda"
+      ]
+    },
+    {
+      "code": "sup-desenho-produto",
+      "level": "sup-desenho",
+      "name": "Deseño de produto",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Deseño de produto"
+      ]
+    },
+    {
+      "code": "conservacion-arqueoloxicos",
+      "level": "conservacion",
+      "name": "Bens arqueolóxicos",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Bens arqueolóxicos"
+      ]
+    },
+    {
+      "code": "conservacion-escultoricos",
+      "level": "conservacion",
+      "name": "Bens escultóricos",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Bens escultóricos"
+      ]
+    },
+    {
+      "code": "conservacion-pictoricos",
+      "level": "conservacion",
+      "name": "Bens pictóricos",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Bens pictóricos"
+      ]
+    },
+    {
+      "code": "conservacion-texteis",
+      "level": "conservacion",
+      "name": "Téxtiles",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Téxtiles"
+      ]
+    },
+    {
+      "code": "conservacion-grafico",
+      "level": "conservacion",
+      "name": "Documento gráfico",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Documento gráfico"
+      ]
+    },
+    {
+      "code": "sup-drama-direccion",
+      "level": "sup-drama",
+      "name": "Dirección escénica e dramaturxia",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Dirección escénica e dramaturxia"
+      ]
+    },
+    {
+      "code": "sup-drama-escenografia",
+      "level": "sup-drama",
+      "name": "Escenografía",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Escenografía"
+      ]
+    },
+    {
+      "code": "sup-drama-interpretacion",
+      "level": "sup-drama",
+      "name": "Interpretación",
+      "kind": "specialization",
+      "stage": "higher",
+      "aliases": [
+        "Interpretación"
+      ]
+    },
+    {
+      "code": "deport-initial-atletismo",
+      "level": "deport",
+      "name": "Ciclo inicial · Atletismo",
+      "kind": "sport",
+      "stage": "initial",
+      "aliases": [
+        "Atletismo"
+      ]
+    },
+    {
+      "code": "deport-final-atletismo",
+      "level": "deport",
+      "name": "Ciclo final · Atletismo",
+      "kind": "sport",
+      "stage": "final",
+      "aliases": [
+        "Atletismo"
+      ]
+    },
+    {
+      "code": "deport-higher-atletismo",
+      "level": "deport",
+      "name": "Ciclo superior · Atletismo",
+      "kind": "sport",
+      "stage": "higher",
+      "aliases": [
+        "Atletismo"
+      ]
+    },
+    {
+      "code": "idiomas-thats-english",
+      "level": "idiomas",
+      "name": "That's English",
+      "kind": "programme",
+      "stage": "",
+      "aliases": [
+        "That's English"
+      ]
+    }
+  ],
+  "attributions": [
+    {
+      "specialty": "594401",
+      "option": "mus-prof-acordeon",
+      "level": null,
+      "subject": "Acordeón",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593001",
+      "option": "mus-sup-acordeon",
+      "level": null,
+      "subject": "Acordeón",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594402",
+      "option": "mus-prof-arpa",
+      "level": null,
+      "subject": "Arpa",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593003",
+      "option": "mus-sup-arpa",
+      "level": null,
+      "subject": "Arpa",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594403",
+      "option": "mus-prof-canto",
+      "level": null,
+      "subject": "Canto",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593006",
+      "option": "mus-sup-canto",
+      "level": null,
+      "subject": "Canto",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594404",
+      "option": "mus-prof-clarinete",
+      "level": null,
+      "subject": "Clarinete",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593008",
+      "option": "mus-sup-clarinete",
+      "level": null,
+      "subject": "Clarinete",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594405",
+      "option": "mus-prof-clave",
+      "level": null,
+      "subject": "Clave",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593009",
+      "option": "mus-sup-clave",
+      "level": null,
+      "subject": "Clave",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594406",
+      "option": "mus-prof-contrabaixo",
+      "level": null,
+      "subject": "Contrabaixo",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593014",
+      "option": "mus-sup-contrabaixo",
+      "level": null,
+      "subject": "Contrabaixo",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594408",
+      "option": "mus-prof-fagot",
+      "level": null,
+      "subject": "Fagot",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593030",
+      "option": "mus-sup-fagot",
+      "level": null,
+      "subject": "Fagot",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594409",
+      "option": "mus-prof-flabiol",
+      "level": null,
+      "subject": "Flabiol i tamborí",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593088",
+      "option": "mus-sup-flabiol",
+      "level": null,
+      "subject": "Flabiol i tamborí",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594410",
+      "option": "mus-prof-frauta-travesa",
+      "level": null,
+      "subject": "Frauta travesa",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593032",
+      "option": "mus-sup-frauta-travesa",
+      "level": null,
+      "subject": "Frauta travesa",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594411",
+      "option": "mus-prof-frauta-pico",
+      "level": null,
+      "subject": "Frauta de pico",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593031",
+      "option": "mus-sup-frauta-pico",
+      "level": null,
+      "subject": "Frauta de pico",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594413",
+      "option": "mus-prof-gaita",
+      "level": null,
+      "subject": "Gaita",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593090",
+      "option": "mus-sup-gaita",
+      "level": null,
+      "subject": "Gaita",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594414",
+      "option": "mus-prof-guitarra",
+      "level": null,
+      "subject": "Guitarra",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593035",
+      "option": "mus-sup-guitarra",
+      "level": null,
+      "subject": "Guitarra",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594415",
+      "option": "mus-prof-guitarra-flamenca",
+      "level": null,
+      "subject": "Guitarra flamenca",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593036",
+      "option": "mus-sup-guitarra-flamenca",
+      "level": null,
+      "subject": "Guitarra flamenca",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594417",
+      "option": "mus-prof-corda-pulsada",
+      "level": null,
+      "subject": "Instrumentos de corda pulsada do Renacemento e Barroco",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593092",
+      "option": "mus-sup-corda-pulsada",
+      "level": null,
+      "subject": "Instrumentos de corda pulsada do Renacemento e Barroco",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594418",
+      "option": "mus-prof-puga",
+      "level": null,
+      "subject": "Instrumentos de puga",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593093",
+      "option": "mus-sup-puga",
+      "level": null,
+      "subject": "Instrumentos de puga",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594419",
+      "option": "mus-prof-oboe",
+      "level": null,
+      "subject": "Óboe",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593052",
+      "option": "mus-sup-oboe",
+      "level": null,
+      "subject": "Óboe",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594420",
+      "option": "mus-prof-organo",
+      "level": null,
+      "subject": "Órgano",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593053",
+      "option": "mus-sup-organo",
+      "level": null,
+      "subject": "Órgano",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594422",
+      "option": "mus-prof-percusion",
+      "level": null,
+      "subject": "Percusión",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593058",
+      "option": "mus-sup-percusion",
+      "level": null,
+      "subject": "Percusión",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594423",
+      "option": "mus-prof-piano",
+      "level": null,
+      "subject": "Piano",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593059",
+      "option": "mus-sup-piano",
+      "level": null,
+      "subject": "Piano",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594424",
+      "option": "mus-prof-saxofon",
+      "level": null,
+      "subject": "Saxofón",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593066",
+      "option": "mus-sup-saxofon",
+      "level": null,
+      "subject": "Saxofón",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594425",
+      "option": "mus-prof-tenora",
+      "level": null,
+      "subject": "Tenora i tible",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593101",
+      "option": "mus-sup-tenora",
+      "level": null,
+      "subject": "Tenora i tible",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594426",
+      "option": "mus-prof-trombon",
+      "level": null,
+      "subject": "Trombón",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593072",
+      "option": "mus-sup-trombon",
+      "level": null,
+      "subject": "Trombón",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594427",
+      "option": "mus-prof-trompa",
+      "level": null,
+      "subject": "Trompa",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593074",
+      "option": "mus-sup-trompa",
+      "level": null,
+      "subject": "Trompa",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594428",
+      "option": "mus-prof-trompeta",
+      "level": null,
+      "subject": "Trompeta",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593075",
+      "option": "mus-sup-trompeta",
+      "level": null,
+      "subject": "Trompeta",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594429",
+      "option": "mus-prof-tuba",
+      "level": null,
+      "subject": "Tuba",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593076",
+      "option": "mus-sup-tuba",
+      "level": null,
+      "subject": "Tuba",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594430",
+      "option": "mus-prof-txistu",
+      "level": null,
+      "subject": "Txistu",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593080",
+      "option": "mus-sup-txistu",
+      "level": null,
+      "subject": "Txistu",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594431",
+      "option": "mus-prof-viola",
+      "level": null,
+      "subject": "Viola",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593077",
+      "option": "mus-sup-viola",
+      "level": null,
+      "subject": "Viola",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594432",
+      "option": "mus-prof-viola-gamba",
+      "level": null,
+      "subject": "Viola de gamba",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593102",
+      "option": "mus-sup-viola-gamba",
+      "level": null,
+      "subject": "Viola de gamba",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594433",
+      "option": "mus-prof-violin",
+      "level": null,
+      "subject": "Violín",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593078",
+      "option": "mus-sup-violin",
+      "level": null,
+      "subject": "Violín",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594434",
+      "option": "mus-prof-violoncelo",
+      "level": null,
+      "subject": "Violoncelo",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593079",
+      "option": "mus-sup-violoncelo",
+      "level": null,
+      "subject": "Violoncelo",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594461",
+      "option": "mus-prof-baixo-electrico",
+      "level": null,
+      "subject": "Baixo eléctrico",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593081",
+      "option": "mus-sup-baixo-electrico",
+      "level": null,
+      "subject": "Baixo eléctrico",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594462",
+      "option": "mus-prof-dulzaina",
+      "level": null,
+      "subject": "Dulzaina",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593087",
+      "option": "mus-sup-dulzaina",
+      "level": null,
+      "subject": "Dulzaina",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594463",
+      "option": "mus-prof-guitarra-electrica",
+      "level": null,
+      "subject": "Guitarra eléctrica",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593091",
+      "option": "mus-sup-guitarra-electrica",
+      "level": null,
+      "subject": "Guitarra eléctrica",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594465",
+      "option": "mus-prof-cante-flamenco",
+      "level": null,
+      "subject": "Cante flamenco",
+      "source": "music",
+      "conditions": ""
+    },
+    {
+      "specialty": "593083",
+      "option": "mus-sup-cante-flamenco",
+      "level": null,
+      "subject": "Cante flamenco",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "593010",
+      "option": "mus-sup-composicion",
+      "level": null,
+      "subject": "Composición",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "593033",
+      "option": "mus-sup-etnomusicoloxia",
+      "level": null,
+      "subject": "Etnomusicoloxía",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "593051",
+      "option": "mus-sup-musicoloxia",
+      "level": null,
+      "subject": "Musicoloxía histórica",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "593057",
+      "option": "mus-sup-pedagoxia",
+      "level": null,
+      "subject": "Pedagoxía xeral e da linguaxe musical",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "593090",
+      "option": "mus-sup-tradicional",
+      "level": null,
+      "subject": "Instrumentos da música tradicional e popular de Galicia",
+      "source": "sup",
+      "conditions": "Depende do instrumento e das materias concretas do itinerario de música tradicional."
+    },
+    {
+      "specialty": "593020",
+      "option": "mus-sup-direccion-coro",
+      "level": null,
+      "subject": "Dirección de coro",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "593023",
+      "option": "mus-sup-direccion-orquestra",
+      "level": null,
+      "subject": "Dirección de orquestra",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "593099",
+      "option": "mus-sup-jazz-piano",
+      "level": null,
+      "subject": "Teclados piano jazz",
+      "source": "sup",
+      "conditions": ""
+    },
+    {
+      "specialty": "594436",
+      "option": "danza-prof-clasica",
+      "level": null,
+      "subject": "Danza clásica",
+      "source": "dance",
+      "conditions": ""
+    },
+    {
+      "specialty": "594437",
+      "option": "danza-prof-contemporanea",
+      "level": null,
+      "subject": "Danza contemporánea",
+      "source": "dance",
+      "conditions": ""
+    },
+    {
+      "specialty": "594435",
+      "option": "danza-prof-espanola",
+      "level": null,
+      "subject": "Danza española",
+      "source": "dance",
+      "conditions": ""
+    },
+    {
+      "specialty": "594438",
+      "option": "danza-prof-flamenco",
+      "level": null,
+      "subject": "Danza flamenco",
+      "source": "dance",
+      "conditions": ""
+    },
+    {
+      "specialty": "595501",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Proxectos de cerámica artística",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595501",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Proxecto integrado",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595507",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Debuxo artístico",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595508",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Debuxo técnico",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595516",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Historia da cerámica",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595518",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Materiais e tecnoloxía: cerámica",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595522",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Medios informáticos",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595525",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Volume",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595523",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Formación e orientación laboral",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "596613",
+      "option": "prof-art-des-ceramica-artistica",
+      "level": null,
+      "subject": "Taller cerámico",
+      "source": "ceramic",
+      "conditions": ""
+    },
+    {
+      "specialty": "595507",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Fundamentos da representación e expresión visual",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595512",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Teoría da imaxe",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595516",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Historia da fotografía",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595515",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Teoría da imaxe",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595515",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Teoría fotográfica",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595515",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Proxectos de fotografía",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595515",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Proxecto integrado",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595521",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Linguaxe e tecnoloxía audiovisual",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595522",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Medios informáticos",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595523",
+      "option": "prof-art-des-fotografia",
+      "level": null,
+      "subject": "Formación e orientación laboral",
+      "source": "photo",
+      "conditions": ""
+    },
+    {
+      "specialty": "595507",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Debuxo aplicado á ilustración",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595507",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Proxectos de ilustración",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595508",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Representación espacial aplicada",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595512",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Proxectos de ilustración",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595516",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Historia da ilustración",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595515",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Fotografía",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595522",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Medios informáticos",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595523",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Formación e orientación laboral",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "596608",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Produción gráfica industrial",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "596614",
+      "option": "prof-art-des-ilustracion",
+      "level": null,
+      "subject": "Técnicas gráficas tradicionais",
+      "source": "illustration",
+      "conditions": ""
+    },
+    {
+      "specialty": "595509",
+      "option": "sup-desenho-interiores",
+      "level": null,
+      "subject": "Proxectos de deseño de interiores",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595512",
+      "option": "sup-desenho-grafico",
+      "level": null,
+      "subject": "Proxectos de deseño gráfico",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595510",
+      "option": "sup-desenho-moda",
+      "level": null,
+      "subject": "Proxectos de deseño de moda",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595511",
+      "option": "sup-desenho-produto",
+      "level": null,
+      "subject": "Proxectos de deseño de produto",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595502",
+      "option": "conservacion-arqueoloxicos",
+      "level": null,
+      "subject": "Prácticas de conservación e restauración",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595503",
+      "option": "conservacion-escultoricos",
+      "level": null,
+      "subject": "Prácticas de conservación e restauración",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595504",
+      "option": "conservacion-pictoricos",
+      "level": null,
+      "subject": "Prácticas de conservación e restauración",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595505",
+      "option": "conservacion-texteis",
+      "level": null,
+      "subject": "Prácticas de conservación e restauración",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "595506",
+      "option": "conservacion-grafico",
+      "level": null,
+      "subject": "Prácticas de conservación e restauración",
+      "source": "apd",
+      "conditions": "Segundo o currículo vixente e a distribución de materias do centro, no réxime transitorio das ensinanzas superiores."
+    },
+    {
+      "specialty": "593007",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Caracterización",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594007",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Caracterización",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593116",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594116",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593117",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Tecnoloxía do espectáculo",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594117",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Tecnoloxía do espectáculo",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593118",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Dramaturxia e escritura dramática",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594118",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Dramaturxia e escritura dramática",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593119",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594119",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593120",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Estética e historia da arte",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594120",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Estética e historia da arte",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593121",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Deseño do personaxe",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594121",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Deseño do personaxe",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593122",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación audiovisual",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594122",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación audiovisual",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593123",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación no teatro musical",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594123",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación no teatro musical",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593124",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación no teatro de texto",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594124",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación no teatro de texto",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593125",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Linguaxe musical aplicada",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594125",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Linguaxe musical aplicada",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593126",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Pedagoxía teatral",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594126",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Pedagoxía teatral",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593127",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Pianista acompañante",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594127",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Pianista acompañante",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593128",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Produción e xestión",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594128",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Produción e xestión",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593129",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Técnicas gráficas",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594129",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Técnicas gráficas",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593130",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Teoría do espectáculo",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594130",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Teoría do espectáculo",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593441",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Música e canto",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594441",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Música e canto",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593443",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594443",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593444",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Voz",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594444",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Voz",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593445",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Escenificación e dirección de actores",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594445",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Escenificación e dirección de actores",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593448",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Espazo escénico",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594448",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Espazo escénico",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593450",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Iluminación",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594450",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Iluminación",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593452",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación con obxectos",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594452",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación con obxectos",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593454",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación do xesto",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594454",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Interpretación do xesto",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593455",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Literatura dramática",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594455",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Literatura dramática",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593456",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Técnicas escénicas",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594456",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Técnicas escénicas",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "594449",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "593029",
+      "option": null,
+      "level": "sup-drama",
+      "subject": "Movemento",
+      "source": "drama",
+      "conditions": "Require que a materia se imparta no currículo e a dotación do posto."
+    },
+    {
+      "specialty": "590017",
+      "option": "deport-initial-atletismo",
+      "level": null,
+      "subject": "Bloque común de ensinanzas deportivas",
+      "source": "athletics",
+      "conditions": ""
+    },
+    {
+      "specialty": "590017",
+      "option": "deport-initial-atletismo",
+      "level": null,
+      "subject": "Bloque específico de atletismo",
+      "source": "athletics",
+      "conditions": "Require título de Técnico Deportivo Superior en Atletismo ou autorización da Administración nos supostos previstos pola norma."
+    },
+    {
+      "specialty": "590118",
+      "option": "deport-initial-atletismo",
+      "level": null,
+      "subject": "Primeiros auxilios",
+      "source": "athletics",
+      "conditions": ""
+    },
+    {
+      "specialty": "590017",
+      "option": "deport-final-atletismo",
+      "level": null,
+      "subject": "Bloque común de ensinanzas deportivas",
+      "source": "athletics",
+      "conditions": ""
+    },
+    {
+      "specialty": "590017",
+      "option": "deport-final-atletismo",
+      "level": null,
+      "subject": "Bloque específico de atletismo",
+      "source": "athletics",
+      "conditions": "Require título de Técnico Deportivo Superior en Atletismo ou autorización da Administración nos supostos previstos pola norma."
+    },
+    {
+      "specialty": "590017",
+      "option": "deport-higher-atletismo",
+      "level": null,
+      "subject": "Bloque común de ensinanzas deportivas",
+      "source": "athleticsHigher",
+      "conditions": ""
+    },
+    {
+      "specialty": "590017",
+      "option": "deport-higher-atletismo",
+      "level": null,
+      "subject": "Bloque específico de atletismo",
+      "source": "athleticsHigher",
+      "conditions": "Require título de Técnico Deportivo Superior en Atletismo ou autorización da Administración nos supostos previstos pola norma."
+    }
+  ],
+  "sources": {
+    "music": [
+      "RD 428/2013 — Música e Danza, anexo II",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2013-6485"
+    ],
+    "sup": [
+      "RD 427/2013 — Música superior, anexo III",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2013-6484"
+    ],
+    "dance": [
+      "RD 428/2013 — Música e Danza, anexo III",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2013-6485"
+    ],
+    "drama": [
+      "RD 588/2022 — Arte dramática, anexos V-VI",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2022-12014"
+    ],
+    "apd": [
+      "RD 1284/2002 — Artes plásticas e deseño, anexos V-VIII",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2002-24817"
+    ],
+    "ceramic": [
+      "RD 37/2010 — Cerámica artística, anexo III",
+      "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2010-1917"
+    ],
+    "photo": [
+      "RD 1432/2012 — Fotografía, anexo II",
+      "https://www.boe.es/eli/es/rd/2012/10/11/1432"
+    ],
+    "illustration": [
+      "RD 1433/2012 — Ilustración, anexo II",
+      "https://www.boe.es/eli/es/rd/2012/10/11/1433"
+    ],
+    "athletics": [
+      "RD 427/2023 — Atletismo, art. 26 e anexos VII-VIII",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2023-14427"
+    ],
+    "athleticsHigher": [
+      "RD 668/2013 — Atletismo superior, art. 16 e anexos VI-VII",
+      "https://www.boe.es/buscar/act.php?id=BOE-A-2013-10218"
+    ]
+  },
+  "retire_level_attributions": [
+    {
+      "level": "mus",
+      "specialty": "594401",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593001",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594402",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593003",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594403",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593006",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594404",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593008",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594405",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593009",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594406",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593014",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594408",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593030",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594409",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593088",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594410",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593032",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594411",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593031",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594413",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593090",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594414",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593035",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594415",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593036",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594417",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593092",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594418",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593093",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594419",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593052",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594420",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593053",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594422",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593058",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594423",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593059",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594424",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593066",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594425",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593101",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594426",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593072",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594427",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593074",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594428",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593075",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594429",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593076",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594430",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593080",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594431",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593077",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594432",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593102",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594433",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593078",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594434",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593079",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594461",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593081",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594462",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593087",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594463",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593091",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus",
+      "specialty": "594465",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593083",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593010",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593033",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593051",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593057",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593090",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593020",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593023",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "mus-sup",
+      "specialty": "593099",
+      "source": "RD 427/2013 — Música superior, anexo I"
+    },
+    {
+      "level": "danza",
+      "specialty": "594436",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "danza",
+      "specialty": "594437",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "danza",
+      "specialty": "594435",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    },
+    {
+      "level": "danza",
+      "specialty": "594438",
+      "source": "RD 428/2013 — Música e Danza, anexo I"
+    }
+  ]
+}

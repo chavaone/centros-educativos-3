@@ -17,11 +17,11 @@ from rest_framework.views import exception_handler as default_exception_handler
 from .models import (AcademicYear, Center, CenterFeature, CenterEducation, Feature, FeatureGroup, Province, Municipality,
                      CenterType, Ownership, EducationLevel, EducationOption, FPFamily, FPProgram, AnnualEducationOffer,
                      AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPFamily, AnnualFPVariant,
-                     TeachingBody, TeachingSpecialty)
+                     TeachingBody, TeachingSpecialty, AnnualEducationAuthorization, StaffingCatalog, StaffingPosition)
 from .sync import TEACHING_TYPES, TEACHING_CODES, OUT_OF_SCOPE_CODES, PROVINCES
 from .teaching import attributions_for, match_centers, specialty_code
 
-FILTERS = frozenset('year q province municipality type ownership education offered_education education_option fp_family fp_program fp_grade offer_status body specialty feature'.split())
+FILTERS = frozenset('year q province municipality type ownership education offered_education education_option fp_family fp_program fp_grade offer_status body specialty feature include_authorized documented_posts'.split())
 
 
 def error_handler(exc, context):
@@ -54,6 +54,9 @@ def check_params(request, allowed=()):
                         'body':r'\d{3}','specialty':r'\d{6}|5980\d{3}'}.items():
         if key in p and not re.fullmatch(pattern,p[key]):
             raise ValidationError({key:'Formato non válido.'})
+    for key in ('include_authorized','documented_posts'):
+        if key in p and p[key] not in ('true','false'):
+            raise ValidationError({key:'Use true ou false.'})
     if 'body' in p and 'specialty' in p and not specialty_code(p['specialty']).startswith(p['body']):
         raise ValidationError({'specialty':'A especialidade non pertence ao corpo.'})
 
@@ -87,10 +90,14 @@ def center_queryset(year):
         Prefetch('fp_programs', queryset=AnnualFPProgram.objects.select_related('program__family','source').prefetch_related(Prefetch('variants',queryset=AnnualFPVariant.objects.select_related('source'))).order_by('program__code')),
         Prefetch('fp_families_only', queryset=AnnualFPFamily.objects.select_related('family').order_by('family__code')),
     ) if year else AnnualEducationOffer.objects.none()
+    authorizations=AnnualEducationAuthorization.objects.filter(year=year).select_related('option__level','source')
+    staffing=StaffingCatalog.objects.filter(year=year).select_related('source','year').prefetch_related(Prefetch('positions',queryset=StaffingPosition.objects.select_related('specialty__body')))
     return public_centers().select_related('municipality__province','center_type','ownership','source').prefetch_related(
         Prefetch('education',queryset=CenterEducation.objects.select_related('level').order_by('level__code')),
         Prefetch('features',queryset=features,to_attr='public_values'),
-        Prefetch('annual_offers',queryset=offers,to_attr='public_offer')).order_by('name','code')
+        Prefetch('annual_offers',queryset=offers,to_attr='public_offer'),
+        Prefetch('education_authorizations',queryset=authorizations,to_attr='public_authorizations'),
+        Prefetch('staffing_catalogs',queryset=staffing,to_attr='public_staffing')).order_by('name','code')
 
 
 def named(obj):
@@ -108,7 +115,7 @@ def program_data(program):
 
 
 def option_data(option):
-    return dict(named(option), level=option.level.code)
+    return dict(named(option), level=option.level.code,kind=option.kind,stage=option.stage)
 
 
 def offer_data(c):
@@ -127,13 +134,25 @@ def offer_data(c):
             'fp_families':[dict(families[code],cycles_unknown=code in explicit) for code in sorted(families)],'fp_programs':programs}
 
 
+def staffing_data(c):
+    if not c.public_staffing:
+        return None
+    catalog=c.public_staffing[0]
+    return {'academic_year':catalog.year.label,'complete':catalog.complete,'source':source_data(catalog.source),
+            'positions':[{'category_code':p.category_code,'category_name':p.category_name,
+                          'specialty':dict(named(p.specialty),body=p.specialty.body.code) if p.specialty else None,
+                          'count':p.count} for p in catalog.positions.all()]}
+
+
 def center_data(c):
     # Raw pre-annual legacy JSON is not a public field contract; retain level codes only.
     return {'code':c.code,'name':c.name,'short_name':c.short_name,'province':named(c.municipality.province),'municipality':named(c.municipality),
             'center_type':named(c.center_type),'ownership':named(c.ownership),'locality':c.locality,'address':c.address,'postal_code':c.postal_code,
             'phone':c.phone,'email':c.email,'website':c.website,'location':{'lat':c.location.y,'lon':c.location.x} if c.location else None,
             'education':[{'code':e.level.code,'name':e.level.name,'details':{}} for e in c.education.all()],
-            'education_offer':offer_data(c),'features':{f.feature.code:f.value for f in c.public_values},
+            'education_offer':offer_data(c),
+            'authorized_education':[{'level':a.option.level.code,'option':named(a.option),'source':source_data(a.source),'official_label':a.official_label,'plan':a.plan} for a in c.public_authorizations],
+            'staffing_catalog':staffing_data(c),'features':{f.feature.code:f.value for f in c.public_values},
             'feature_evidence':{f.feature.code:{'source':source_data(f.source),'updated_at':f.updated_at.isoformat(),'year':f.year.start_year if f.year else None} for f in c.public_values},
             'public_notes':c.public_notes,'source':source_data(c.source),'verified_at':c.verified_at.isoformat() if c.verified_at else None,'updated_at':c.updated_at.isoformat()}
 
@@ -153,10 +172,20 @@ def filtered(qs,request,year):
         parent=EducationOption.objects.filter(code=option).values_list('level__code',flat=True).first()
         if parent and parent!=level:
             raise ValidationError({'education_option':'A opción non pertence á ensinanza.'})
-    if level:
-        qs=qs.filter(Exists(AnnualEducationLevel.objects.filter(offer__center=OuterRef('pk'),offer__year=year,level__code=level)))
-    if option:
-        qs=qs.filter(Exists(AnnualEducationOption.objects.filter(offer__center=OuterRef('pk'),offer__year=year,option__code=option)))
+    include_authorized=p.get('include_authorized')=='true'
+    if level or option:
+        if option:
+            actual=AnnualEducationOption.objects.filter(offer__center=OuterRef('pk'),offer__year=year,option__code=option)
+            if level: actual=actual.filter(option__level__code=level)
+        else:
+            actual=AnnualEducationLevel.objects.filter(offer__center=OuterRef('pk'),offer__year=year,level__code=level)
+        condition=Q(Exists(actual))
+        if include_authorized:
+            auth=AnnualEducationAuthorization.objects.filter(center=OuterRef('pk'),year=year)
+            if level: auth=auth.filter(option__level__code=level)
+            if option: auth=auth.filter(option__code=option)
+            condition |= Q(Exists(auth))
+        qs=qs.filter(condition)
     family,program,grade=(p.get(k) for k in ('fp_family','fp_program','fp_grade'))
     if grade and grade not in FPProgram.Grade.values:
         raise ValidationError({'fp_grade':'Grao de FP non válido.'})
@@ -175,8 +204,13 @@ def filtered(qs,request,year):
         if family and not program and not grade:
             condition |= Q(Exists(AnnualFPFamily.objects.filter(offer__center=OuterRef('pk'),offer__year=year,family__code=family)))
         qs=qs.filter(condition)
-    if p.get('specialty') or p.get('body'):
-        qs=match_centers(qs,year,p.get('specialty'),p.get('body'),family,program,grade,level,option)
+    if p.get('documented_posts')=='true':
+        posts=StaffingPosition.objects.filter(catalog__center=OuterRef('pk'),catalog__year=year,count__gt=0)
+        if p.get('body'): posts=posts.filter(specialty__body__code=p['body'])
+        if p.get('specialty'): posts=posts.filter(specialty__code=specialty_code(p['specialty']))
+        qs=qs.filter(Exists(posts))
+    elif p.get('specialty') or p.get('body'):
+        qs=match_centers(qs,year,p.get('specialty'),p.get('body'),family,program,grade,level,option,include_authorized)
     status=p.get('offer_status')
     if status:
         if status not in ('missing',*AnnualEducationOffer.Status.values):

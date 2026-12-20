@@ -149,7 +149,7 @@ class FPProgramForm(forms.ModelForm):
 class EducationOptionForm(forms.ModelForm):
     class Meta:
         model = EducationOption
-        fields = ['code', 'name', 'level']
+        fields = ['code', 'name', 'level', 'kind', 'stage']
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk:

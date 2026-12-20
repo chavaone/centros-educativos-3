@@ -251,6 +251,8 @@ class DirectorySync(models.Model):
 class EducationOption(NamedCode):
     """Catalogued modality, language, instrument or other detail of a level."""
     level = models.ForeignKey(EducationLevel, on_delete=models.PROTECT, related_name='options', verbose_name='ensinanza')
+    kind = models.CharField('tipo de opción', max_length=24, blank=True)
+    stage = models.CharField('grao ou ciclo', max_length=24, blank=True)
     class Meta(NamedCode.Meta):
         verbose_name = 'opción de ensinanza'
         verbose_name_plural = 'opcións de ensinanza'
@@ -463,3 +465,48 @@ class EducationSyncJob(models.Model):
 
     class Meta:
         ordering = ['-created_at', '-pk']
+
+
+class AnnualEducationAuthorization(models.Model):
+    """Official authorization is evidence of potential, not effective annual offer."""
+    center = models.ForeignKey(Center, on_delete=models.CASCADE, related_name='education_authorizations')
+    year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT)
+    option = models.ForeignKey(EducationOption, on_delete=models.PROTECT)
+    source = models.ForeignKey(DataSource, on_delete=models.PROTECT)
+    official_label = models.CharField(max_length=200)
+    plan = models.CharField(max_length=100, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['option__level__code', 'option__name']
+        constraints = [models.UniqueConstraint(fields=['center','year','option'], name='authorization_center_year_option_unique')]
+        verbose_name = 'ensinanza autorizada'
+        verbose_name_plural = 'ensinanzas autorizadas'
+
+
+class StaffingCatalog(models.Model):
+    """Documented posts, not staff identities, vacancies or actual staffing."""
+    center = models.ForeignKey(Center, on_delete=models.CASCADE, related_name='staffing_catalogs')
+    year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT)
+    source = models.ForeignKey(DataSource, on_delete=models.PROTECT)
+    complete = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['center','year'], name='staffing_center_year_unique')]
+        verbose_name = 'catálogo de postos docentes'
+        verbose_name_plural = 'catálogos de postos docentes'
+
+
+class StaffingPosition(models.Model):
+    catalog = models.ForeignKey(StaffingCatalog, on_delete=models.CASCADE, related_name='positions')
+    category_code = models.CharField(max_length=40)
+    category_name = models.CharField(max_length=200)
+    specialty = models.ForeignKey(TeachingSpecialty, on_delete=models.PROTECT, null=True, blank=True)
+    count = models.PositiveIntegerField(validators=[MaxValueValidator(10000)])
+
+    class Meta:
+        ordering = ['category_code']
+        constraints = [models.UniqueConstraint(fields=['catalog','category_code'], name='staffing_position_category_unique')]
+        verbose_name = 'posto docente catalogado'
+        verbose_name_plural = 'postos docentes catalogados'

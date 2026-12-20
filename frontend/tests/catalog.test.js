@@ -47,3 +47,16 @@ test('safe links and CSV formula guard; ordered exports include all rows',()=>{
   const text=csvText([{center:{...rows[0].center,name:'=HYPERLINK("x")'}}],{},x=>x,'gl')
   assert.match(text,/"'=HYPERLINK\(""x""\)"/)
 })
+
+test('authorization and catalogued posts remain separate from actual offer',()=>{
+  const cloned=structuredClone(data)
+  const c=cloned.centers.find(x=>x.code==='27999992')
+  c.authorized_education=[{level:'mus',option:{code:'piano',name:'Piano'}}]
+  cloned.attributions.attributions.push({specialty:{code:'594423',body:'594'},option:'piano',level:null,match_kind:'ordinary'})
+  c.staffing_catalog={complete:false,positions:[{specialty:{code:'597036',body:'597'},count:2}]}
+  assert.deepEqual(ids(filterCenters(cloned,filters({specialty:'594423',includeAuthorized:false}))),[])
+  assert.equal(filterCenters(cloned,filters({specialty:'594423'}))[0].match.kind,'authorized')
+  assert.deepEqual(ids(filterCenters(cloned,filters({specialty:'594423',option:'guitarra'}))),[])
+  assert.deepEqual(ids(filterCenters(cloned,filters({specialty:'597036',documentedPosts:true}))),['27999992'])
+  assert.deepEqual(ids(filterCenters(cloned,filters({specialty:'597031',documentedPosts:true,includeUnconfirmed:true}))),[])
+})

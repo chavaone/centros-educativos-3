@@ -1,7 +1,7 @@
 """Potential matches based only on annual offer and documented curriculum relationships."""
 import re
 from django.db.models import Exists, OuterRef, Q
-from .models import TeachingAttribution, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram
+from .models import TeachingAttribution, AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualEducationAuthorization
 
 
 def specialty_code(code):
@@ -18,7 +18,7 @@ def attributions_for(year, specialty=None, body=None):
     return qs
 
 
-def match_centers(qs, year, specialty=None, body=None, family=None, program=None, grade=None, level=None, option=None):
+def match_centers(qs, year, specialty=None, body=None, family=None, program=None, grade=None, level=None, option=None, include_authorized=False):
     if not year: return qs.none()
     attrs=attributions_for(year,specialty,body)
     progs=AnnualFPProgram.objects.filter(offer__center=OuterRef('pk'),offer__year=year,
@@ -35,6 +35,11 @@ def match_centers(qs, year, specialty=None, body=None, family=None, program=None
         if option:
             opts=opts.filter(option__code=option)
             # Stage-wide attribution is also compatible with an offered option of that stage.
-            levels=levels.filter(level__options__code=option)
+            levels=levels.filter(offer__options__option__code=option)
         match |= Q(Exists(levels)) | Q(Exists(opts))
+        if include_authorized:
+            auth=AnnualEducationAuthorization.objects.filter(center=OuterRef('pk'),year=year).filter(Q(option_id__in=attrs.filter(option__isnull=False).values('option_id'))|Q(option__level_id__in=attrs.filter(level__isnull=False).values('level_id')))
+            if level: auth=auth.filter(option__level__code=level)
+            if option: auth=auth.filter(option__code=option)
+            match |= Q(Exists(auth))
     return qs.filter(match)

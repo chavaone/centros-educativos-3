@@ -70,6 +70,17 @@ function date(value){return value?new Intl.DateTimeFormat(locale.value,{dateStyl
         <div v-for="p in offer.fp_programs" :key="p.code" class="program-row"><span class="center-code">{{p.code}}</span> <strong>{{p.name}}</strong><div class="small muted">{{p.family?.name}} · {{p.grade_label}}<span v-if="p.variants?.length"> · {{p.variants.map(variants).filter(Boolean).join(' / ')}}</span><span v-else> · {{t('variantsUnknown')}}</span></div></div>
         <div v-for="family in offer.fp_families.filter(f=>f.cycles_unknown)" :key="family.code" class="program-row">{{family.name}} — {{t('cyclesUnknown')}}</div>
       </template>
+      <h4>{{t('authorizedEducation')}}</h4>
+      <p class="small muted">{{t('authorizationNotice')}}</p>
+      <div v-for="a in c.authorized_education??[]" :key="a.option.code" class="program-row"><strong>{{a.option.name}}</strong><div class="small muted">{{a.official_label}}<span v-if="a.plan"> · {{a.plan}}</span> · <a v-if="safeLink(a.source?.url)" :href="safeLink(a.source.url)" target="_blank" rel="noopener noreferrer">{{a.source.name}}</a><span v-else>{{a.source?.name}}</span></div></div>
+      <p v-if="!c.authorized_education?.length" class="muted">{{t('unknownValue')}}</p>
+      <h4>{{t('staffingCatalog')}} <small v-if="c.staffing_catalog">{{c.staffing_catalog.academic_year}}</small></h4>
+      <p v-if="!c.staffing_catalog" class="muted">{{t('staffingUnknown')}}</p>
+      <template v-else>
+        <p class="small muted">{{t(c.staffing_catalog.complete?'staffingComplete':'staffingPartial')}} · <a v-if="safeLink(c.staffing_catalog.source?.url)" :href="safeLink(c.staffing_catalog.source.url)" target="_blank" rel="noopener noreferrer">{{c.staffing_catalog.source.name}}</a><span v-else>{{c.staffing_catalog.source?.name}}</span></p>
+        <p class="small muted">{{t('staffingNotice')}}</p>
+        <div v-for="p in c.staffing_catalog.positions" :key="p.category_code" class="program-row"><strong>{{p.category_name}}</strong> · {{p.count}} <span v-if="p.specialty" class="small muted">({{p.specialty.code}})</span></div>
+      </template>
       <template v-if="match.relations.length"><h4>{{t('attributionTitle')}}</h4><div v-for="(a,i) in match.relations" :key="i" class="program-row"><strong>{{a.specialty.name}}</strong> · {{a.subject||a.module?.name||a.option||a.level}}<div class="small muted">{{t(a.match_kind)}}<span v-if="a.conditions"> — {{a.conditions}}</span> · <a v-if="safeLink(a.source?.url)" :href="safeLink(a.source.url)" target="_blank" rel="noopener noreferrer">{{a.source.name}}</a><span v-else>{{a.source?.name}}</span></div></div></template>
       <h4>{{t('characteristics')}}</h4><p v-if="!grouped.length" class="muted">{{t('featureEmpty')}}</p>
       <section v-for="group in grouped" :key="group.code" class="feature-detail"><h5>{{label(group)}}</h5><dl class="detail-grid"><div v-for="d in group.values" :key="d.code"><dt>{{label(d)}}</dt><dd>{{valueText(d)}}<small class="d-block muted" v-if="c.feature_evidence?.[d.code]">{{c.feature_evidence[d.code].source?.name}} · {{date(c.feature_evidence[d.code].updated_at)}}</small></dd></div></dl></section>

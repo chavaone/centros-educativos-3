@@ -2,7 +2,7 @@
 export const emptyFilters = () => ({
   q:'', provinces:[], municipality:'', type:'', level:'', option:'', family:'', grade:'', program:'',
   body:'', specialty:'', offerStatus:'', features:{}, maxTime:'', maxDistance:'',
-  includeUnconfirmed:false, favoritesOnly:false,
+  includeUnconfirmed:false, includeAuthorized:true, documentedPosts:false, favoritesOnly:false,
 })
 export const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim()
 export const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj ?? {},key)
@@ -38,6 +38,11 @@ export function selectedAttributes(catalog,f) {
 }
 function programPass(p,f) { return (!f.family||p.family?.code===f.family)&&(!f.grade||p.grade===f.grade)&&(!f.program||p.code===f.program) }
 export function teachingMatch(center,f,index) {
+  if(f.documentedPosts) {
+    const posts=(center.staffing_catalog?.positions??[]).filter(p=>p.count>0&&(!f.body||p.specialty?.body===f.body)&&(!f.specialty||p.specialty?.code===f.specialty))
+    const educational=teachingMatch(center,{...f,documentedPosts:false,body:'',specialty:'',includeUnconfirmed:false},index)
+    return {pass:posts.length>0&&educational.pass,kind:posts.length?'staffing':'noMatch',relations:[]}
+  }
   const offer=center.education_offer
   const attrFilter=!!(f.body||f.specialty)
   const hasFPFilter=!!(f.family||f.grade||f.program)
@@ -62,6 +67,11 @@ export function teachingMatch(center,f,index) {
   if(attrs.size) {
     const relations=[...attrs]
     return {pass:true,kind:relations.some(a=>a.match_kind==='ordinary')?'ordinary':'conditional',relations}
+  }
+  if(f.includeAuthorized&&!hasFPFilter&&f.level!=='fp') {
+    const authorized=(center.authorized_education??[]).filter(a=>(!f.level||a.level===f.level)&&(!f.option||a.option.code===f.option))
+    const relations=[...new Set(authorized.flatMap(a=>[...(index.level.get(a.level)??[]),...(index.option.get(a.option.code)??[])]))]
+    if(authorized.length&&(!attrFilter||relations.length)) return {pass:true,kind:'authorized',relations:attrFilter?relations:[]}
   }
   const insufficient=!offer||offer.status==='partial'||(attrFilter&&stagesMatch&&fpMatches)
   return {pass:f.includeUnconfirmed&&insufficient,kind:insufficient?'unknown':'noMatch',relations:[]}

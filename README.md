@@ -1,6 +1,6 @@
-# Centros Educativos de Galicia 3 — versión 0.6.0
+# Centros Educativos de Galicia 3 — versión 0.7.0
 
-Backend 0.5 y frontend público 0.6. Django 5.2 LTS, PostgreSQL 16/PostGIS y DRF; Vue 3, Vite, Bootstrap 5 y Leaflet. Sin vacantes ni almacenamiento de datos de visitantes en Django. OSRM es un servicio independiente. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
+Backend y frontend público 0.7. Django 5.2 LTS, PostgreSQL 16/PostGIS y DRF; Vue 3, Vite, Bootstrap 5 y Leaflet. Sin vacantes ni almacenamiento de datos de visitantes en Django. OSRM es un servicio independiente. Licencia prevista AGPL-3.0, siguiendo el proyecto original (véase NOTICE).
 
 ## Frontend 0.6
 
@@ -182,4 +182,28 @@ Para actualizar en Portainer, esperar al resultado de GitHub Actions y descargar
 
 En `/gestion/oferta/`, «Descargar e comparar todas as ensinanzas» reúne todas las fuentes de FP configuradas para el curso y todos los filtros generales disponibles en una sola comparación. Las descargas oficiales (completas o parciales) se ejecutan en el servicio `education-worker` incluido en el Compose, sin mantener abierta la petición HTTP. Sigue disponible la importación CSV manual.
 
-La comparación es positiva: los errores de descarga se muestran como avisos, no como ausencia de oferta. La revisión de directorio y enseñanzas se organiza en pestañas, con selección por sección y aplicación conjunta; no se eliminan enseñanzas automáticamente. Esta mejora de la sincronización no amplía por sí sola el catálogo de instrumentos, modalidades deportivas ni atribuciones.
+La comparación es positiva: los errores de descarga se muestran como avisos, no como ausencia de oferta. La revisión de directorio y enseñanzas se organiza en pestañas, con selección por sección y aplicación conjunta; no se eliminan enseñanzas automáticamente. La versión 0.7 amplía la comparación con las autorizaciones detalladas y las separa de la oferta efectiva.
+
+
+### Enseñanzas detalladas y catálogo de puestos (0.7)
+
+- El catálogo de opciones añade tipo y grado/ciclo: instrumentos de música, especialidades de danza, idiomas, títulos de artes y diseño, modalidades de deporte y otras enseñanzas especiales. Las denominaciones oficiales desconocidas se proponen como nuevas opciones para revisión; no se les atribuyen especialidades sin base documental.
+- La descarga completa, o «Descargar autorizacións detalladas» en las descargas parciales, consulta las fichas de los centros públicos de enseñanzas especiales. La sección oficial **Listaxe de ensinos autorizados no centro** no garantiza oferta efectiva; se conserva independientemente por curso, opción, denominación, plan y fuente. La comparación solo propone altas. Una ausencia o fallo de descarga no elimina registros.
+- Se incorporan atribuciones normativas más específicas para el curso 2026/27 (música, danza, arte dramática, títulos artísticos y atletismo). Las restantes enseñanzas deportivas y títulos sin correspondencia revisada quedan sin atribución específica. Las relaciones condicionadas incluyen su condición explícita y fuente; no se presumen plazas.
+- La API v1 mantiene el formato previo e incorpora `authorized_education` y `staffing_catalog` (nulo si no hay documento), y `kind`/`stage` en los metadatos de opciones. En `/api/v1/centers/`, `include_authorized=true` amplía los filtros de enseñanzas y atribuciones; `documented_posts=true` filtra puestos positivos documentados, usando cuerpo y especialidad cuando se indican, independientemente de las atribuciones normativas. El frontend muestra estas evidencias por separado.
+- En la ficha privada, pestaña **Postos docentes**, se puede consultar el catálogo agregado por curso. No se almacenan nombres, ocupantes ni vacantes, y no se presume ausencia de puestos cuando no hay catálogo o es parcial.
+
+La Orden de 27 de julio de 2026 (DOG 160, 25 de agosto, anexos I–III) documenta centros modificados, no toda la plantilla de Galicia. Se importan únicamente puestos docentes, no unidades ni categorías inventadas. Las categorías sin correspondencia inequívoca conservan su código original, sin asociar una especialidad. Simulación primero, desde la consola del contenedor backend:
+
+```sh
+python manage.py import_staff_catalog --year 2026 --dog-2026
+python manage.py import_staff_catalog --year 2026 --dog-2026 --apply
+````
+
+Si hay centros excluidos, revise sus códigos y solo entonces repita con `--skip-missing`. Se rechazan diferencias respecto a un catálogo existente salvo que se indique explícitamente `--replace`. Para otras fuentes, CSV UTF-8 separado por punto y coma con cabecera exacta `center_code;category_code;category_name;specialty_code;count` y código de especialidad vacío si no está documentado:
+
+```sh
+python manage.py import_staff_catalog --year 2026 --csv /tmp/postos.csv --source-name 'Fonte oficial' --source-url 'https://exemplo.gal/documento'
+````
+
+Se exige `--apply` para escribir; `--complete` únicamente para fichas completas acreditadas por el CSV. Las fuentes y sus limitaciones deben revisarse antes de confirmar. Los analizadores se prueban con casos reproducibles; el primer uso real de cada fuente debe comprobar el formato devuelto en el servidor.

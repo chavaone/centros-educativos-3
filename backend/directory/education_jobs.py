@@ -3,7 +3,7 @@ import logging
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
-from . import education_sync, general_sync
+from . import education_sync, general_sync, detail_sync
 from .models import AcademicYear, EducationSyncJob
 
 logger = logging.getLogger(__name__)
@@ -19,12 +19,14 @@ def is_current_year(year):
 def enqueue(year, mode, targets, actor):
     # Serialize identical requests (e.g. double-click) for this academic year.
     year = AcademicYear.objects.select_for_update().get(pk=year.pk)
-    if mode not in ('full', 'fp', 'general'):
+    if mode not in ('full', 'fp', 'general', 'detail'):
         raise ValueError('Tipo de descarga non recoñecido.')
     if mode == 'full':
         targets = list(general_sync.TARGETS)
     elif mode == 'fp':
         targets = []
+    elif mode == 'detail':
+        targets = ['deport']
     else:
         targets = sorted(set(targets))
         if not targets or any(t not in general_sync.TARGETS for t in targets):
@@ -40,7 +42,7 @@ def enqueue(year, mode, targets, actor):
         return existing
     return EducationSyncJob.objects.create(
         year=year, mode=mode, targets=targets, created_by=actor,
-        total=len(targets) + int(mode in ('full', 'fp')),
+        total=len(targets) + int(mode in ('full', 'fp')) + int(mode in ('full','detail')),
     )
 
 
@@ -59,7 +61,7 @@ def run_job(job):
     def progress():
         EducationSyncJob.objects.filter(pk=job.pk).update(completed=F('completed') + 1)
 
-    rows, skipped, checksums = [], [], {}
+    rows, skipped, checksums, discovered = [], [], {}, []
     try:
         job.year.refresh_from_db()
         if job.mode != 'fp' and not is_current_year(job.year):
@@ -78,11 +80,17 @@ def run_job(job):
             try:
                 found, warnings, hashes = general_sync.fetch_general(job.year.start_year, job.targets, progress=progress)
             except (OSError, ValueError) as exc:
-                if not checksums:
+                if not checksums and job.mode not in ('full','detail'):
                     raise
                 skipped.append({'code': 'Xunta', 'reason': str(exc) if isinstance(exc, ValueError) else 'Fonte temporalmente non dispoñible.'})
             else:
-                rows.extend(found); skipped.extend(warnings); checksums.update(hashes)
+                discovered=found
+                if job.mode!='detail':rows.extend(found);checksums.update(hashes)
+                skipped.extend(warnings)
+        if job.mode in ('full','detail'):
+            found,warnings,hashes=detail_sync.fetch_details(job.year.start_year,discovered)
+            rows.extend(found);skipped.extend(warnings);checksums.update(hashes)
+            progress()
         if not checksums:
             raise ValueError('Non se verificou ningunha fonte.')
         # Commit the comparison and its link together. A process interruption

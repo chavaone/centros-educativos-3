@@ -1,0 +1,15 @@
+{% extends 'management/base.html' %}
+{% block title %}Descarga de ensinanzas{% endblock %}
+{% block head %}{% if pending %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'management:offer_sync' %}">← Sincronización de ensinanzas</a>
+<header class="heading"><div><h1>Descarga de ensinanzas · {{ job.year }}</h1><p>{{ job.created_at|date:'d/m/Y H:i' }}</p></div><span class="pill {% if pending %}amber{% else %}neutral{% endif %}">{{ job.get_status_display }}</span></header>
+<section class="panel" aria-live="polite">
+{% if pending %}
+<h2>{% if job.status == 'queued' %}Agardando polo worker{% else %}Consultando as fontes oficiais e preparando a comparación{% endif %}</h2>
+<progress class="sync-progress" value="{{ job.completed }}" max="{{ job.total }}"></progress>
+<p>{{ job.completed }} de {{ job.total }} consultas completadas. A preparación da comparación pode levar máis tempo.</p>
+<p>Pode pechar esta páxina e volver desde as descargas recentes. A páxina actualízase automaticamente.</p>
+{% else %}<h2>Non se puido rematar a descarga</h2><p>{{ job.error }}</p><p>Non se aplicou ningún cambio. Pode volver preparar a comparación.</p>{% endif %}
+</section>
+{% endblock %}

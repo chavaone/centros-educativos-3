@@ -10,10 +10,10 @@ from django.db import connection, connections
 from django.test import TestCase, SimpleTestCase, TransactionTestCase
 from django.urls import reverse
 from jsonschema import Draft202012Validator, FormatChecker
-from directory import api, education_sync, general_sync
+from directory import api, education_sync, general_sync, education_jobs
 from directory.models import (AcademicYear, Center, CenterType, Ownership, Municipality, Province, AnnualEducationOffer,
     AnnualEducationLevel, AnnualEducationOption, AnnualFPProgram, AnnualFPVariant, DataSource, EducationLevel,
-    EducationOption, FPProgram, Feature, CenterFeature, TeachingAttribution, TeachingSpecialty, EducationSync)
+    EducationOption, FPProgram, Feature, CenterFeature, TeachingAttribution, TeachingSpecialty, EducationSync, EducationSyncJob)
 
 
 def validate(name,data):
@@ -130,8 +130,55 @@ class ContractTests(TestCase):
         row={'center':self.center.code,'kind':'level','code':'eso','center_type':'IES','section':'general-eso','source':{'name':'Xunta test','url':general_sync.SEARCH_URL}}
         with patch('django.utils.timezone.localdate',return_value=date(2026,12,19)),patch('directory.general_sync.fetch_general',return_value=([row],[],{'general-eso':'hash'})) as fetch:
             r=self.client.post(url,{'action':'general','year':self.year.pk,'targets':['eso'],'confirmed':'on'},secure=True)
-            self.assertEqual(r.status_code,302);fetch.assert_called_once_with(2026,['eso'])
+            self.assertEqual(r.status_code,302)
+            fetch.assert_not_called()
+            self.assertFalse(EducationSync.objects.exists())
+            job=education_jobs.claim()
+            self.assertContains(self.client.get(r.url,secure=True),'Consultando as fontes')
+            education_jobs.run_job(job)
+            self.assertEqual(fetch.call_args.args,(2026,['eso']))
         self.assertEqual(EducationSync.objects.count(),1)
+        job.refresh_from_db()
+        self.assertEqual(job.status,'done')
+        self.assertRedirects(self.client.get(r.url,secure=True),reverse('management:offer_sync_detail',args=[job.batch_id]))
+
+    def test_full_form_all_targets_and_partial_failure(self):
+        user=get_user_model().objects.create_superuser(username='editor',password='test-password')
+        self.client.force_login(user)
+        url=reverse('management:offer_sync')
+        data={'action':'full','year':self.year.pk,'confirmed':'on'}
+        with patch('django.utils.timezone.localdate',return_value=date(2026,12,19)):
+            with patch('directory.education_sync.fetch_fp',side_effect=OSError('unavailable')),patch('directory.general_sync.fetch_general') as fetch:
+                fetch.return_value=([{'center':self.center.code,'kind':'level','code':'eso','center_type':'IES','section':'general-eso','source':{'name':'Xunta test','url':general_sync.SEARCH_URL}}],[],{'general-eso':'hash'})
+                first=self.client.post(url,data,secure=True)
+                self.assertEqual(first.status_code,302)
+                self.assertEqual(self.client.post(url,data,secure=True).url,first.url)
+                self.assertEqual(EducationSyncJob.objects.count(),1)
+                job=education_jobs.claim()
+                self.assertEqual(job.targets,list(general_sync.TARGETS))
+                education_jobs.run_job(job)
+                job.refresh_from_db()
+                self.assertEqual(job.status,'done')
+                self.assertEqual(job.completed,job.total)
+                self.assertEqual(job.batch.plan['skipped'][0]['code'],'FP')
+                self.assertFalse(AnnualEducationOffer.objects.exists())
+                self.assertContains(self.client.get(reverse('management:offer_sync_detail',args=[job.batch_id]),secure=True),'data-review-tab',count=2)
+            targets=['inf','prim','eso','bac','idiomas']
+            response=self.client.post(url,{'action':'general','year':self.year.pk,'targets':targets,'confirmed':'on'},secure=True)
+            self.assertEqual(response.status_code,302)
+            self.assertEqual(set(education_jobs.claim().targets),set(targets))
+
+    def test_worker_failure_keeps_database_unchanged(self):
+        with patch('django.utils.timezone.localdate',return_value=date(2026,12,19)):
+            job=education_jobs.enqueue(self.year,'general',['eso'],'editor')
+            with patch('directory.general_sync.fetch_general',side_effect=ValueError('Fonte non verificada')):
+                education_jobs.run_job(education_jobs.claim())
+            job.refresh_from_db()
+            self.assertEqual(job.status,'failed')
+            self.assertIn('Fonte non verificada',job.error)
+            self.assertFalse(EducationSync.objects.exists())
+            self.assertFalse(AnnualEducationOffer.objects.exists())
+
     def test_attributions_and_categories(self):
         self.assertTrue(TeachingAttribution.objects.filter(specialty__code='590053',level__code='eso').exists())
         self.assertTrue(TeachingAttribution.objects.filter(module__program__grade='basic').exists())

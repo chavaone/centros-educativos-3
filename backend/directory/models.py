@@ -438,3 +438,28 @@ class EducationSync(models.Model):
         ordering = ['-created_at','-pk']
         verbose_name = 'sincronización de ensinanzas'
         verbose_name_plural = 'sincronizacións de ensinanzas'
+
+
+class EducationSyncJob(models.Model):
+    """Durable download request; its comparison is created only after verification."""
+    class Status(models.TextChoices):
+        QUEUED = 'queued', 'En cola'
+        RUNNING = 'running', 'En execución'
+        DONE = 'done', 'Rematada'
+        FAILED = 'failed', 'Con erros'
+
+    year = models.ForeignKey(AcademicYear, on_delete=models.PROTECT)
+    created_by = models.CharField(max_length=150)
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.QUEUED, db_index=True)
+    mode = models.CharField(max_length=10)
+    targets = models.JSONField(default=list, blank=True)
+    completed = models.PositiveIntegerField(default=0)
+    total = models.PositiveIntegerField(default=0)
+    error = models.TextField(blank=True)
+    batch = models.OneToOneField(EducationSync, on_delete=models.PROTECT, null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']

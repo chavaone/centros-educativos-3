@@ -9,9 +9,9 @@ from django.db.models import Q, Exists, OuterRef, Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
-from . import education_sync, general_sync
+from . import education_sync, general_sync, education_jobs
 from .models import (AcademicYear, Center, EducationLevel, EducationOption, EducationSync, DirectorySync,
-                     AnnualEducationOffer, AnnualFPProgram, TeachingBody, TeachingSpecialty, FPModule, TeachingAttribution)
+                     AnnualEducationOffer, AnnualFPProgram, TeachingBody, TeachingSpecialty, FPModule, TeachingAttribution, EducationSyncJob)
 from .teaching import attributions_for
 from .management_views import require
 
@@ -23,26 +23,26 @@ class FPDownloadForm(forms.Form):
     year = forms.ModelChoiceField(label='Curso académico',queryset=AcademicYear.objects.filter(start_year__in=education_sync.FP_SOURCES),empty_label=None)
 
 
-class GeneralDownloadForm(forms.Form):
+class CurrentOfferForm(forms.Form):
     year = forms.ModelChoiceField(label='Curso académico actual',queryset=AcademicYear.objects.filter(is_current=True),empty_label=None)
-    targets = forms.MultipleChoiceField(label='Ensinanzas (ata catro por comparación)',choices=[],widget=forms.SelectMultiple(attrs={'size':12}))
-    confirmed = forms.BooleanField(label='Confirmo que consulto a oferta efectiva do curso actual. O directorio non identifica o curso; excluirei as ensinanzas só autorizadas na revisión.')
+    confirmed = forms.BooleanField(label='Confirmo que consulto a oferta do curso actual. O buscador non identifica o curso; excluirei as ensinanzas só autorizadas na revisión.')
+
+    def clean_year(self):
+        year = self.cleaned_data['year']
+        if not education_jobs.is_current_year(year):
+            raise forms.ValidationError('O buscador só fornece a oferta actual, non a histórica.')
+        return year
+
+
+class GeneralDownloadForm(CurrentOfferForm):
+    targets = forms.MultipleChoiceField(label='Ensinanzas',choices=[],widget=forms.SelectMultiple(attrs={'size':12}))
+
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         levels={x.code:x.name for x in EducationLevel.objects.all()}
         options={x.code:x.name for x in EducationOption.objects.all()}
         self.fields['targets'].choices=[(k,levels.get(k,v[3])) for k,v in general_sync.LEVELS.items()]+[(k,levels.get(v[0],v[0])+' — '+options.get(k,v[2])) for k,v in general_sync.OPTIONS.items()]
-    def clean_targets(self):
-        targets=self.cleaned_data['targets']
-        if len(targets)>4:raise forms.ValidationError('Seleccione ata catro ensinanzas por comparación.')
-        return targets
-    def clean_year(self):
-        year=self.cleaned_data['year']
-        from django.utils.timezone import localdate
-        today=localdate()
-        if year.start_year != (today.year if today.month>=9 else today.year-1):
-            raise forms.ValidationError('O buscador só fornece a oferta actual, non a histórica.')
-        return year
+        self.order_fields(['year','targets','confirmed'])
 
 
 class CSVOfferForm(forms.Form):
@@ -66,23 +66,39 @@ def offer_sync(request):
     require(request,'view_educationsync',*READ_OFFER)
     action=request.POST.get('action') if request.method=='POST' else None
     current=AcademicYear.objects.filter(is_current=True).first()
-    download=FPDownloadForm(request.POST if action=='fp' else None,initial={'year':current})
-    general=GeneralDownloadForm(request.POST if action=='general' else None,initial={'year':current,'targets':['inf','prim','eso','bac']})
-    upload=CSVOfferForm(request.POST if action=='csv' else None,request.FILES if action=='csv' else None,initial={'year':current})
+    full=CurrentOfferForm(request.POST if action=='full' else None,initial={'year':current},auto_id='full_%s')
+    download=FPDownloadForm(request.POST if action=='fp' else None,initial={'year':current},auto_id='fp_%s')
+    general=GeneralDownloadForm(request.POST if action=='general' else None,initial={'year':current,'targets':[]},auto_id='general_%s')
+    upload=CSVOfferForm(request.POST if action=='csv' else None,request.FILES if action=='csv' else None,initial={'year':current},auto_id='csv_%s')
     if request.method=='POST':
         require(request,'add_educationsync')
-        form={'fp':download,'csv':upload,'general':general}.get(action)
+        form={'full':full,'fp':download,'csv':upload,'general':general}.get(action)
         if not form: raise PermissionDenied
         if form.is_valid():
             d=form.cleaned_data; year=d['year']
             try:
-                rows,excluded,checksums=(education_sync.fetch_fp(year.start_year) if action=='fp' else general_sync.fetch_general(year.start_year,d['targets']) if action=='general' else education_sync.csv_offer(d['file'].read(),year.start_year,d['level'],d['option'],verified_public=d['confirmed']))
+                if action != 'csv':
+                    job=education_jobs.enqueue(year,action,d.get('targets',[]),request.user.get_username())
+                    return redirect('management:offer_sync_job',pk=job.pk)
+                rows,excluded,checksums=education_sync.csv_offer(d['file'].read(),year.start_year,d['level'],d['option'],verified_public=d['confirmed'])
                 batch=education_sync.prepare(year,rows,excluded,checksums,request.user.get_username())
                 return redirect('management:offer_sync_detail',pk=batch.pk)
             except (OSError,ValueError,ValidationError) as exc:
                 form.add_error(None,f'Non se puido preparar a comparación: {exc}')
     batches=EducationSync.objects.defer('plan','applied_selection').select_related('year')[:30]
-    return render(request,'management/offer_sync.html',{'download':download,'general':general,'upload':upload,'batches':batches})
+    jobs=EducationSyncJob.objects.select_related('year','batch').defer('batch__plan','batch__applied_selection')[:15]
+    return render(request,'management/offer_sync.html',{'full':full,'download':download,'general':general,'upload':upload,'batches':batches,'jobs':jobs,'targets_count':len(general_sync.TARGETS)})
+
+
+@staff_member_required
+@never_cache
+@require_http_methods(['GET'])
+def offer_sync_job(request,pk):
+    require(request,'view_educationsync',*READ_OFFER)
+    job=get_object_or_404(EducationSyncJob.objects.select_related('year'),pk=pk)
+    if job.status==EducationSyncJob.Status.DONE and job.batch_id:
+        return redirect('management:offer_sync_detail',pk=job.batch_id)
+    return render(request,'management/offer_sync_job.html',{'job':job,'pending':job.status in ('queued','running')})
 
 
 @staff_member_required

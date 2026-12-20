@@ -117,7 +117,7 @@ Véxanse as fontes, cobertura e límites en [backend/directory/data/README.md](b
 
 1. **Actualización:** copia de seguridade PostgreSQL, esperar a que Actions publique a imaxe e actualizar o stack de Portainer mantendo o volume. O arranque aplica 0008–0010; non hai que repetir a importación legacy.
 2. **Directorio:** en `/gestion/sincronizacion/`, preparar unha nova comparación, revisar e aplicar a titularidade/tipo dos centros públicos. En `/gestion/calidade/`, revisar centros activos non publicables. A API exclúe os centros inactivos, non públicos, de titularidade descoñecida ou fóra do ámbito docente documentado. Non se borran centros nin se publican altas pendentes automaticamente.
-3. **Oferta xeral:** en `/gestion/oferta/`, seleccionar o curso actual, ata catro filtros de ensinanza por consulta (infantil, primaria, ESO, Bacharelato, adultos, idiomas, artísticas, etc.) e confirmar que o buscador oficial corresponde á oferta efectiva dese curso. O directorio non identifica o ano nin acredita por si mesmo a oferta efectiva: revisar cada proposta. Se unha consulta falla ou non é verificable, non se engaden datos desa consulta. Non se infire a ausencia de ensinanza a partir de ausencias ou erros.
+3. **Oferta xeral:** en `/gestion/oferta/`, seleccionar o curso actual e todos os filtros de ensinanza necesarios (infantil, primaria, ESO, Bacharelato, adultos, idiomas, artísticas, etc.) e confirmar que o buscador oficial corresponde á oferta efectiva dese curso. O directorio non identifica o ano nin acredita por si mesmo a oferta efectiva: revisar cada proposta. Se unha consulta falla ou non é verificable, non se engaden datos desa consulta. Non se infire a ausencia de ensinanza a partir de ausencias ou erros.
 4. **Oferta FP:** a descarga conserva quendas/modalidades só se aparecen explicitamente na fonte. Revisar e seleccionar cambios por sección. As ofertas sincronizadas son parciais; non se eliminan valores por ausencia na fonte. Pode protexerse a oferta anual de edicións automáticas. As propostas de oferta preparadas coa versión anterior deben volver xerarse.
 5. **Características:** sete categorías de referencia, novas definicións sen valores inventados e conservación dos códigos e valores previos. As novas categorías poden engadirse desde o editor.
 6. **Atribucións:** 600 relacións adicionais de FP básica e especialización, ampliación de materias galegas e ensinanzas artísticas, e distinción de atribución ordinaria/condicionada. Cobertura parcial; non se deducen postos.
@@ -176,3 +176,10 @@ python manage.py import_features caracteristicas.csv --year 2026 --apply
 ```
 
 Para actualizar en Portainer, esperar al resultado de GitHub Actions y descargar la nueva imagen con el volumen PostgreSQL existente. El arranque ejecuta las migraciones y `collectstatic`; no es necesaria una nueva instalación, dominio ni variables de entorno. Hacer copia de seguridad antes de actualizar.
+
+
+### Sincronización completa y revisión por pestañas
+
+En `/gestion/oferta/`, «Descargar e comparar todas as ensinanzas» reúne todas las fuentes de FP configuradas para el curso y todos los filtros generales disponibles en una sola comparación. Las descargas oficiales (completas o parciales) se ejecutan en el servicio `education-worker` incluido en el Compose, sin mantener abierta la petición HTTP. Sigue disponible la importación CSV manual.
+
+La comparación es positiva: los errores de descarga se muestran como avisos, no como ausencia de oferta. La revisión de directorio y enseñanzas se organiza en pestañas, con selección por sección y aplicación conjunta; no se eliminan enseñanzas automáticamente. Esta mejora de la sincronización no amplía por sí sola el catálogo de instrumentos, modalidades deportivas ni atribuciones.

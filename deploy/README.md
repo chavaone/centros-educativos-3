@@ -1,6 +1,6 @@
 # Despliegue con GitHub Actions y Portainer (0.6)
 
-El **único Compose de producción** es `deploy/compose.yml`. Incluye los servicios `db` (PostgreSQL/PostGIS), `backend` (Django) y `frontend` (Vue estático servido por Nginx). OSRM sigue siendo un servicio independiente accesible por HTTPS desde el navegador. El archivo `docker-compose.yml` de la raíz se conserva para desarrollo local del backend.
+El **único Compose de producción** es `deploy/compose.yml`. Incluye los servicios `db` (PostgreSQL/PostGIS), `backend` (Django), `education-worker` (descargas de enseñanzas en segundo plano, misma imagen Django y misma base de datos) y `frontend` (Vue estático servido por Nginx). OSRM sigue siendo un servicio independiente accesible por HTTPS desde el navegador. El archivo `docker-compose.yml` de la raíz se conserva para desarrollo local del backend.
 
 ## 1. GitHub Actions y GHCR
 
@@ -23,7 +23,7 @@ Si los paquetes son privados, autorizar GHCR en Portainer (usuario de GitHub con
 2. Esperar que el workflow termine correctamente (ambas imágenes publicadas).
 3. En el stack existente, mantener **Compose path: `deploy/compose.yml`** y la rama `refs/heads/main`. Mantener todas las variables actuales y añadir, si se quiere, las variables opcionales del frontend de `deploy/portainer.env.example`. Los valores por defecto publican 8087 en localhost y usan el OSRM histórico.
 4. Si se había desplegado un stack separado **solo para el frontend**, detenerlo o eliminarlo antes de actualizar para liberar el puerto 8087. No eliminar el stack que contiene PostgreSQL ni el volumen de datos.
-5. Pull and redeploy / Re-pull image. Comprobar que aparecen los tres servicios y están saludables.
+5. Pull and redeploy / Re-pull image. Comprobar que aparecen los cuatro servicios, el backend y la base de datos están saludables y el worker está en ejecución.
 
 ### Primera instalación
 
@@ -82,3 +82,8 @@ Guardar una copia fuera del servidor. Volver a una imagen anterior no revierte a
 ## Configuración del frontend
 
 La configuración se lee al iniciar Nginx. Variables opcionales: FRONTEND_PORT (8087 por defecto), FRONTEND_IMAGE, OSRM_URL, OSRM_BATCH_SIZE (75 destinos), GEOCODER_URL, MAP_TILE_URL y MAP_TILE_ATTRIBUTION. No son secretos. Los datos personales no pasan por Django: las coordenadas del origen se envían directamente a OSRM cuando el usuario pide calcular rutas. Los filtros y favoritos se guardan en el navegador; el frontend no contiene una copia de la BD. Verificar el funcionamiento con datos reales antes de producción.
+
+
+### Descarga completa de enseñanzas
+
+El servicio `education-worker` consume las comparaciones de enseñanza pendientes, sin Redis ni puertos adicionales. Al actualizar el stack, se añadirá automáticamente; el servicio espera a que el backend esté saludable después de migrar. La descarga desde `/gestion/oferta/` ya no depende de la duración de la petición HTTP. Puede cerrarse la pestaña y recuperar el resultado desde «Descargas recentes». Un reinicio del worker vuelve a poner en cola las descargas interrumpidas; ninguna modificación de los centros se efectúa sin la revisión y aplicación explícita. Si una descarga permanece en cola, compruebe los logs del servicio `education-worker`.

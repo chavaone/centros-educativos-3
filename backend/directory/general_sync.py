@@ -138,7 +138,7 @@ def fetch_target(target,year):
     return rows,skipped,hashlib.sha256(raw).hexdigest()
 
 
-def fetch_general(year,targets):
+def fetch_general(year,targets,progress=None):
     targets=list(dict.fromkeys(targets))
     if not targets or any(t not in TARGETS for t in targets):raise ValueError('Seleccione ensinanzas válidas.')
     # Each filter is independently verified. An unavailable filter contributes
@@ -153,7 +153,9 @@ def fetch_general(year,targets):
                 # Do not expose session tokens or raw URLs to the review.
                 message=str(exc) if isinstance(exc,ValueError) else 'Fonte temporalmente non dispoñible; volva comparar.'
                 skipped.append({'code':target,'reason':message})
-                continue
-            rows.extend(found);skipped.extend(warnings);checksums[f'general-{target}']=digest
+            else:
+                rows.extend(found);skipped.extend(warnings);checksums[f'general-{target}']=digest
+            if progress is not None:
+                progress()
     if not checksums:raise ValueError('Non se puido verificar ningunha das ensinanzas solicitadas. '+ '; '.join(x['code']+': '+x['reason'] for x in skipped))
     return rows,skipped,checksums

@@ -16,7 +16,7 @@ services:
   backend:
     image: ${BACKEND_IMAGE:-ghcr.io/chavaone/centros-educativos-3-backend:latest}
     restart: unless-stopped
-    environment:
+    environment: &backend-environment
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-centros}
       POSTGRES_USER: ${POSTGRES_USER:-centros}
@@ -41,6 +41,14 @@ services:
       timeout: 8s
       retries: 5
       start_period: 60s
+  education-worker:
+    image: ${BACKEND_IMAGE:-ghcr.io/chavaone/centros-educativos-3-backend:latest}
+    restart: unless-stopped
+    environment: *backend-environment
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: ["python", "manage.py", "education_worker"]
   frontend:
     image: ${FRONTEND_IMAGE:-ghcr.io/chavaone/centros-educativos-3-frontend:latest}
     restart: unless-stopped

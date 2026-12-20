@@ -4,6 +4,7 @@ from . import management_education as education
 app_name = 'management'
 urlpatterns = [
     path('oferta/', education.offer_sync, name='offer_sync'),
+    path('oferta/descarga/<int:pk>/', education.offer_sync_job, name='offer_sync_job'),
     path('oferta/<int:pk>/', education.offer_sync_detail, name='offer_sync_detail'),
     path('especialidades/', education.specialties, name='specialties'),
     path('especialidades/<str:code>/', education.specialty, name='specialty'),

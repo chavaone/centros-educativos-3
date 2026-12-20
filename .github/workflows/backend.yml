@@ -41,7 +41,7 @@ jobs:
           docker compose -f deploy/compose.yml run --rm --no-deps backend python manage.py test directory
       - name: Smoke test deployed container
         run: |
-          docker compose -f deploy/compose.yml up -d --wait --wait-timeout 180 backend
+          docker compose -f deploy/compose.yml up -d --wait --wait-timeout 180 backend education-worker
           curl --fail --silent --show-error http://127.0.0.1:8086/api/v1/health/
           curl --fail --silent --show-error http://127.0.0.1:8086/api/v1/catalog/ >/dev/null
           curl --fail --silent --show-error http://127.0.0.1:8086/static/admin/css/base.css >/dev/null

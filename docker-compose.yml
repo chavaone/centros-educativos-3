@@ -28,5 +28,23 @@ services:
       - "127.0.0.1:${BACKEND_PORT:-8086}:8000"
     command: >-
       sh -c 'python manage.py migrate --noinput && python manage.py collectstatic --noinput && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60'
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/', timeout=5).close()"]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 60s
+  education-worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-centros}
+      POSTGRES_USER: ${POSTGRES_USER:-centros}
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: ["python", "manage.py", "education_worker"]
 volumes:
   pgdata:

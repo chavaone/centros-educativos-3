@@ -173,7 +173,7 @@ def prepare(year, rows, excluded, checksums, actor):
         changes.append(dict(row, variants=variants, token=key, name=c.name, label=label, complete=before.get('status')=='complete'))
     # Advisory only: previously imported FP records absent from all three new documents.
     absent=[]
-    if set(checksums)=={'ordinary','basic','special'}:
+    if {'ordinary','basic','special'} <= set(checksums):
         fetched={(r['center'],r['code']) for r in rows if r['kind']=='program'}
         previous=AnnualFPProgram.objects.filter(offer__year=year, source__name__startswith=f'Xunta FP {year.label} — ').select_related('offer__center','program')
         for entry in previous:
